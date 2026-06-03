@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NetworkPlanningAgentTurnOutput",
+  "description": "Source: docs_netgraph/06-prompts/planning.md",
+  "type": "object",
+  "properties": {
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "arguments": {"type": "object"}
+        },
+        "required": ["id", "name", "arguments"]
+      }
+    },
+    "final_output": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "parsed_mutations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "device": {"type": "string"},
+                  "property": {"type": "string"},
+                  "value": {}
+                },
+                "required": ["device", "property", "value"]
+              }
+            },
+            "scenario_narrative": {"type": "string", "minLength": 20, "maxLength": 2000},
+            "impact": {
+              "type": "object",
+              "properties": {
+                "services_degraded": {"type": "integer", "minimum": 0},
+                "customers_affected": {"type": "integer", "minimum": 0},
+                "revenue_at_risk_eur_hourly": {"type": "number", "minimum": 0},
+                "sla_breaches_predicted": {"type": "integer", "minimum": 0},
+                "alternate_paths_summary": {"type": "string", "maxLength": 1000}
+              },
+              "required": ["services_degraded", "customers_affected", "revenue_at_risk_eur_hourly", "sla_breaches_predicted", "alternate_paths_summary"]
+            },
+            "follow_up_proposals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "action": {"type": "string", "maxLength": 200},
+                  "detail": {"type": "string", "maxLength": 2000},
+                  "estimated_benefit": {"type": "string", "maxLength": 500}
+                },
+                "required": ["action", "detail", "estimated_benefit"]
+              }
+            },
+            "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]},
+            "markdown_response": {
+              "type": "string",
+              "minLength": 200,
+              "description": "D7 parity row — long-form NetoAI-shape Markdown rendering per docs_netgraph/New folder/netoai_analysis.md § 2.2. MUST contain at least one '### Path' (or '### Device') heading and a '## Final Verdict' heading. See prompts/planning/v1.md § Response shape (MANDATORY)."
+            }
+          },
+          "required": ["parsed_mutations", "scenario_narrative", "impact", "follow_up_proposals", "confidence", "markdown_response"]
+        }
+      ]
+    }
+  },
+  "required": ["tool_calls", "final_output"]
+}

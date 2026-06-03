@@ -1,0 +1,5 @@
+<189>Mar  5 14:32:11 P-LON-02 RP/0/RP0/CPU0:Mar  5 14:32:11.243 UTC: bgp[1056]: %ROUTING-BGP-5-ADJCHANGE : neighbor 10.0.1.2 Down - Hold time expired
+<189>Mar  5 14:32:14 P-LON-02 RP/0/RP0/CPU0:Mar  5 14:32:14.501 UTC: isis[1234]: %ROUTING-ISIS-4-ADJ_DOWN : Adjacency to neighbor 1921.6800.0001 on TenGigE0/0/0/3 changed state to Down
+<188>Mar  5 14:32:18 P-LON-02 RP/0/RP0/CPU0:Mar  5 14:32:18.001 UTC: ospf[2001]: %ROUTING-OSPF-5-ADJCHG : Process 1, Nbr 10.0.4.7 on TenGigE0/0/0/3 from Full to Down
+<187>Mar  5 14:32:22 P-LON-02 RP/0/RP0/CPU0:Mar  5 14:32:22.117 UTC: mpls_te[3010]: %MPLS_TE-3-TUNNEL_DOWN : tunnel-te100 destination 10.0.4.7 is down
+<186>Mar  5 14:32:30 RR-LON-01 RP/0/RP0/CPU0:Mar  5 14:32:30.444 UTC: envmon[404]: %PLATFORM-ENVMON-2-FAN_FAILURE : Fan tray 0/FT2 failure detected

@@ -1,0 +1,192 @@
+# Cisco IOS-XR Segment Routing command grammar (data-only).
+#
+# Mirrors the regex shape of `_GRAMMAR` in src/sim/vendors/cisco_iosxr.py
+# without touching the .py file. Main chat wires this YAML into the live
+# VendorModel.command_grammar dict during Iter 6 deep-SR work; until then it
+# serves as the authoritative source for sim grader + render-pair tests.
+#
+# Sources (per CLAUDE.md "no fabricated data" rule):
+#   - Cisco IOS XR Segment Routing Configuration Guide for ASR 9000 Series
+#     Routers, Release 7.10.x — chapters: "Configure SR-MPLS", "Configure
+#     SR-TE Policy", "Configure SR Flexible Algorithm", "Configure SRv6"
+#   - Cisco IOS XR MPLS Configuration Guide for ASR 9000, Release 7.10.x —
+#     `clear segment-routing traffic-eng policy` reoptimize command
+#   - RFC 8402  — SR Architecture
+#   - RFC 8660  — SR-MPLS Data Plane
+#   - RFC 8667  — IS-IS Extensions for SR-MPLS
+#   - RFC 9256  — SR Policy Architecture
+#   - RFC 9350  — IGP Flexible Algorithm
+#   - RFC 8986  — SRv6 Network Programming
+#   - RFC 9352  — IS-IS Extensions for SRv6
+
+vendor: cisco_iosxr
+source: Cisco IOS XR SR Configuration Guide 7.10.x + RFCs 8402/8660/8667/9256/9350/8986/9352
+count: 26
+
+grammar:
+
+  # ---- SR-MPLS base (RFC 8660 / RFC 8667) ----
+
+  enter_sr_global:
+    description: Enter global Segment Routing config mode.
+    pattern: '^segment-routing$'
+    fields: []
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SR-MPLS'
+
+  enter_sr_traffic_eng:
+    description: Enter SR-TE submode.
+    pattern: '^segment-routing traffic-eng$'
+    fields: []
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SR-TE Policy'
+
+  isis_sr_mpls_enable:
+    description: Enable SR-MPLS under IS-IS address-family ipv4 unicast.
+    pattern: '^router isis (?P<process>\S+) address-family ipv4 unicast segment-routing mpls$'
+    fields: [process]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Enable SR-MPLS on IS-IS; RFC 8667'
+
+  isis_srgb:
+    description: Set the SR Global Block (label range) on IS-IS.
+    pattern: '^segment-routing global-block (?P<srgb_low>\d+) (?P<srgb_high>\d+)$'
+    fields: [srgb_low, srgb_high]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SRGB; RFC 8402 §3.1'
+
+  isis_interface_prefix_sid:
+    description: Assign a Node-SID index to a loopback under IS-IS.
+    pattern: '^router isis (?P<process>\S+) interface (?P<interface>\S+) address-family ipv4 unicast prefix-sid index (?P<sid_index>\d+)( explicit-null)?$'
+    fields: [process, interface, sid_index]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure Prefix-SID; RFC 8667 §2.4'
+
+  isis_interface_adjacency_sid:
+    description: Assign a static Adjacency-SID to an IS-IS adjacency.
+    pattern: '^router isis (?P<process>\S+) interface (?P<interface>\S+) address-family ipv4 unicast adjacency-sid absolute (?P<sid_label>\d+)$'
+    fields: [process, interface, sid_label]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure Adjacency-SID; RFC 8667 §2.2'
+
+  # ---- SR-TE Policy (RFC 9256) ----
+
+  sr_policy_define:
+    description: Define an SR-TE policy by name (RFC 9256 §2.1 candidate-path container).
+    pattern: '^segment-routing traffic-eng policy (?P<policy_name>\S+)$'
+    fields: [policy_name]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SR-TE Policy; RFC 9256 §2.1'
+
+  sr_policy_color_endpoint:
+    description: Bind SR-TE policy to colour + endpoint (RFC 9256 §2.1).
+    pattern: '^color (?P<color>\d+) end-point ipv4 (?P<endpoint>\d+\.\d+\.\d+\.\d+)$'
+    fields: [color, endpoint]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § SR-TE Policy color + endpoint; RFC 9256 §2.1'
+
+  sr_policy_candidate_path:
+    description: Enter a candidate-path preference container (RFC 9256 §2.3).
+    pattern: '^candidate-paths preference (?P<preference>\d+)$'
+    fields: [preference]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure Candidate Paths; RFC 9256 §2.3'
+
+  sr_policy_explicit_segment_list:
+    description: Attach an explicit segment-list to the active candidate-path.
+    pattern: '^explicit segment-list (?P<segment_list>\S+)( weight (?P<weight>\d+))?$'
+    fields: [segment_list, weight]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SR Policy with Explicit Path'
+
+  sr_policy_dynamic_path:
+    description: Use PCE/headend dynamic path computation for the active candidate-path.
+    pattern: '^dynamic( pcep)?$'
+    fields: []
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure Dynamic SR Policy with PCE'
+
+  sr_policy_binding_sid:
+    description: Bind a BSID (MPLS label) to the policy (RFC 9256 §6.4).
+    pattern: '^binding-sid mpls (?P<binding_sid>\d+)$'
+    fields: [binding_sid]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § SR Policy BSID; RFC 9256 §6.4'
+
+  sr_segment_list_define:
+    description: Define a named explicit segment-list.
+    pattern: '^segment-list name (?P<segment_list>\S+)$'
+    fields: [segment_list]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure Segment-List'
+
+  sr_segment_list_index_mpls:
+    description: Add a MPLS label (Node-SID or Adj-SID) at a given index.
+    pattern: '^index (?P<index>\d+) mpls label (?P<label>\d+)$'
+    fields: [index, label]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Segment-List Hop'
+
+  sr_policy_shutdown:
+    description: Shutdown an SR-TE policy.
+    pattern: '^segment-routing traffic-eng policy (?P<policy_name>\S+) shutdown$'
+    fields: [policy_name]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Disable SR Policy'
+
+  no_sr_policy:
+    description: Remove a defined SR-TE policy.
+    pattern: '^no segment-routing traffic-eng policy (?P<policy_name>\S+)$'
+    fields: [policy_name]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Remove SR Policy'
+
+  sr_policy_reoptimize:
+    description: Force re-signal / reoptimisation of a named SR-TE policy.
+    pattern: '^clear segment-routing traffic-eng policy (?P<policy_name>\S+) reoptimize$'
+    fields: [policy_name]
+    citation: 'IOS-XR MPLS Cfg Guide 7.10 § clear segment-routing traffic-eng'
+
+  # ---- FlexAlgo (RFC 9350) ----
+
+  isis_flex_algo_definition:
+    description: Define a FlexAlgo plane (128..255) under IS-IS.
+    pattern: '^router isis (?P<process>\S+) flex-algo (?P<flex_algo_id>\d+)$'
+    fields: [process, flex_algo_id]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SR Flexible Algorithm; RFC 9350 §5.1'
+
+  isis_flex_algo_metric_type:
+    description: Set FlexAlgo metric type (igp | te | min-delay).
+    pattern: '^metric-type (?P<metric_type>igp|te|min-delay|delay)$'
+    fields: [metric_type]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § FlexAlgo Metric Type; RFC 9350 §5.2'
+
+  isis_flex_algo_affinity_exclude:
+    description: Exclude an affinity colour set from the FlexAlgo computation.
+    pattern: '^affinity exclude-any (?P<affinity_name>\S+)$'
+    fields: [affinity_name]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § FlexAlgo Affinity Constraints; RFC 9350 §5.4'
+
+  isis_flex_algo_advertise:
+    description: Advertise FlexAlgo definition (FAD) from this node.
+    pattern: '^advertise-definition$'
+    fields: []
+    citation: 'IOS-XR SR Cfg Guide 7.10 § FlexAlgo Definition Advertisement; RFC 9350 §5'
+
+  affinity_map_bit:
+    description: Map an affinity colour name to an extended-affinity bit position.
+    pattern: '^affinity-map name (?P<affinity_name>\S+) bit-position (?P<bit_position>\d+)$'
+    fields: [affinity_name, bit_position]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SR Affinity Map; RFC 7308'
+
+  # ---- SRv6 (RFC 8986 / RFC 9352) ----
+
+  enter_srv6:
+    description: Enter SRv6 base config.
+    pattern: '^segment-routing srv6$'
+    fields: []
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SRv6; RFC 8986'
+
+  srv6_locator:
+    description: Define an SRv6 locator with IPv6 prefix.
+    pattern: '^locators locator (?P<locator>\S+) prefix (?P<prefix>[0-9a-fA-F:]+)/(?P<prefix_len>\d+)$'
+    fields: [locator, prefix, prefix_len]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Configure SRv6 Locator; RFC 8986 §3.1'
+
+  isis_srv6_enable:
+    description: Enable SRv6 forwarding under IS-IS.
+    pattern: '^router isis (?P<process>\S+) address-family ipv6 unicast segment-routing srv6 locator (?P<locator>\S+)$'
+    fields: [process, locator]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § Enable SRv6 on IS-IS; RFC 9352'
+
+  # ---- show / diag ----
+
+  show_sr_policy:
+    description: Show SR-TE policy state (used by sim grader confirmation step).
+    pattern: '^show segment-routing traffic-eng policy( name (?P<policy_name>\S+))?$'
+    fields: [policy_name]
+    citation: 'IOS-XR SR Cfg Guide 7.10 § show segment-routing traffic-eng'

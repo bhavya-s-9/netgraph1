@@ -1,0 +1,107 @@
+vendor: nokia_sros
+source: derived from data/fault_catalogue.json
+count: 25
+faults:
+  amp_gain_fail:
+    oid: 1.3.6.1.4.1.6527.6.1.6
+    varbinds:
+      amplifierId: <AMP>
+  bgp_route_dampening:
+    oid: 1.3.6.1.4.1.6527.3.1.3.14.1.0.9
+    varbinds:
+      event: bgpDampenedRoute
+  black_hole_route:
+    oid: 1.3.6.1.4.1.6527.3.1.3.14.1.0.6
+    varbinds:
+      evidence: unreachable_destination
+  chassis_fault:
+    oid: 1.3.6.1.4.1.6527.3.1.3.5
+    varbinds:
+      tmnxHwCardStatus: failed
+  config_drift:
+    oid: 1.3.6.1.4.1.6527.3.1.3.1.1.0.1
+    varbinds:
+      evidence: runningConfigDiverged
+  dwdm_wavelength_drift:
+    oid: 1.3.6.1.4.1.6527.6.1.7
+    varbinds:
+      channelId: <CHANNEL>
+      driftGhz: <DRIFT>
+  fan_failure:
+    oid: 1.3.6.1.4.1.6527.3.1.3.12.1
+    varbinds:
+      tmnxFanId: <FAN>
+  fiber_cut:
+    oid: 1.3.6.1.4.1.6527.3.1.3.4.1.0.4
+    varbinds:
+      tmnxPortName: <INTERFACE>
+      tmnxPortOperStatus: 2
+  high_cpu:
+    oid: 1.3.6.1.4.1.6527.3.1.2.1.1
+    varbinds:
+      tmnxSysCpuPct: <PCT>
+  isis_metric_misconfig:
+    oid: 1.3.6.1.3.37.2.0.17
+    varbinds:
+      event: metricMismatch
+  jitter_spike:
+    oid: 1.3.6.1.4.1.6527.3.1.3.49.1
+    varbinds:
+      jitter_ms: 50
+  ldp_session_drop:
+    oid: 1.3.6.1.4.1.6527.3.1.3.6.2
+    varbinds:
+      vRtrLdpPeerOperState: 2
+  linecard_crash:
+    oid: 1.3.6.1.4.1.6527.3.1.3.5
+    varbinds:
+      tmnxCardSlot: <SLOT>
+  lsp_down:
+    oid: 1.3.6.1.4.1.6527.3.1.3.6
+    varbinds:
+      vRtrMplsLspName: <LSP>
+  memory_exhaustion:
+    oid: 1.3.6.1.4.1.6527.3.1.2.1.2
+    varbinds:
+      tmnxSysMemoryPct: <PCT>
+  power_supply_fail:
+    oid: 1.3.6.1.4.1.6527.3.1.3.13.1
+    varbinds:
+      tmnxPsuId: <PSU>
+  qos_drops:
+    oid: 1.3.6.1.4.1.6527.3.1.3.4.3.0.1
+    varbinds:
+      qosQueue: <INTERFACE>
+  roadm_optical_loss:
+    oid: 1.3.6.1.4.1.6527.6.1.5
+    varbinds:
+      opticalChannel: <CHANNEL>
+      powerDbm: -40
+  route_loop:
+    oid: 1.3.6.1.4.1.6527.3.1.3.9.1.0.2
+    varbinds:
+      evidence: ttl_zero_drop
+  thermal_alarm:
+    oid: 1.3.6.1.4.1.6527.3.1.3.10
+    varbinds:
+      tmnxTempSensorId: <SENSOR>
+  transceiver_degraded:
+    oid: 1.3.6.1.4.1.6527.3.1.3.4.1.0.6
+    varbinds:
+      tmnxPortName: <INTERFACE>
+  transceiver_failure:
+    oid: 1.3.6.1.4.1.6527.3.1.3.4.1.0.3
+    varbinds:
+      tmnxPortName: <INTERFACE>
+  unauthorized_access_attempt:
+    oid: 1.3.6.1.6.3.1.1.5.5
+    varbinds:
+      evidence: loginFailure
+  unauthorized_config_change:
+    oid: 1.3.6.1.4.1.6527.3.1.3.1.1.0.2
+    varbinds:
+      evidence: configChangedOutOfBand
+  vlan_misconfig:
+    oid: 1.3.6.1.4.1.6527.3.1.3.4.1.0.10
+    varbinds:
+      vlanId: <INTERFACE>

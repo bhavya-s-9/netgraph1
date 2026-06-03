@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AlarmPredictionAgentTurnOutput",
+  "description": "Source: docs_netgraph/06-prompts/prediction.md",
+  "type": "object",
+  "properties": {
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "arguments": {"type": "object"}
+        },
+        "required": ["id", "name", "arguments"]
+      }
+    },
+    "final_output": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "predictions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "device": {"type": "string"},
+                  "metric": {"type": "string"},
+                  "predicted_alarm": {"type": "string"},
+                  "eta_minutes_from_now": {"type": "integer", "minimum": 15, "maximum": 360},
+                  "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM"]},
+                  "evidence": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source": {"type": "string"},
+                        "summary": {"type": "string", "minLength": 10, "maxLength": 500}
+                      },
+                      "required": ["source", "summary"]
+                    }
+                  },
+                  "recommended_action": {"type": ["string", "null"]},
+                  "rationale": {"type": "string", "minLength": 30, "maxLength": 1500}
+                },
+                "required": ["device", "metric", "predicted_alarm", "eta_minutes_from_now", "confidence", "evidence", "recommended_action", "rationale"]
+              }
+            }
+          },
+          "required": ["predictions"]
+        }
+      ]
+    }
+  },
+  "required": ["tool_calls", "final_output"]
+}

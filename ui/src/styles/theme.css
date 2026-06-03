@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   Operator console — modern + functional design system.
+   Vercel / Linear-grade dashboard. Single cyan accent, soft layered chrome,
+   Geist Sans body + Geist Mono numerics.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-primary: #0a0a0c;
+  --bg-secondary: #111114;
+  --bg-tertiary: #17171b;
+  --bg-elevated: #1f1f25;
+
+  /* Lines */
+  --border-hair: #1f1f25;
+  --border-strong: #2a2a32;
+
+  /* Type */
+  --text-primary: #f5f5f7;
+  --text-secondary: #c4c4cc;
+  --text-muted: #8a8a96;
+  --text-dim: #56565f;
+
+  /* Accent */
+  --accent: #06b6d4;
+  --accent-deep: #0891b2;
+  --accent-glow: #22d3ee;
+  --accent-soft: #cffafe;
+
+  /* Severity / status */
+  --severity-critical: #ef4444;
+  --severity-high: #f59e0b;
+  --severity-medium: #eab308;
+  --severity-low: #06b6d4;
+
+  --status-awaiting: #f59e0b;
+  --status-ok: #10b981;
+  --status-closed-ok: #10b981;
+  --status-escalated: #ef4444;
+  --status-inflight: #06b6d4;
+
+  --confidence-high: #10b981;
+  --confidence-medium: #f59e0b;
+  --confidence-low: #ef4444;
+
+  --font-body: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(
+    ellipse 1100px 600px at 25% -5%,
+    rgba(6, 182, 212, 0.04),
+    transparent 60%
+  );
+  background-attachment: fixed;
+}
+
+body {
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.005em;
+}
+
+input[type="number"],
+.tnum,
+[data-tnum],
+table,
+code,
+pre,
+kbd,
+samp,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----- Card primitive ---------------------------------------------------- */
+.card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-hair);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.03),
+    0 1px 2px 0 rgba(0, 0, 0, 0.5);
+}
+.card-raised {
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-hair);
+  border-radius: 10px;
+}
+.card-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-body { padding: 16px; }
+
+/* ----- Section labels ---------------------------------------------------- */
+.label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+.label-strong {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+/* ----- Pills ------------------------------------------------------------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1rem;
+  letter-spacing: 0.01em;
+}
+.pill-ok       { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+.pill-warn     { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.pill-critical { background: rgba(239, 68, 68, 0.14);  color: #ef4444; }
+.pill-info     { background: rgba(6, 182, 212, 0.12);  color: #06b6d4; }
+.pill-neutral  { background: rgba(196, 196, 204, 0.08); color: var(--text-secondary); }
+
+/* ----- Buttons ----------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.btn:hover { background: var(--bg-elevated); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #00171f;
+}
+.btn-primary:hover {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+.btn-ghost:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* ----- Status dots ------------------------------------------------------- */
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+.dot-ok       { background: var(--status-ok);        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
+.dot-warn     { background: var(--status-awaiting);  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18); }
+.dot-critical { background: var(--severity-critical); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); animation: pulse-soft 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.dot-idle     { background: var(--text-dim);          box-shadow: 0 0 0 3px rgba(86, 86, 95, 0.25); }
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+/* ----- Focus + selection chrome ----------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+::selection {
+  background: rgba(6, 182, 212, 0.25);
+  color: var(--text-primary);
+}
+
+/* ----- Scrollbars -------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--accent-deep); }

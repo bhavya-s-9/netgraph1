@@ -1,0 +1,170 @@
+# Juniper Junos Segment Routing command grammar (data-only).
+#
+# Mirrors the regex shape of `_GRAMMAR` in src/sim/vendors/juniper_junos.py
+# without touching the .py file. Main chat wires this YAML into the live
+# VendorModel.command_grammar dict during Iter 6 deep-SR work.
+#
+# Sources (per CLAUDE.md "no fabricated data" rule):
+#   - Juniper Networks Segment Routing User Guide, Junos OS 23.2 — chapters:
+#     "Source Packet Routing in Networking (SPRING)", "Configuring SR-TE",
+#     "Configuring SR-MPLS in IS-IS", "Configuring Flexible Algorithm",
+#     "Configuring SRv6"
+#   - Junos OS MPLS Applications User Guide, 23.2 — `clear
+#     path-computation-client lsp` re-signalling command
+#   - RFC 8402  — SR Architecture
+#   - RFC 8660  — SR-MPLS Data Plane
+#   - RFC 8667  — IS-IS Extensions for SR-MPLS
+#   - RFC 9256  — SR Policy Architecture
+#   - RFC 9350  — IGP Flexible Algorithm
+#   - RFC 8986  — SRv6 Network Programming
+#   - RFC 9352  — IS-IS Extensions for SRv6
+
+vendor: juniper_junos
+source: Junos OS 23.2 Segment Routing User Guide + RFCs 8402/8660/8667/9256/9350/8986/9352
+count: 22
+
+grammar:
+
+  # ---- session / commit ----
+
+  configure_exclusive:
+    description: Enter exclusive configuration mode (mirrors existing juniper_junos.py).
+    pattern: '^configure exclusive$'
+    fields: []
+    citation: 'Junos OS CLI User Guide 23.2 § configure exclusive'
+
+  commit:
+    description: Commit candidate configuration.
+    pattern: '^commit$'
+    fields: []
+    citation: 'Junos OS CLI User Guide 23.2 § commit'
+
+  # ---- SR-MPLS base (RFC 8660 / 8667) ----
+
+  isis_sr_mpls_enable:
+    description: Enable Source-Packet-Routing (SR-MPLS) under IS-IS.
+    pattern: '^set protocols isis source-packet-routing$'
+    fields: []
+    citation: 'Junos OS 23.2 SR User Guide § Configuring SR-MPLS in IS-IS; RFC 8667'
+
+  isis_srgb:
+    description: Set the SR Global Block (label range) for IS-IS SPRING.
+    pattern: '^set protocols isis source-packet-routing srgb start-label (?P<srgb_low>\d+) index-range (?P<index_range>\d+)$'
+    fields: [srgb_low, index_range]
+    citation: 'Junos OS 23.2 SR User Guide § SRGB Configuration; RFC 8402 §3.1'
+
+  isis_interface_node_sid:
+    description: Assign a Node-SID index to an IS-IS interface (typically a loopback).
+    pattern: '^set protocols isis interface (?P<interface>\S+) level (?P<level>1|2) node-sid index (?P<sid_index>\d+)( no-php-flag)?$'
+    fields: [interface, level, sid_index]
+    citation: 'Junos OS 23.2 SR User Guide § Configuring Node-SID; RFC 8667 §2.4'
+
+  isis_interface_adjacency_sid:
+    description: Pin a static Adjacency-SID label on an IS-IS adjacency.
+    pattern: '^set protocols isis interface (?P<interface>\S+) level (?P<level>1|2) adjacency-segment label (?P<sid_label>\d+)$'
+    fields: [interface, level, sid_label]
+    citation: 'Junos OS 23.2 SR User Guide § Configuring Adjacency-SID; RFC 8667 §2.2'
+
+  # ---- SR-TE policy / source-routing-path (RFC 9256 — Junos calls it `source-routing-path`) ----
+
+  spring_te_define_path:
+    description: Define a SPRING-TE source-routing-path (Junos analogue of an SR Policy).
+    pattern: '^set protocols source-packet-routing source-routing-path (?P<policy_name>\S+)$'
+    fields: [policy_name]
+    citation: 'Junos OS 23.2 SR User Guide § Configuring SR-TE; RFC 9256 §2.1'
+
+  spring_te_color:
+    description: Bind a SPRING-TE path to a colour value.
+    pattern: '^set protocols source-packet-routing source-routing-path (?P<policy_name>\S+) color (?P<color>\d+)$'
+    fields: [policy_name, color]
+    citation: 'Junos OS 23.2 SR User Guide § SR-TE Color; RFC 9256 §2.1'
+
+  spring_te_endpoint:
+    description: Bind a SPRING-TE path to an IPv4 endpoint.
+    pattern: '^set protocols source-packet-routing source-routing-path (?P<policy_name>\S+) to ip (?P<endpoint>\d+\.\d+\.\d+\.\d+)$'
+    fields: [policy_name, endpoint]
+    citation: 'Junos OS 23.2 SR User Guide § SR-TE Endpoint; RFC 9256 §2.1'
+
+  spring_te_primary_segment_list:
+    description: Attach an explicit primary segment-list to a SPRING-TE path.
+    pattern: '^set protocols source-packet-routing source-routing-path (?P<policy_name>\S+) primary (?P<segment_list>\S+)$'
+    fields: [policy_name, segment_list]
+    citation: 'Junos OS 23.2 SR User Guide § Explicit Path Segment List'
+
+  spring_te_binding_sid:
+    description: Bind a BSID (MPLS label) to a SPRING-TE path (RFC 9256 §6.4).
+    pattern: '^set protocols source-packet-routing source-routing-path (?P<policy_name>\S+) binding-sid (?P<binding_sid>\d+)$'
+    fields: [policy_name, binding_sid]
+    citation: 'Junos OS 23.2 SR User Guide § SR-TE BSID; RFC 9256 §6.4'
+
+  spring_segment_list_define:
+    description: Define a named explicit segment-list with an ordered label set.
+    pattern: '^set protocols source-packet-routing segment-list (?P<segment_list>\S+) label (?P<label>\d+)$'
+    fields: [segment_list, label]
+    citation: 'Junos OS 23.2 SR User Guide § Configuring Segment Lists'
+
+  spring_te_disable:
+    description: Administratively disable a SPRING-TE path.
+    pattern: '^set protocols source-packet-routing source-routing-path (?P<policy_name>\S+) disable$'
+    fields: [policy_name]
+    citation: 'Junos OS 23.2 SR User Guide § Disable SR-TE Path'
+
+  delete_spring_te_path:
+    description: Delete a SPRING-TE path definition.
+    pattern: '^delete protocols source-packet-routing source-routing-path (?P<policy_name>\S+)$'
+    fields: [policy_name]
+    citation: 'Junos OS 23.2 SR User Guide § Remove SR-TE Path'
+
+  spring_te_resignal:
+    description: Force re-signal / reoptimisation of a SPRING-TE LSP.
+    pattern: '^clear path-computation-client lsp (?P<policy_name>\S+)$'
+    fields: [policy_name]
+    citation: 'Junos OS 23.2 MPLS App Guide § clear path-computation-client lsp'
+
+  # ---- FlexAlgo (RFC 9350) ----
+
+  isis_flex_algo_definition:
+    description: Define a FlexAlgo plane (128..255) under IS-IS.
+    pattern: '^set protocols isis flex-algorithm (?P<flex_algo_id>\d+)$'
+    fields: [flex_algo_id]
+    citation: 'Junos OS 23.2 SR User Guide § Configuring Flex-Algorithm; RFC 9350 §5.1'
+
+  isis_flex_algo_metric_type:
+    description: Set FlexAlgo metric type (igp | te | delay).
+    pattern: '^set protocols isis flex-algorithm (?P<flex_algo_id>\d+) definition metric-type (?P<metric_type>igp|te|min-unidirectional-link-delay|delay)$'
+    fields: [flex_algo_id, metric_type]
+    citation: 'Junos OS 23.2 SR User Guide § FlexAlgo Metric Type; RFC 9350 §5.2'
+
+  isis_flex_algo_exclude_affinity:
+    description: Exclude an admin-group (affinity) from FlexAlgo computation.
+    pattern: '^set protocols isis flex-algorithm (?P<flex_algo_id>\d+) definition exclude-affinity-group (?P<group_name>\S+)$'
+    fields: [flex_algo_id, group_name]
+    citation: 'Junos OS 23.2 SR User Guide § FlexAlgo Affinity Constraints; RFC 9350 §5.4'
+
+  isis_flex_algo_participate:
+    description: Make this IS-IS instance participate in the named FlexAlgo plane.
+    pattern: '^set protocols isis flex-algorithm (?P<flex_algo_id>\d+) participate$'
+    fields: [flex_algo_id]
+    citation: 'Junos OS 23.2 SR User Guide § FlexAlgo Participation'
+
+  admin_group_bit:
+    description: Map an MPLS admin-group name to a 32-bit affinity bit position.
+    pattern: '^set protocols mpls admin-groups (?P<group_name>\S+) (?P<bit_position>\d+)$'
+    fields: [group_name, bit_position]
+    citation: 'Junos OS 23.2 MPLS App Guide § Configuring Admin-Groups; RFC 7308'
+
+  # ---- SRv6 (RFC 8986 / RFC 9352) ----
+
+  isis_srv6_locator:
+    description: Define an SRv6 locator under IS-IS with an IPv6 prefix.
+    pattern: '^set protocols isis source-packet-routing srv6 locator (?P<locator>\S+) prefix (?P<prefix>[0-9a-fA-F:]+)/(?P<prefix_len>\d+)$'
+    fields: [locator, prefix, prefix_len]
+    citation: 'Junos OS 23.2 SR User Guide § Configuring SRv6 Locator; RFC 8986 §3.1 / RFC 9352'
+
+  # ---- show ----
+
+  show_spring_te_lsp:
+    description: Show SPRING-TE LSP state (used by sim grader confirmation step).
+    pattern: '^show spring-traffic-engineering lsp( name (?P<policy_name>\S+))?$'
+    fields: [policy_name]
+    citation: 'Junos OS 23.2 SR User Guide § show spring-traffic-engineering'

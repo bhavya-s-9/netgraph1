@@ -1,0 +1,23 @@
+id: weather_takes_site
+name: Weather event — multi-link site degradation
+scope: site
+description: |
+  Storm cascade. Two access optical losses in the same site, followed by
+  amplifier gain drop on a third link as conditions worsen. Tests that
+  the primacy correlator clusters the events into a single Situation.
+tags: [demo, optical, weather, multi_step]
+default_target:
+  selector: {kind: by_random_global, role: P}
+steps:
+  - offset_seconds: 0
+    fault_id: roadm_optical_loss
+    selector: {kind: by_random_in_site, role: P}
+    duration_seconds: 300
+  - offset_seconds: 45
+    fault_id: roadm_optical_loss
+    selector: {kind: by_random_in_site, role: PE}
+    duration_seconds: 300
+  - offset_seconds: 120
+    fault_id: amp_gain_fail
+    selector: {kind: by_random_in_site, role: P}
+    duration_seconds: 300

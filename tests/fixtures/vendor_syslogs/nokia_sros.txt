@@ -1,0 +1,5 @@
+<189>Mar  5 14:32:11 PE-PAR-01 472 Base PORT-3-tmnxPortStateChangeProcessed [Port 1/1/c1]: Port state changed to down
+<189>Mar  5 14:32:13 PE-PAR-01 473 Base BGP-5-bgpPeerDown [Peer 10.0.2.5]: BGP peer transition to Idle - HoldTimerExpired
+<188>Mar  5 14:32:18 ROADM-PAR-01 474 Base PORT-4-tmnxEqPortTransceiverLowRxPower [Port 1/2/c4]: Optical Rx power -22.5 dBm below threshold
+<187>Mar  5 14:32:22 P-PAR-02 475 Base CHASSIS-2-tmnxEqCardStatusChange [Card 5]: Card status changed to failed
+<186>Mar  5 14:32:30 P-PAR-02 476 Base ISIS-4-vRtrIsisAdjacencyStateChange [Interface to-LON-02]: ISIS adjacency state changed to down

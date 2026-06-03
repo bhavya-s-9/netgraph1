@@ -1,0 +1,109 @@
+vendor: cisco_iosxr
+source: derived from data/fault_catalogue.json
+count: 26
+faults:
+  bgp_hijack:
+    oid: 1.3.6.1.6.3.1.1.5.5
+    varbinds:
+      evidence: unexpected_prefix_origin
+  bgp_route_dampening:
+    oid: 1.3.6.1.2.1.15.7.2
+    varbinds:
+      bgpPeerLastError: dampening
+  black_hole_route:
+    oid: 1.3.6.1.2.1.15.7.2
+    varbinds:
+      evidence: unreachable_destination
+  chassis_fault:
+    oid: 1.3.6.1.4.1.9.9.117.2.0.2
+    varbinds:
+      cefcModuleOperStatus: 6
+  config_drift:
+    oid: 1.3.6.1.4.1.9.9.43.2.0.1
+    varbinds:
+      evidence: runningConfigDiverged
+  fan_failure:
+    oid: 1.3.6.1.4.1.9.9.13.1.4
+    varbinds:
+      ciscoEnvMonFanStatusIndex: <FAN>
+  fiber_cut:
+    oid: 1.3.6.1.6.3.1.1.5.3
+    varbinds:
+      ifIndex: <IFINDEX>
+      ifOperStatus: 2
+  high_cpu:
+    oid: 1.3.6.1.4.1.9.9.109.1.1.1.1.6
+    varbinds:
+      cpmCPUTotalMonIntervalValue: <PCT>
+  interface_congestion:
+    oid: 1.3.6.1.2.1.31.1.1.1.6
+    varbinds:
+      ifHCInOctets: <COUNT>
+  isis_adjacency_loss:
+    oid: 1.3.6.1.2.1.138.0.1
+    varbinds:
+      isisISAdjSystemID: <SYS_ID>
+  isis_metric_misconfig:
+    oid: 1.3.6.1.3.37.2.0.17
+    varbinds:
+      event: metricMismatch
+  jitter_spike:
+    oid: 1.3.6.1.4.1.9.9.42.2
+    varbinds:
+      jitter_ms: 50
+  ldp_session_drop:
+    oid: 1.3.6.1.4.1.9.10.65
+    varbinds:
+      mplsLdpPeerLdpId: <PEER>
+  linecard_crash:
+    oid: 1.3.6.1.4.1.9.9.117.2.0.2
+    varbinds:
+      slot: <SLOT>
+  lsp_down:
+    oid: 1.3.6.1.4.1.9.10.106.0.1
+    varbinds:
+      mplsTunnelName: <LSP>
+  memory_exhaustion:
+    oid: 1.3.6.1.4.1.9.9.221.1.1.1.1.18
+    varbinds:
+      cMemoryAvailable: <BYTES>
+  ospf_lsa_storm:
+    oid: 1.3.6.1.2.1.14.16.2.2
+    varbinds:
+      event: ospfMaxAgeLsa
+  power_supply_fail:
+    oid: 1.3.6.1.4.1.9.9.13.1.5
+    varbinds:
+      ciscoEnvMonSupplyStatusIndex: <PSU>
+  qos_drops:
+    oid: 1.3.6.1.4.1.9.9.166.2
+    varbinds:
+      className: <INTERFACE>
+  route_loop:
+    oid: 1.3.6.1.2.1.4.24.2.1
+    varbinds:
+      evidence: ttl_zero_drop
+  te_tunnel_reoptimization:
+    oid: 1.3.6.1.2.1.10.166.4
+    varbinds:
+      tunnelName: <INTERFACE>
+  thermal_alarm:
+    oid: 1.3.6.1.4.1.9.9.13.1.3
+    varbinds:
+      ciscoEnvMonTemperatureStatusIndex: <SENSOR>
+  transceiver_degraded:
+    oid: 1.3.6.1.4.1.9.9.91.2.0.2
+    varbinds:
+      ifIndex: <IFINDEX>
+  transceiver_failure:
+    oid: 1.3.6.1.4.1.9.9.117.2.0.3
+    varbinds:
+      ifIndex: <IFINDEX>
+  unauthorized_access_attempt:
+    oid: 1.3.6.1.6.3.1.1.5.5
+    varbinds:
+      evidence: loginFailure
+  unauthorized_config_change:
+    oid: 1.3.6.1.4.1.9.9.43.2.0.1
+    varbinds:
+      evidence: configChangedOutOfBand

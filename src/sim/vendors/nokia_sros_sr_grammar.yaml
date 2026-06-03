@@ -1,0 +1,186 @@
+# Nokia SR-OS Segment Routing command grammar (data-only).
+#
+# Mirrors the regex shape of `_GRAMMAR` in src/sim/vendors/nokia_sros.py
+# without touching the .py file. Main chat wires this YAML into the live
+# VendorModel.command_grammar dict during Iter 6 deep-SR work.
+#
+# Sources (per CLAUDE.md "no fabricated data" rule):
+#   - Nokia 7750 SR OS Segment Routing and PCE User Guide, Release 23.10.R1
+#     (chapters: "Segment Routing with MPLS Data Plane (SR-MPLS)",
+#     "Segment Routing Policies", "Segment Routing IGP Flexible Algorithm",
+#     "Segment Routing over IPv6 (SRv6)", "Re-signalling")
+#   - Nokia 7750 SR OS MPLS Guide, Release 23.10.R1 — `tools perform`
+#     re-signalling commands
+#   - RFC 8402  — SR Architecture
+#   - RFC 8660  — SR-MPLS Data Plane
+#   - RFC 8667  — IS-IS Extensions for SR-MPLS
+#   - RFC 9256  — SR Policy Architecture
+#   - RFC 9350  — IGP Flexible Algorithm
+#   - RFC 8986  — SRv6 Network Programming
+#   - RFC 9352  — IS-IS Extensions for SRv6
+
+vendor: nokia_sros
+source: Nokia 7750 SR OS Segment Routing and PCE User Guide 23.10.R1 + RFCs 8402/8660/8667/9256/9350/8986/9352
+count: 24
+
+grammar:
+
+  # ---- session / commit ----
+
+  edit_config_exclusive:
+    description: Enter exclusive config session (mirrors existing nokia_sros.py grammar).
+    pattern: '^edit-config exclusive$'
+    fields: []
+    citation: 'SR-OS Basic System Configuration Guide 23.10 § candidate-config'
+
+  commit:
+    description: Commit current candidate config.
+    pattern: '^commit$'
+    fields: []
+    citation: 'SR-OS Basic System Configuration Guide 23.10 § candidate-config'
+
+  # ---- SR-MPLS base (RFC 8660 / 8667) ----
+
+  enter_router_sr_mpls:
+    description: Enter SR-MPLS context under base routing instance.
+    pattern: '^/configure router segment-routing$'
+    fields: []
+    citation: 'SR-OS SR + PCE Guide 23.10 § Configuring SR-MPLS'
+
+  sr_global_block_range:
+    description: Set the SR Global Block (label range) used by SR-MPLS.
+    pattern: '^/configure router segment-routing prefix-sid-range global start-label (?P<srgb_low>\d+) max-index (?P<max_index>\d+)$'
+    fields: [srgb_low, max_index]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Prefix-SID Range; RFC 8402 §3.1'
+
+  isis_sr_mpls_enable:
+    description: Enable SR-MPLS under IS-IS.
+    pattern: '^/configure router isis (?P<process>\S+) segment-routing$'
+    fields: [process]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Enable SR on IS-IS; RFC 8667'
+
+  isis_interface_node_sid:
+    description: Assign an IPv4 Node-SID index to an IS-IS interface (loopback).
+    pattern: '^/configure router isis (?P<process>\S+) interface "(?P<interface>[^"]+)" ipv4-node-sid index (?P<sid_index>\d+)$'
+    fields: [process, interface, sid_index]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Configure Node-SID; RFC 8667 §2.4'
+
+  isis_adjacency_sid:
+    description: Statically pin an Adjacency-SID on an IS-IS interface.
+    pattern: '^/configure router isis (?P<process>\S+) interface "(?P<interface>[^"]+)" adjacency-sid label (?P<sid_label>\d+)$'
+    fields: [process, interface, sid_label]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Configure Adjacency-SID; RFC 8667 §2.2'
+
+  # ---- SR-TE Policy (RFC 9256) ----
+
+  sr_policy_static_define:
+    description: Define a static SR Policy by name.
+    pattern: '^/configure router segment-routing sr-policies static policy "(?P<policy_name>[^"]+)"$'
+    fields: [policy_name]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Static SR Policy; RFC 9256 §2.1'
+
+  sr_policy_color_endpoint:
+    description: Bind a static SR Policy to colour + endpoint.
+    pattern: '^color (?P<color>\d+) endpoint (?P<endpoint>\d+\.\d+\.\d+\.\d+)$'
+    fields: [color, endpoint]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Static SR Policy Tuple; RFC 9256 §2.1'
+
+  sr_policy_segment_list:
+    description: Attach an explicit segment-list to a static SR Policy.
+    pattern: '^segment-list "(?P<segment_list>[^"]+)" preference (?P<preference>\d+)$'
+    fields: [segment_list, preference]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Static SR Policy Segment List'
+
+  sr_segment_list_define:
+    description: Define a named explicit SR segment-list.
+    pattern: '^/configure router segment-routing segment-lists segment-list "(?P<segment_list>[^"]+)"$'
+    fields: [segment_list]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Configure Segment-Lists'
+
+  sr_segment_list_hop_mpls:
+    description: Add an MPLS hop (Node-SID/Adj-SID label) to a segment-list.
+    pattern: '^hop (?P<index>\d+) mpls-label (?P<label>\d+)$'
+    fields: [index, label]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Segment-List Hop'
+
+  sr_policy_binding_sid:
+    description: Bind a BSID (MPLS label) to a SR Policy (RFC 9256 §6.4).
+    pattern: '^binding-sid (?P<binding_sid>\d+)$'
+    fields: [binding_sid]
+    citation: 'SR-OS SR + PCE Guide 23.10 § SR Policy BSID; RFC 9256 §6.4'
+
+  sr_policy_shutdown:
+    description: Administratively shutdown a static SR Policy.
+    pattern: '^/configure router segment-routing sr-policies static policy "(?P<policy_name>[^"]+)" shutdown$'
+    fields: [policy_name]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Administratively Disable SR Policy'
+
+  sr_policy_no_shutdown:
+    description: Bring up a static SR Policy.
+    pattern: '^/configure router segment-routing sr-policies static policy "(?P<policy_name>[^"]+)" no shutdown$'
+    fields: [policy_name]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Enable SR Policy'
+
+  no_sr_policy_static:
+    description: Delete a static SR Policy.
+    pattern: '^/configure router segment-routing sr-policies static no policy "(?P<policy_name>[^"]+)"$'
+    fields: [policy_name]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Remove SR Policy'
+
+  sr_policy_resignal:
+    # MD-CLI accepts the absolute form `/tools perform ...` as well as the
+    # classic-CLI relative `tools perform ...` — both reach the same
+    # operational command. Matching both keeps the grammar compatible
+    # with whichever shape the NAPI template emits.
+    description: Force re-signal of a named SR-TE LSP / policy.
+    pattern: '^/?tools perform router mpls te re-signal lsp "(?P<lsp_name>[^"]+)"$'
+    fields: [lsp_name]
+    citation: 'SR-OS MPLS Guide 23.10 § tools perform router mpls te re-signal'
+
+  # ---- FlexAlgo (RFC 9350) ----
+
+  flex_algo_definition:
+    description: Define a FlexAlgo plane (128..255).
+    pattern: '^/configure router segment-routing flexible-algorithm (?P<flex_algo_id>\d+)$'
+    fields: [flex_algo_id]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Configure Flexible Algorithm; RFC 9350 §5.1'
+
+  flex_algo_metric_type:
+    description: Set FlexAlgo metric type (igp | te-metric | delay).
+    pattern: '^metric-type (?P<metric_type>igp|te-metric|delay)$'
+    fields: [metric_type]
+    citation: 'SR-OS SR + PCE Guide 23.10 § FlexAlgo Metric Type; RFC 9350 §5.2'
+
+  flex_algo_admin_group_exclude:
+    description: Exclude an admin-group (affinity) from the FlexAlgo computation.
+    pattern: '^exclude-group "(?P<group_name>[^"]+)"$'
+    fields: [group_name]
+    citation: 'SR-OS SR + PCE Guide 23.10 § FlexAlgo Affinity Constraints; RFC 9350 §5.4'
+
+  flex_algo_advertise:
+    description: Advertise the FlexAlgo Definition (FAD) from this node.
+    pattern: '^advertise-definition$'
+    fields: []
+    citation: 'SR-OS SR + PCE Guide 23.10 § FAD Advertisement; RFC 9350 §5'
+
+  # ---- SRv6 (RFC 8986 / RFC 9352) ----
+
+  enter_srv6:
+    description: Enter SRv6 base config under the base routing instance.
+    pattern: '^/configure router segment-routing-v6$'
+    fields: []
+    citation: 'SR-OS SR + PCE Guide 23.10 § Configure SRv6; RFC 8986'
+
+  srv6_locator:
+    description: Define an SRv6 locator with IPv6 prefix.
+    pattern: '^base-routing-instance locator "(?P<locator>[^"]+)" prefix (?P<prefix>[0-9a-fA-F:]+)/(?P<prefix_len>\d+)$'
+    fields: [locator, prefix, prefix_len]
+    citation: 'SR-OS SR + PCE Guide 23.10 § Configure SRv6 Locator; RFC 8986 §3.1'
+
+  # ---- show ----
+
+  show_sr_policies:
+    description: Show SR Policy state (used by sim grader confirmation step).
+    pattern: '^show router segment-routing sr-policies( "(?P<policy_name>[^"]+)")?$'
+    fields: [policy_name]
+    citation: 'SR-OS SR + PCE Guide 23.10 § show router segment-routing'

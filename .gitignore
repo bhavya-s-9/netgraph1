@@ -1,0 +1,68 @@
+# Environment
+.env
+.env.local
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+ui/dist/
+
+# Runtime data
+logs/*.log
+logs/*.log.*
+data/audit.db
+data/audit.db-wal
+data/audit.db-shm
+data/checkpoints.db
+data/topology_manifest.json
+data/bss_customers.json
+data/bss_services.json
+data/sim_outbox/
+data/judge_outbox/
+data/snapshots/
+data/operators.json
+telemetry.db
+
+# Wiki (operator git submodule; tracked separately)
+wiki/
+# Bare wiki backing repo — runtime artifact, do NOT commit (git-inside-git)
+wiki-repo/
+
+# Claude Code internal state
+.claude/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.bak
+*.swp
+
+# NetoAI demo material (proprietary — never commit)
+*.zip
+*[Nn]eto*[Aa][Ii]*
+*[Nn]eto[ _][Aa][Ii]*
+docs_netgraph/Neto Ai_Demo/
+docs_netgraph/Neto AI_Demo/
+docs_netgraph/Neto*Demo/
+**/Neto*Demo/
+**/netoai*
+**/NetoAI*

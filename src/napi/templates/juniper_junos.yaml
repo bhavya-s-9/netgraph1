@@ -1,0 +1,199 @@
+# Juniper Junos templates
+# Source: docs_netgraph/01-vendor_templates_full.md § Juniper Junos
+# Not applicable: enable_amf_overload_control
+
+vendor: juniper_junos
+
+templates:
+
+  interface_reset:
+    - configure exclusive
+    - set interfaces {{ interface }} disable
+    - commit
+    - delete interfaces {{ interface }} disable
+    - commit
+    - exit
+
+  interface_shutdown:
+    - configure exclusive
+    - set interfaces {{ interface }} disable
+    - commit
+    - exit
+
+  interface_unshutdown:
+    - configure exclusive
+    - delete interfaces {{ interface }} disable
+    - commit
+    - exit
+
+  clear_bgp_neighbor:
+    - clear bgp neighbor {{ neighbor_ip }} {{ "soft" if soft else "" }}
+
+  apply_bgp_dampening:
+    - configure exclusive
+    - set policy-options damping {{ list_name }} half-life {{ half_life_min }} reuse {{ reuse_threshold }} suppress {{ suppress_threshold }} max-suppress {{ max_suppress_min }}
+    - set protocols bgp group {{ group_name }} damping
+    - commit
+    - exit
+
+  unsuppress_bgp_prefix:
+    - clear bgp damping {{ prefix }}
+
+  apply_prefix_filter:
+    - configure exclusive
+    - set policy-options prefix-list {{ list_name }}
+    - "{% for p in prefix_list %}"
+    - set policy-options prefix-list {{ list_name }} {{ p }}
+    - "{% endfor %}"
+    - set policy-options policy-statement {{ list_name }}-policy term 1 from prefix-list {{ list_name }}
+    - set policy-options policy-statement {{ list_name }}-policy term 1 then {{ action }}
+    - set protocols bgp group {{ group_name }} neighbor {{ neighbor_ip }} {{ direction }}-policy {{ list_name }}-policy
+    - commit
+    - exit
+
+  apply_rpki_filter:
+    - configure exclusive
+    - set routing-options validation group {{ rpki_group }} session {{ rpki_cache_ip }} port {{ rpki_cache_port }}
+    - set policy-options policy-statement validate-rpki term valid from validation-database valid then accept
+    - set policy-options policy-statement validate-rpki term invalid from validation-database invalid then {{ "reject" if invalid_action == "drop" else "local-preference 50 then accept" }}
+    - set protocols bgp group {{ group_name }} neighbor {{ neighbor_ip }} import validate-rpki
+    - commit
+    - exit
+
+  traffic_failover:
+    - configure exclusive
+    - set protocols isis interface {{ interface }} level 2 metric {{ new_metric }}
+    - commit
+    - exit
+
+  clear_ospf_process:
+    # Junos OSPF doesn't have multiple processes by default; clears all OSPF.
+    - clear ospf neighbor
+
+  clear_isis_neighbor:
+    - clear isis adjacency system-id {{ system_id }}
+
+  correct_isis_metric:
+    - configure exclusive
+    - set protocols isis interface {{ interface }} level {{ level }} metric {{ metric }}
+    - commit
+    - exit
+
+  re_signal_lsp:
+    - clear mpls lsp name {{ lsp_name }}
+
+  swap_to_backup_tunnel:
+    - configure exclusive
+    - set protocols mpls label-switched-path {{ lsp_name }} secondary {{ backup_path_name }} standby
+    - set protocols mpls label-switched-path {{ lsp_name }} primary {{ backup_path_name }}
+    - commit
+    - exit
+
+  clear_ldp_session:
+    - clear ldp neighbor {{ peer_router_id }}
+
+  rollback_to_golden:
+    # Auto-rollback at 5 minutes if not confirmed.
+    - configure exclusive
+    - load override {{ snapshot_id }}.cfg
+    - commit confirmed 5
+
+  apply_qos_policy:
+    - configure exclusive
+    - set class-of-service interfaces {{ interface }} scheduler-map {{ policy_name }}
+    - commit
+    - exit
+
+  disable_offending_port:
+    - configure exclusive
+    - set interfaces {{ interface }} disable
+    - set interfaces {{ interface }} description "AUTO-DISABLED-{{ reason }}-{{ timestamp_iso }}"
+    - commit
+    - exit
+
+  enable_storm_control:
+    - configure exclusive
+    - set ethernet-switching-options storm-control interface {{ interface }} broadcast bandwidth-percentage {{ broadcast_pct }}
+    - set ethernet-switching-options storm-control interface {{ interface }} multicast bandwidth-percentage {{ multicast_pct }}
+    - set ethernet-switching-options storm-control interface {{ interface }} unknown-unicast bandwidth-percentage {{ unicast_pct }}
+    - commit
+    - exit
+
+  # Reversal templates
+
+  remove_bgp_dampening:
+    - configure exclusive
+    - delete policy-options damping {{ list_name }}
+    - delete protocols bgp group {{ group_name }} damping
+    - commit
+    - exit
+
+  restore_igp_metric:
+    - configure exclusive
+    - set protocols isis interface {{ interface }} level 2 metric {{ original_metric }}
+    - commit
+    - exit
+
+  restore_isis_metric:
+    - configure exclusive
+    - set protocols isis interface {{ interface }} level {{ level }} metric {{ original_metric }}
+    - commit
+    - exit
+
+  restore_primary_tunnel:
+    - configure exclusive
+    - set protocols mpls label-switched-path {{ lsp_name }} primary {{ primary_path_name }}
+    - delete protocols mpls label-switched-path {{ lsp_name }} secondary {{ backup_path_name }} standby
+    - commit
+    - exit
+
+  detach_qos_policy:
+    - configure exclusive
+    - delete class-of-service interfaces {{ interface }} scheduler-map {{ policy_name }}
+    - commit
+    - exit
+
+  disable_storm_control:
+    - configure exclusive
+    - delete ethernet-switching-options storm-control interface {{ interface }}
+    - commit
+    - exit
+
+  # ---- Segment Routing intents ----
+  # Source: Junos OS 23.2 Segment Routing User Guide (chapters: Configuring
+  #         SR-TE, Configuring Flex-Algorithm) + MPLS Applications User
+  #         Guide 23.2 § `clear path-computation-client lsp`. Junos calls
+  #         the RFC 9256 SR Policy primitive a `source-routing-path`. RFC
+  #         9350 governs the FlexAlgo plane.
+
+  apply_sr_policy:
+    - configure exclusive
+    - "{% for sid in segment_list %}"
+    - set protocols source-packet-routing segment-list {{ policy_name }}-SL label {{ sid }}
+    - "{% endfor %}"
+    - set protocols source-packet-routing source-routing-path {{ policy_name }} color {{ color }}
+    - set protocols source-packet-routing source-routing-path {{ policy_name }} to ip {{ endpoint }}
+    - set protocols source-packet-routing source-routing-path {{ policy_name }} primary {{ policy_name }}-SL
+    - "{% if binding_sid %}"
+    - set protocols source-packet-routing source-routing-path {{ policy_name }} binding-sid {{ binding_sid }}
+    - "{% endif %}"
+    - commit
+    - exit
+
+  remove_sr_policy:
+    - configure exclusive
+    - delete protocols source-packet-routing source-routing-path {{ policy_name }}
+    - commit
+    - exit
+
+  change_flex_algo_membership:
+    - configure exclusive
+    - set protocols isis flex-algorithm {{ target_flex_algo_id }} participate
+    - "{% if interface %}"
+    - set protocols isis interface {{ interface }} flex-algorithm {{ target_flex_algo_id }}
+    - "{% endif %}"
+    - commit
+    - exit
+
+  re_signal_sr_path:
+    - clear path-computation-client lsp {{ policy_name }}

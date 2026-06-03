@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Sim Console design tokens per docs_netgraph/08-design_plan.md
+   "Visual differentiation from Operator Console". Amber accent instead of
+   telecom blue. Diagonal "SIM" watermark at 4% opacity so demo screenshots
+   are unambiguous.
+
+   Round-4 polish pass: gradient backdrop, glassmorphic surfaces, vendor
+   colour palette, dark/light theming via [data-theme] on <html>. The
+   design intent is NetoAI-ViNG-like depth without copying any of their
+   trademarked iconography or copy. */
+
+/* -------------------------------------------------------------------------- */
+/*  Theme variables                                                            */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  /* Dark theme (default — NOC lab default). */
+  --bg-base: #0b1020;
+  --bg-primary: #0f1419;
+  --bg-secondary: #1a1f2e;
+  --bg-tertiary: #252b3a;
+  --bg-elevated: rgba(26, 31, 46, 0.78);
+  --bg-glass: rgba(15, 20, 25, 0.55);
+  --border-subtle: rgba(138, 147, 163, 0.18);
+  --border-strong: rgba(138, 147, 163, 0.35);
+
+  --text-primary: #e8eef5;
+  --text-muted: #8a93a3;
+  --text-faint: #5a6578;
+
+  /* Sim-specific accent. The operator console uses --accent: #0066cc instead. */
+  --accent-sim: #f08a2c;        /* warmer amber, better contrast on gradient */
+  --accent-sim-soft: rgba(240, 138, 44, 0.18);
+  --accent-sim-glow: 0 0 24px rgba(240, 138, 44, 0.35);
+
+  --severity-critical: #ef4565;
+  --severity-high: #f56600;
+  --severity-medium: #f5b400;
+  --severity-low: #4287f5;
+
+  --fault-active: #f08a2c;
+  --fault-cleared: #2ea043;
+
+  /* Per-vendor node colours for the topology canvas. Pulled from a 5-step
+     scale so adjacent vendors are distinguishable but harmonious. */
+  --vendor-cisco-iosxe: #00bceb;
+  --vendor-cisco-iosxr: #2a80ff;
+  --vendor-nokia-sros:  #ff6f61;
+  --vendor-juniper-junos: #84cc16;
+  --vendor-huawei-vrp:  #b86bff;
+  --vendor-ericsson:    #ffd166;
+  --vendor-unknown:     #8a93a3;
+
+  /* Background gradient — radial overlay over a deep navy base. Adds depth
+     without distracting. */
+  --bg-gradient:
+    radial-gradient(1200px 700px at 12% 8%, rgba(83, 53, 130, 0.28), transparent 60%),
+    radial-gradient(900px 600px at 88% 92%, rgba(40, 79, 140, 0.32), transparent 65%),
+    linear-gradient(180deg, #0b1020 0%, #0f1419 100%);
+}
+
+:root[data-theme="light"] {
+  --bg-base: #f5f7fb;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f0f3f8;
+  --bg-tertiary: #e2e7ef;
+  --bg-elevated: rgba(255, 255, 255, 0.85);
+  --bg-glass: rgba(255, 255, 255, 0.65);
+  --border-subtle: rgba(15, 20, 25, 0.10);
+  --border-strong: rgba(15, 20, 25, 0.22);
+
+  --text-primary: #0f1419;
+  --text-muted: #4a5568;
+  --text-faint: #7a8595;
+
+  --bg-gradient:
+    radial-gradient(1200px 700px at 12% 8%, rgba(83, 53, 130, 0.10), transparent 60%),
+    radial-gradient(900px 600px at 88% 92%, rgba(40, 79, 140, 0.12), transparent 65%),
+    linear-gradient(180deg, #f5f7fb 0%, #eef1f7 100%);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Base                                                                       */
+/* -------------------------------------------------------------------------- */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-base);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Glassmorphism utilities                                                    */
+/* -------------------------------------------------------------------------- */
+
+@layer components {
+  .sim-glass {
+    background: var(--bg-glass);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .sim-card {
+    background: var(--bg-elevated);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .sim-card-hover:hover {
+    border-color: var(--accent-sim);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25), var(--accent-sim-glow);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .sim-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .sim-chip-accent {
+    background: var(--accent-sim-soft);
+    border-color: var(--accent-sim);
+    color: var(--accent-sim);
+  }
+}
+
+/* Diagonal SIM watermark — 4% opacity, fixed to the viewport. Operator
+   recordings vs sim recordings cannot be confused at a glance. */
+.sim-watermark::before {
+  content: "SIM";
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28vw;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--accent-sim);
+  opacity: 0.04;
+  transform: rotate(-30deg);
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Animations                                                                  */
+/* -------------------------------------------------------------------------- */
+
+@keyframes sim-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes sim-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.sim-pulse-dot {
+  animation: sim-pulse 1.6s ease-in-out infinite;
+}

@@ -1,0 +1,262 @@
+# NAPI Safety Constraints
+# Source of truth: docs_netgraph/05-safety_constraints.md
+# Twenty constraint sets, one per intent. Walked top-down, fail-fast.
+# Defense-in-depth: re-evaluated at execution time.
+# Merge `universal.yaml` blocked_by at evaluation time.
+
+constraints:
+
+  - intent: interface_reset
+    preconditions:
+      - device.oper_status == "UP"
+      - interface.admin_status == "UP"
+      - alternate_paths(device, interface) >= 1
+    blocked_by:
+      - device.in_maintenance_window
+      - device.tier == "5g_core" and customer_count(device) > 10000
+    override_allowed: false
+
+  - intent: interface_shutdown
+    preconditions:
+      - alternate_paths(device, interface) >= 1
+      - revenue_at_risk(device) < 50000
+    blocked_by:
+      - interface.role == "uplink" and alternate_paths(device, interface) == 0
+      - active_situations_on_neighbors(device) > 3
+    override_allowed: true
+    override_safety_class: medium_risk
+
+  - intent: interface_unshutdown
+    preconditions:
+      - interface.admin_status == "DOWN"
+    blocked_by:
+      - device.in_maintenance_window
+    override_allowed: false
+
+  - intent: clear_bgp_neighbor
+    preconditions:
+      - bgp_neighbor.state in ["Established", "Active", "Idle"]
+    blocked_by:
+      - device.in_maintenance_window
+      - bgp_neighbor.prefix_count > 100000 and alternate_paths(device) == 0
+    override_allowed: true
+    override_safety_class: medium_risk
+
+  - intent: apply_bgp_dampening
+    preconditions:
+      - bgp_neighbor.state == "Established"
+      - half_life_sec >= 60
+      - max_suppress_sec <= 3600
+    blocked_by: []
+    override_allowed: false
+
+  - intent: unsuppress_bgp_prefix
+    preconditions:
+      - prefix.dampened == true
+    blocked_by:
+      - prefix.origin_as_unknown == true
+    override_allowed: true
+    override_safety_class: low_risk
+
+  - intent: apply_prefix_filter
+    preconditions:
+      - bgp_neighbor.state == "Established"
+      - len(prefix_list) > 0
+    blocked_by:
+      - direction == "out" and customer_count(device) > 50000
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: apply_rpki_filter
+    preconditions:
+      - bgp_neighbor.state == "Established"
+      - device.rpki_cache_reachable == true
+    blocked_by:
+      - device.role == "RR"
+    override_allowed: false
+
+  - intent: traffic_failover
+    preconditions:
+      - alternate_paths(device, interface) >= 1
+      - new_metric > interface.current_metric
+      - alternate_path.spare_capacity_gbps >= interface.utilization_gbps
+      - not creates_loop(device, interface, new_metric)
+    blocked_by:
+      - device.in_maintenance_window
+      - device.tier == "5g_core" and customer_count(device) > 10000
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: clear_ospf_process
+    preconditions:
+      - device.ospf_neighbor_count > 0
+    blocked_by:
+      - device.in_maintenance_window
+      - active_situations_on_neighbors(device) > 1
+      - device.role in ["P", "RR"]
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: clear_isis_neighbor
+    preconditions:
+      - isis_neighbor.state == "Up"
+    blocked_by:
+      - device.in_maintenance_window
+      - active_situations_on_neighbors(device) > 2
+    override_allowed: true
+    override_safety_class: medium_risk
+
+  - intent: correct_isis_metric
+    preconditions:
+      - interface.isis_enabled == true
+      - metric > 0
+      - metric < 16777215
+      - not creates_loop(device, interface, metric)
+    blocked_by:
+      - active_situations_on_neighbors(device) > 1
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: re_signal_lsp
+    preconditions:
+      - lsp.head_end == device
+      - lsp.state in ["Up", "Down"]
+    blocked_by:
+      - lsp.backup_state != "Up"
+    override_allowed: true
+    override_safety_class: medium_risk
+
+  - intent: swap_to_backup_tunnel
+    preconditions:
+      - lsp.backup_configured == true
+      - lsp.backup_state == "Up"
+    blocked_by: []
+    override_allowed: false
+
+  - intent: clear_ldp_session
+    preconditions:
+      - ldp_peer.state == "Operational"
+    blocked_by:
+      - device.in_maintenance_window
+      - device.role == "P" and active_situations_on_neighbors(device) > 0
+    override_allowed: true
+    override_safety_class: medium_risk
+
+  - intent: rollback_to_golden
+    preconditions:
+      - snapshot.exists == true
+      - snapshot.vendor == device.vendor
+      - snapshot.captured_at <= now()
+    blocked_by:
+      - device.in_maintenance_window == false and customer_count(device) > 5000
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: apply_qos_policy
+    preconditions:
+      - policy_name in device.supported_policies or policy_pushable(device, policy_name)
+    blocked_by: []
+    override_allowed: false
+
+  - intent: disable_offending_port
+    preconditions:
+      - interface.admin_status == "UP"
+      - alternate_paths(device, interface) >= 1
+      - interface.role != "critical_uplink"
+    blocked_by:
+      - revenue_at_risk(device) > 100000
+    override_allowed: true
+    override_safety_class: medium_risk
+
+  - intent: enable_storm_control
+    preconditions:
+      - device.supports_storm_control == true
+      - broadcast_pct > 0
+      - broadcast_pct < 100
+    blocked_by: []
+    override_allowed: false
+
+  - intent: enable_amf_overload_control
+    preconditions:
+      - device.role == "AMF"
+      - device.cpu_pct > 80
+      - target_load_reduction_pct >= 10
+      - target_load_reduction_pct <= 90
+    blocked_by:
+      - device.amf_instance_count == 1   # last surviving AMF instance
+    override_allowed: false
+
+  # ---------------------------------------------------------------------------
+  # SR / FlexAlgo intents — added 2026-06-01 (NetoAI-parity SR retrofit).
+  # Per `00-iteration_status.md` Cross-iter SR/FlexAlgo retrofit section.
+  # Intent IDs land in `intent_catalogue.yaml` via Iter 5 critical-path (main
+  # chat). These rows are pre-staged so the safety evaluator has constraints
+  # ready when the catalogue entries appear.
+  #
+  # New context paths the evaluator must be able to resolve before these
+  # constraints can fire (twin/snapshot binding work for main chat):
+  #   device.sr_capable, device.sr_data_plane, device.flex_algo_capable,
+  #   device.active_sr_policies, endpoint_device.* (mirror of device.*).
+  #
+  # New helper functions to register in `src/napi/safety/functions.py`:
+  #   all_sids_resolvable(device, segment_list) -> bool
+  #   sid_collision_detected(device, segment_list) -> bool
+  #   flex_algo_member_count(flex_algo_id) -> int
+  #   sr_policies_using_flex_algo(flex_algo_id) -> int
+  #   creates_alt_path_via_other_algo(device, flex_algo_id) -> bool
+  #   sr_policy_carries_customer_service(device, policy_name) -> bool
+  #   sr_policy_is_last_path_for_service(device, policy_name) -> bool
+  #   revenue_at_risk_for_policy(device, policy_name) -> float
+  #   sr_policy_candidate_path_count(device, policy_name) -> int
+  #   sr_policy_backup_state(device, policy_name) -> str
+  # ---------------------------------------------------------------------------
+
+  - intent: apply_sr_policy
+    preconditions:
+      - device.sr_capable == true                                # SR-MPLS or SRv6 supported
+      - device.sr_data_plane in ["sr_mpls", "srv6"]              # explicit data plane chosen on device
+      - endpoint_device.sr_capable == true                       # tail-end also SR-capable
+      - endpoint_device.sr_data_plane == device.sr_data_plane    # head/tail data planes must match
+      - len(segment_list) > 0
+      - all_sids_resolvable(device, segment_list)                # every SID resolves in the local SR-DB
+      - policy_name not in device.active_sr_policies             # no duplicate name on same head-end
+    blocked_by:
+      - device.in_maintenance_window
+      - active_situations_on_neighbors(device) > 2
+      - sid_collision_detected(device, segment_list)             # any SID in list is currently in a collision state
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: change_flex_algo_membership
+    preconditions:
+      - device.flex_algo_capable == true
+      - target_flex_algo_id >= 128 and target_flex_algo_id <= 255   # RFC 9350 § 4: user-defined range
+    blocked_by:
+      - device.in_maintenance_window
+      - active_situations_on_neighbors(device) > 1
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: remove_sr_policy
+    preconditions:
+      - policy_name in device.active_sr_policies
+      - device.role in ["P", "PE", "RR"]
+    blocked_by:
+      - device.in_maintenance_window
+      - sr_policy_carries_customer_service(device, policy_name)                              # any active customer service rides this policy
+      - sr_policy_is_last_path_for_service(device, policy_name)                              # no alternate sr_policy / IGP path with sufficient spare
+      - revenue_at_risk_for_policy(device, policy_name) > 100000                             # high-revenue services on the policy
+    override_allowed: true
+    override_safety_class: high_risk
+
+  - intent: re_signal_sr_path
+    preconditions:
+      - device.sr_capable == true
+      - policy_name in device.active_sr_policies
+      - sr_policy_candidate_path_count(device, policy_name) >= 2                             # at least one backup path available
+      - sr_policy_backup_state(device, policy_name) == "Up"                                  # the backup is operational right now
+    blocked_by:
+      - device.in_maintenance_window
+      - active_situations_on_neighbors(device) > 2                                           # avoid stacking churn onto an already-degraded region
+    override_allowed: true
+    override_safety_class: medium_risk

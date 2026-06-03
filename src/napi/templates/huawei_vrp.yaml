@@ -1,0 +1,142 @@
+# Huawei VRP templates
+# Source: docs_netgraph/01-vendor_templates_full.md § Huawei VRP
+# Not applicable: apply_rpki_filter, re_signal_lsp, swap_to_backup_tunnel, enable_amf_overload_control
+
+vendor: huawei_vrp
+
+templates:
+
+  interface_reset:
+    - system-view
+    - interface {{ interface }}
+    - shutdown
+    - undo shutdown
+    - quit
+    - quit
+
+  interface_shutdown:
+    - system-view
+    - interface {{ interface }}
+    - shutdown
+    - quit
+    - quit
+
+  interface_unshutdown:
+    - system-view
+    - interface {{ interface }}
+    - undo shutdown
+    - quit
+    - quit
+
+  clear_bgp_neighbor:
+    - reset bgp {{ neighbor_ip }} {{ "soft inbound" if soft else "" }}
+
+  apply_bgp_dampening:
+    - system-view
+    - bgp {{ local_as }}
+    - dampening {{ half_life_min }} {{ reuse_threshold }} {{ suppress_threshold }} {{ max_suppress_min }}
+    - quit
+    - quit
+
+  unsuppress_bgp_prefix:
+    - reset bgp dampening {{ prefix }}
+
+  apply_prefix_filter:
+    - system-view
+    - "{% for i, p in enumerate(prefix_list, start=10) %}"
+    - ip ip-prefix {{ list_name }} index {{ i }} {{ action }} {{ p }}
+    - "{% endfor %}"
+    - bgp {{ local_as }}
+    - peer {{ neighbor_ip }} ip-prefix {{ list_name }} {{ direction }}
+    - quit
+    - quit
+
+  traffic_failover:
+    - system-view
+    - interface {{ interface }}
+    - isis cost {{ new_metric }} level-2
+    - quit
+    - quit
+
+  clear_ospf_process:
+    - reset ospf {{ process_id }} process
+
+  clear_isis_neighbor:
+    - reset isis peer {{ system_id }}
+
+  correct_isis_metric:
+    - system-view
+    - interface {{ interface }}
+    - isis cost {{ metric }} level-{{ level }}
+    - quit
+    - quit
+
+  clear_ldp_session:
+    - reset mpls ldp peer {{ peer_router_id }}
+
+  rollback_to_golden:
+    - system-view
+    - rollback configuration to file {{ snapshot_id }}.cfg
+
+  apply_qos_policy:
+    - system-view
+    - interface {{ interface }}
+    - qos {{ direction }} apply policy {{ policy_name }}
+    - quit
+    - quit
+
+  disable_offending_port:
+    - system-view
+    - interface {{ interface }}
+    - description AUTO-DISABLED-{{ reason }}-{{ timestamp_iso }}
+    - shutdown
+    - quit
+    - quit
+
+  enable_storm_control:
+    - system-view
+    - interface {{ interface }}
+    - storm-control broadcast percent {{ broadcast_pct }}
+    - storm-control multicast percent {{ multicast_pct }}
+    - storm-control unicast percent {{ unicast_pct }}
+    - quit
+    - quit
+
+  # Reversal templates
+
+  remove_bgp_dampening:
+    - system-view
+    - bgp {{ local_as }}
+    - undo dampening
+    - quit
+    - quit
+
+  restore_igp_metric:
+    - system-view
+    - interface {{ interface }}
+    - isis cost {{ original_metric }} level-2
+    - quit
+    - quit
+
+  restore_isis_metric:
+    - system-view
+    - interface {{ interface }}
+    - isis cost {{ original_metric }} level-{{ level }}
+    - quit
+    - quit
+
+  detach_qos_policy:
+    - system-view
+    - interface {{ interface }}
+    - undo qos {{ direction }} apply policy {{ policy_name }}
+    - quit
+    - quit
+
+  disable_storm_control:
+    - system-view
+    - interface {{ interface }}
+    - undo storm-control broadcast
+    - undo storm-control multicast
+    - undo storm-control unicast
+    - quit
+    - quit

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TroubleshootingAgentTurnOutput",
+  "description": "Source: docs_netgraph/06-prompts/troubleshooting.md. Exactly one of tool_calls (non-empty) OR final_output (non-null) must be set.",
+  "type": "object",
+  "properties": {
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "arguments": {"type": "object"}
+        },
+        "required": ["id", "name", "arguments"]
+      }
+    },
+    "final_output": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "primary_device": {"type": "string"},
+            "primary_interface": {"type": ["string", "null"]},
+            "fault_category": {
+              "type": "string",
+              "enum": ["Physical", "Hardware", "L2", "L3 Routing", "MPLS", "Capacity", "Performance", "Security", "Virtual", "5G Core", "Configuration", "Optical"]
+            },
+            "root_cause_description": {"type": "string", "minLength": 20, "maxLength": 500},
+            "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]},
+            "evidence": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {"type": "string", "enum": ["twin", "historian", "wiki", "rag", "alarm"]},
+                  "summary": {"type": "string", "minLength": 10, "maxLength": 500},
+                  "reference": {"type": "string"}
+                },
+                "required": ["source", "summary", "reference"]
+              }
+            },
+            "proposed_intent": {"type": ["string", "null"]},
+            "proposed_params": {"type": ["object", "null"]},
+            "rationale": {"type": "string", "minLength": 50, "maxLength": 2000},
+            "markdown_response": {
+              "type": "string",
+              "minLength": 200,
+              "description": "D7 parity row — long-form NetoAI-shape Markdown rendering per docs_netgraph/New folder/netoai_analysis.md § 2.2. MUST contain at least one '### Hypothesis' heading and a '## Final Verdict' heading. See prompts/troubleshooting/v1.md § Response shape (MANDATORY)."
+            }
+          },
+          "required": ["primary_device", "primary_interface", "fault_category", "root_cause_description", "confidence", "evidence", "proposed_intent", "proposed_params", "rationale", "markdown_response"]
+        }
+      ]
+    }
+  },
+  "required": ["tool_calls", "final_output"],
+  "oneOf": [
+    {
+      "description": "Asking for more evidence: tool_calls non-empty, final_output null",
+      "properties": {
+        "tool_calls": {"minItems": 1},
+        "final_output": {"type": "null"}
+      }
+    },
+    {
+      "description": "Final answer: tool_calls empty, final_output set",
+      "properties": {
+        "tool_calls": {"maxItems": 0},
+        "final_output": {"type": "object"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+id: mpls_tunnel_loss_with_backup_swap
+name: RSVP-TE LSP loss → primary tunnel down
+scope: region
+description: |
+  MPLS-TE failover demo. The RSVP session along the primary path drops;
+  fifteen seconds later the LSP fails head-end re-signalling. The agent
+  should propose `swap_to_backup_tunnel` once the backup is verified
+  reachable.
+tags: [demo, mpls, failover]
+default_target:
+  selector: {kind: by_random_global, role: P}
+steps:
+  - offset_seconds: 0
+    fault_id: rsvp_session_fail
+    selector: {kind: by_self}
+    duration_seconds: null
+  - offset_seconds: 15
+    fault_id: lsp_down
+    selector: {kind: by_self}
+    duration_seconds: null

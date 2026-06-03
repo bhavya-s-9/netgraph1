@@ -1,0 +1,28 @@
+id: regional_isp_outage_simulated
+name: Regional ISP outage — multi-PE BGP holddown
+scope: region
+description: |
+  Wide-blast simulated upstream-ISP outage. Four PEs in the chosen
+  region lose their BGP session to the same upstream over 90 seconds.
+  Tests the primacy correlator's same-cluster grouping across distinct
+  devices and the Customer Ops agent's bulk-notification path.
+tags: [demo, l3, wide_blast]
+default_target:
+  selector: {kind: by_random_global, role: PE}
+steps:
+  - offset_seconds: 0
+    fault_id: bgp_session_drop
+    selector: {kind: by_self}
+    duration_seconds: null
+  - offset_seconds: 25
+    fault_id: bgp_session_drop
+    selector: {kind: by_random_in_region, role: PE}
+    duration_seconds: null
+  - offset_seconds: 55
+    fault_id: bgp_session_drop
+    selector: {kind: by_random_in_region, role: PE}
+    duration_seconds: null
+  - offset_seconds: 90
+    fault_id: bgp_session_drop
+    selector: {kind: by_random_in_region, role: PE}
+    duration_seconds: null

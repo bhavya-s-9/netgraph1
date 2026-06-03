@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WikiMaintainerAgentTurnOutput",
+  "description": "Source: docs_netgraph/06-prompts/wiki_maintainer.md",
+  "type": "object",
+  "properties": {
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "arguments": {"type": "object"}
+        },
+        "required": ["id", "name", "arguments"]
+      }
+    },
+    "final_output": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "promotion_decision": {"type": "string", "enum": ["PROMOTED", "DEFERRED", "LINT_PASS"]},
+            "gate_failures": {"type": "array", "items": {"type": "string"}},
+            "pages_created": {"type": "array", "items": {"type": "string"}},
+            "pages_updated": {"type": "array", "items": {"type": "string"}},
+            "pattern": {
+              "oneOf": [
+                {"type": "null"},
+                {
+                  "type": "object",
+                  "properties": {
+                    "slug": {"type": "string"},
+                    "tier_before": {"type": "string", "enum": ["provisional", "verified", "golden", "none"]},
+                    "tier_after": {"type": "string", "enum": ["provisional", "verified", "golden", "archived"]},
+                    "reconfirmation_count": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["slug", "tier_before", "tier_after", "reconfirmation_count"]
+                }
+              ]
+            },
+            "embeddings_updated": {"type": "integer", "minimum": 0},
+            "commit_message": {"type": "string"},
+            "log_entry": {"type": "string"},
+            "failures_log_entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "reason": {"type": "string"},
+                  "subject": {"type": "string"},
+                  "details": {"type": "string", "maxLength": 2000}
+                },
+                "required": ["reason", "subject", "details"]
+              }
+            }
+          },
+          "required": ["promotion_decision", "gate_failures", "pages_created", "pages_updated", "pattern", "embeddings_updated", "commit_message", "log_entry", "failures_log_entries"]
+        }
+      ]
+    }
+  },
+  "required": ["tool_calls", "final_output"]
+}

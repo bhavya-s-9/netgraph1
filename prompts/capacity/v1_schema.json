@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CapacityManagementAgentTurnOutput",
+  "description": "Source: docs_netgraph/06-prompts/capacity.md",
+  "type": "object",
+  "properties": {
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "arguments": {"type": "object"}
+        },
+        "required": ["id", "name", "arguments"]
+      }
+    },
+    "final_output": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "forecasts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "subject": {"type": "string"},
+                  "subject_type": {"type": "string", "enum": ["device", "link"]},
+                  "metric": {"type": "string"},
+                  "current_value": {"type": "number"},
+                  "predicted_breach_value": {"type": "number"},
+                  "eta_days_from_now": {"type": "integer", "minimum": 1, "maximum": 90},
+                  "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM"]},
+                  "recommended_action": {
+                    "type": "string",
+                    "enum": ["expand_capacity", "re_engineer_traffic", "redistribute_services", "schedule_maintenance"]
+                  },
+                  "impact_summary": {"type": "string", "minLength": 20, "maxLength": 500},
+                  "rationale": {"type": "string", "minLength": 30, "maxLength": 1500}
+                },
+                "required": ["subject", "subject_type", "metric", "current_value", "predicted_breach_value", "eta_days_from_now", "confidence", "recommended_action", "impact_summary", "rationale"]
+              }
+            }
+          },
+          "required": ["forecasts"]
+        }
+      ]
+    }
+  },
+  "required": ["tool_calls", "final_output"]
+}

@@ -1,0 +1,410 @@
+# Operator UI copy bank — per-tab helper text, empty-state copy, error
+# messages. Side B consumes this as a single import.
+#
+# Conventions:
+#   - Plain language. The operator persona is a networking expert; the
+#     project-user persona reviewing the demo is not (per CLAUDE.md
+#     § User profile). When in doubt, use the everyday term and put the
+#     networking term in parentheses.
+#   - Sentence case for headlines, title case avoided.
+#   - Helper text ≤ 140 chars. Empty-state body ≤ 280 chars.
+#   - Error messages are operator-facing: state what failed + what the
+#     operator can do next. No stack traces, no error codes without
+#     names.
+#   - Strings are i18n-ready (en only for v1; add `en` parent key in v2
+#     when localisation lands).
+
+# ----------------------------------------------------------------------
+# Global (chrome, layout, top-nav)
+# ----------------------------------------------------------------------
+
+global:
+  app_name: "Netgraph Operator Console"
+  tagline: "Watch the network. Investigate situations. Run safe changes."
+  top_nav_tooltip: "Switch between operator workflows. Your chat conversation follows you across tabs."
+  loading: "Loading…"
+  saving: "Saving…"
+  retrying: "Retrying…"
+  copied: "Copied to clipboard."
+  unsaved_changes: "You have unsaved changes. Leave anyway?"
+  toast_success: "Done."
+  toast_warning: "Heads up — check the result before continuing."
+  toast_error: "Something didn't work. Details in the banner."
+
+# ----------------------------------------------------------------------
+# Operations tab (Iter 3 — live)
+# ----------------------------------------------------------------------
+
+operations:
+  tab_title: "Operations"
+  tab_tooltip: "Active situations — the network's current incident list."
+  header_helper: "Each row is a Situation: a group of related alarms the system thinks share a root cause."
+  filters:
+    status_label: "Status"
+    status_options:
+      NEW: "New"
+      ENRICHING: "Investigating"
+      PROMOTED: "Confirmed"
+      CLOSED: "Resolved"
+    severity_label: "Severity"
+    site_label: "Site"
+    search_placeholder: "Filter by device, customer, or situation id…"
+  empty_state:
+    headline: "No active situations."
+    body: "Quiet network. Alarms still flow in the background — anything new will appear here within a few seconds."
+  row_click_hint: "Click a row to scope your chat to that situation."
+  errors:
+    fetch_failed: "Couldn't load situations. The Ingest service may be restarting — retrying every 5 s."
+    stream_disconnected: "Live updates paused. Polling instead. Will reconnect automatically."
+
+# ----------------------------------------------------------------------
+# Map tab (Iter 4 — live)
+# ----------------------------------------------------------------------
+
+map:
+  tab_title: "Map"
+  tab_tooltip: "Topology view. Devices arranged geographically; links coloured by health."
+  header_helper: "Click a device to inspect; box-select to scope a chat question to a group."
+  legend:
+    healthy: "Healthy"
+    degraded: "Degraded — slower than expected"
+    down: "Down — no traffic passing"
+    maintenance: "Change window — operator-driven disruption"
+    unknown: "Unknown — twin hasn't received recent telemetry"
+  controls:
+    zoom_hint: "Scroll to zoom, drag to pan."
+    reset_view: "Reset view"
+    fit_to_screen: "Fit network on screen"
+  context_menu:
+    inspect: "Inspect device"
+    show_neighbours: "Show neighbours"
+    blast_radius: "What would break if this fails?"
+    add_to_chat_scope: "Add to chat scope"
+  empty_state:
+    headline: "Topology unavailable."
+    body: "Twin hasn't returned any devices yet. If this persists, check that the Twin service is up via the Health tab."
+  errors:
+    fetch_failed: "Couldn't load the topology. Retry in a moment."
+    geocoding_partial: "Some sites have no coordinates — they're placed in a fallback grid."
+
+# ----------------------------------------------------------------------
+# Agents tab (Iter 6 — partial)
+# ----------------------------------------------------------------------
+
+agents:
+  tab_title: "Agents"
+  tab_tooltip: "AI agents that watch the network and assist with investigation."
+  header_helper: "Each tile is one agent and shows whether it's healthy plus its most recent run."
+  per_agent_pill:
+    healthy: "Healthy"
+    degraded: "Degraded"
+    error: "Errored on last run"
+    idle: "No recent activity"
+  last_run_label: "Last run"
+  last_run_never: "Never (waiting for first trigger)"
+  empty_state:
+    headline: "No agents reporting."
+    body: "Agent runtime is still starting up, or no situations have triggered agent runs yet."
+  errors:
+    fetch_failed: "Couldn't load agent health. The agents service may be restarting."
+    runs_endpoint_missing: "Last-run details aren't available yet — they appear once the runs endpoint is live."
+
+# ----------------------------------------------------------------------
+# Predictive tab (Iter 4 forecast + Iter 6+ predictions)
+# ----------------------------------------------------------------------
+
+predictive:
+  tab_title: "Predictive"
+  tab_tooltip: "Forward-looking forecasts: which link or device is heading toward trouble, and when."
+  header_helper: "Capacity slopes + breach-ETA estimates. Confidence shown next to each forecast."
+  forecasts:
+    label: "Capacity forecasts"
+    helper: "Each row predicts when a link or device will breach its threshold if current trend holds."
+  predictions:
+    label: "Alarm predictions"
+    helper: "Pre-emptive situations the system thinks are likely within the next 24 hours."
+    helper_mocked: "Live agent predictions aren't wired yet — showing placeholder rows so the layout is reviewable."
+  confidence:
+    HIGH: "High"
+    MEDIUM: "Medium"
+    LOW: "Low (hidden by default; toggle 'Show low-confidence' to view)"
+  empty_state:
+    headline: "Nothing to forecast yet."
+    body: "Need at least 24 hours of telemetry history before slope detection can run. Check back later."
+  errors:
+    forecast_fetch_failed: "Couldn't load forecasts. Twin's historian may be empty."
+    prediction_fetch_failed: "Couldn't load predictions. Agents service may be restarting."
+
+# ----------------------------------------------------------------------
+# Diagnostics tab (Iter 6 — partial; HITL approval flow)
+# ----------------------------------------------------------------------
+
+diagnostics:
+  tab_title: "Diagnostics"
+  tab_tooltip: "Drill into a single Situation: evidence, agent reasoning, and proposed actions."
+  header_helper: "Pick a situation from the left pane to see its evidence chain and the agent's diagnosis."
+  evidence_chain:
+    label: "Evidence chain"
+    helper: "The alarms that clustered into this Situation, ordered by primacy (most-important first)."
+  diagnosis:
+    label: "Diagnosis"
+    helper: "What the Troubleshooting Agent concluded, with citations to the evidence."
+    not_ready: "The agent is still investigating. Refresh in a few seconds."
+  proposed_actions:
+    label: "Proposed actions"
+    helper: "Steps the agent recommends. Each one runs through the safety gate before execution."
+  hitl_approval:
+    banner_pending: "This action needs your approval before it runs."
+    banner_approved: "Approved by {operator} at {ts}. Executing…"
+    banner_denied: "Denied by {operator} at {ts}. Reason: {reason}"
+    button_approve: "Approve"
+    button_deny: "Deny"
+    deny_reason_placeholder: "Why are you denying? (required, ≥ 20 chars)"
+    confirm_high_risk: "This action is classified high-risk. Type 'confirm' to proceed."
+  empty_state:
+    headline: "No situation selected."
+    body: "Open one from the Operations tab — or filter the list on the left."
+  errors:
+    fetch_failed: "Couldn't load the situation. It may have been closed or archived."
+    approval_failed: "Approval didn't go through. The plan token may have expired — refresh and try again."
+
+# ----------------------------------------------------------------------
+# What-If tab (Iter 4 — live engine; Iter 11 narration)
+# ----------------------------------------------------------------------
+
+whatif:
+  tab_title: "What-If"
+  tab_tooltip: "Try a change before you make it. The twin runs the scenario; agents narrate the result."
+  header_helper: "Build a scenario — what fails, what you upgrade, what you reroute — and the twin tells you the impact."
+  mutation_builder:
+    label: "Scenario mutations"
+    helper: "Each mutation is one change applied to the twin. Add as many as you need; the engine runs them together."
+    add_button: "Add mutation"
+    routing_mode_label: "Routing mode"
+    routing_mode_helper: "Which forwarding behaviour to simulate. Plain IS-IS is the default; choose SR Policy or FlexAlgo to test those overlays."
+    routing_mode_options:
+      isis: "IS-IS (default — today's behaviour)"
+      sr_policy: "SR Policy (Segment Routing)"
+      flex_algo: "FlexAlgo (constrained-metric overlay)"
+  run_button: "Run scenario"
+  result:
+    impact_label: "Impact"
+    rerouted_paths_label: "Rerouted paths"
+    broken_paths_label: "Broken paths (no backup)"
+    narration_label: "Narration"
+    narration_mocked: "Live AI narration arrives in Iter 11. For now, the structured result above is the source of truth."
+  empty_state:
+    headline: "Build a scenario."
+    body: "Pick devices on the Map tab, click 'Add to what-if', then come back here to define mutations."
+  errors:
+    invalid_mutation: "One or more mutations don't match the engine's schema. Hover the red field for details."
+    fetch_failed: "The twin's what-if engine didn't respond. Retry once."
+    narration_unavailable: "AI narration endpoint isn't live yet — landing in Iter 11."
+
+# ----------------------------------------------------------------------
+# Audit tab (Iter 6)
+# ----------------------------------------------------------------------
+
+audit:
+  tab_title: "Audit"
+  tab_tooltip: "Hash-chained record of every agent recommendation and operator decision."
+  header_helper: "Every row is signed by the previous row's hash. Tampering breaks the chain."
+  verifier:
+    label: "Chain integrity"
+    healthy: "Chain intact — all {n} records verified."
+    broken: "Chain broken at row #{row}. Investigate immediately — see the failing-row banner below."
+    last_checked: "Last verified at {ts}"
+  filters:
+    actor_label: "Actor"
+    actor_options:
+      agent: "Agent"
+      operator: "Operator"
+      system: "System"
+    event_label: "Event type"
+  empty_state:
+    headline: "No audit records."
+    body: "Records accrue as agents act and operators approve or deny. Trigger a situation to see entries here."
+  errors:
+    fetch_failed: "Couldn't load audit records."
+    verify_failed: "Chain verifier returned an error. Treat the integrity status as unknown until this clears."
+
+# ----------------------------------------------------------------------
+# Customer Ops tab (Iter 6)
+# ----------------------------------------------------------------------
+
+customer_ops:
+  tab_title: "Customer Ops"
+  tab_tooltip: "Which customers are affected, how badly, and what we're doing about it."
+  header_helper: "Customer-level impact rolled up from active situations. Click a customer to see their services."
+  filters:
+    tier_label: "Tier"
+    tier_options:
+      gold: "Gold"
+      silver: "Silver"
+      bronze: "Bronze"
+    severity_label: "Impact severity"
+  impact_severity_badge:
+    high: "High"
+    medium: "Medium"
+    low: "Low"
+    high_tooltip: "Service is breaching contracted thresholds OR is a critical class (5G backhaul, broadcast video)."
+    medium_tooltip: "Service is in the warning band but not yet breaching."
+    low_tooltip: "Service is degraded but inside the contracted budget."
+  sla_renegotiation:
+    section_label: "SLA renegotiation proposals"
+    section_helper: "Where worst-case projections exceed the contract, the agent proposes a more realistic target."
+    no_proposals: "No renegotiation proposals from the agent right now."
+    column_service: "Service"
+    column_current: "Current target"
+    column_suggested: "Suggested target"
+    column_justification: "Justification"
+  empty_state:
+    headline: "No customer impact."
+    body: "Either the network is healthy or no impacted services have matched a customer in BSS. Both are possible."
+  errors:
+    fetch_failed: "Couldn't load customer impact. BSS service may be slow."
+
+# ----------------------------------------------------------------------
+# Health tab (Iter 0 — live)
+# ----------------------------------------------------------------------
+
+health:
+  tab_title: "Health"
+  tab_tooltip: "Backend service health: ingest, twin, NAPI, agents, verdict-oracle."
+  header_helper: "Each tile is one service. Green = /health returns 200. Click for last-N-minutes uptime."
+  service_pill:
+    up: "Up"
+    degraded: "Slow"
+    down: "Down"
+  empty_state:
+    headline: "Loading service health…"
+    body: "Pinging each service for the first time. Usually completes in under a second."
+  errors:
+    fetch_failed: "One or more services didn't respond. They may be restarting after a deploy."
+
+# ----------------------------------------------------------------------
+# Chat pane (Iter 13 — scaffold live, full wire-up later)
+# ----------------------------------------------------------------------
+
+chat_pane:
+  collapse_tooltip: "Collapse chat pane (Esc)"
+  expand_tooltip: "Expand chat pane (Cmd/Ctrl + .)"
+  scope_chips:
+    section_label: "Scope"
+    helper: "Devices, services, or situations your next question applies to. Auto-populated from this tab; remove or add as needed."
+    add_button: "Add devices…"
+    clear_all: "Clear scope"
+  input_placeholder: "Ask about the scoped devices…"
+  input_placeholder_no_scope: "Add scope first, then ask your question."
+  send_button: "Send"
+  prompt_tiles:
+    operations:
+      - "Why did this situation promote?"
+      - "Which customers does this affect?"
+      - "What does the troubleshooting agent recommend?"
+    map:
+      - "Show me the top 5 paths between these devices"
+      - "What breaks if this device fails?"
+      - "How much bandwidth can I sell here with full redundancy?"
+    diagnostics:
+      - "Walk me through the evidence chain"
+      - "What other intents could resolve this?"
+      - "Is there a similar past situation in the wiki?"
+    whatif:
+      - "Narrate this scenario in plain language"
+      - "Which customers are most affected?"
+      - "Are there any safer alternatives?"
+    customer_ops:
+      - "Draft an outage notice for this customer"
+      - "Estimate this month's SLA credit exposure"
+      - "Propose an SLA renegotiation target"
+  errors:
+    send_failed: "Couldn't send. The agents service may be busy. Retry in a few seconds."
+    timeout: "No answer in 60 s. The agent may be doing deep analysis — wait or send again with simpler scope."
+    rate_limited: "Slow down — too many questions in a short window. Try again in {seconds}s."
+
+# ----------------------------------------------------------------------
+# Trust panel (Iter 14 — partial; audit-chain dot live in Iter 7.8)
+# ----------------------------------------------------------------------
+
+trust_panel:
+  drawer_title: "How much should I trust this?"
+  drawer_helper: "Six signals about the AI's recent track record. Hover each one for what it means."
+  signals:
+    model_card:
+      label: "Model card"
+      tooltip: "Which AI is running, its version, and what data it was last trained on."
+    napi_confirm_rate:
+      label: "Agent recommendations that worked"
+      tooltip: "Of the agent's recommended changes that were executed in the last 30 days, how many were confirmed as having the intended effect by the twin."
+    override_rate:
+      label: "Operator overrides"
+      tooltip: "How often you (or a colleague) overrode the agent's recommendation. High = the agent is missing context; investigate."
+    rollback_rate:
+      label: "Rollbacks"
+      tooltip: "How often an executed change had to be rolled back. High = changes are landing without enough pre-check."
+    impact_calibration:
+      label: "Impact prediction accuracy"
+      tooltip: "When the agent said 'high impact', did the SLA actually breach? Calibration % over the last 30 days."
+    audit_chain_integrity:
+      label: "Audit chain integrity"
+      tooltip: "Is the hash-chain of agent + operator decisions intact? Red = tampering detected; investigate immediately."
+      status_green: "Intact"
+      status_red: "Broken — investigate immediately"
+      status_unknown: "Verifier not reachable"
+  mocked_banner: "Mocked signals — wires up to live data in Iter 14."
+
+# ----------------------------------------------------------------------
+# Change-window dialog (per sops/change_window_creation.md)
+# ----------------------------------------------------------------------
+
+change_window:
+  dialog_title: "Schedule a change window"
+  helper: "Declare a time range during which the agents will stand back from the listed devices. Use for firmware, config push, hardware swap, or any planned disruption."
+  fields:
+    name_label: "Window name"
+    name_placeholder: "e.g. FRA backbone firmware push"
+    kind_label: "Kind"
+    kind_options:
+      maintenance: "Maintenance (planned)"
+      emergency: "Emergency (post-incident)"
+      release: "Release (recurring weekly)"
+      customer_coord: "Customer-coordinated"
+    devices_label: "Devices"
+    devices_helper: "Glob or list, e.g. 'PE-FRA-*' or 'BBP-LON-01, BBP-LON-02'."
+    start_label: "Start (site-local time)"
+    end_label: "End (site-local time)"
+    reason_label: "Reason"
+    reason_helper: "Required, ≥ 20 chars. Will appear in the audit chain."
+  validation:
+    name_too_short: "Name must be at least 3 characters."
+    devices_empty: "Add at least one device."
+    reason_too_short: "Reason must be at least 20 characters."
+    end_before_start: "End time must be after start time."
+    overlaps_prior: "This window overlaps an existing one on the same devices. Pick a different range."
+  submit: "Schedule"
+  errors:
+    create_failed: "Couldn't create the window. The change-mgmt service may be down."
+
+# ----------------------------------------------------------------------
+# Common error / status codes (shared across tabs)
+# ----------------------------------------------------------------------
+
+common_errors:
+  unauthorized:
+    headline: "You're signed out."
+    body: "Your session expired. Sign in again to continue."
+    action: "Sign in"
+  forbidden:
+    headline: "You don't have access to this."
+    body: "Your role doesn't include this action. Ask your team lead if you need it."
+  not_found:
+    headline: "Couldn't find it."
+    body: "The item may have been archived or never existed. Refresh the list."
+  service_unavailable:
+    headline: "Service is down."
+    body: "A backend service didn't respond. Retrying — usually clears in 30 s."
+    action: "Retry now"
+  network_offline:
+    headline: "You're offline."
+    body: "Reconnect to your network. The console will resync automatically."

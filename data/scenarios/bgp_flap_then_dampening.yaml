@@ -1,0 +1,20 @@
+id: bgp_flap_then_dampening
+name: BGP flap → route dampening
+scope: device
+description: |
+  Soft-recovery cascade. The PE flaps a BGP session, and shortly after
+  dampening kicks in on a subset of prefixes — the troubleshooting
+  agent should recommend `apply_bgp_dampening` or `unsuppress_bgp_prefix`
+  depending on the operator's preferred remediation profile.
+tags: [demo, l3, soft_recovery]
+default_target:
+  selector: {kind: by_random_global, role: PE}
+steps:
+  - offset_seconds: 0
+    fault_id: bgp_flap
+    selector: {kind: by_self}
+    duration_seconds: null
+  - offset_seconds: 45
+    fault_id: bgp_route_dampening
+    selector: {kind: by_self}
+    duration_seconds: null

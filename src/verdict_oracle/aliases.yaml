@@ -1,0 +1,131 @@
+# Verdict Oracle — canonicalisation aliases
+# Source: docs_netgraph/05-verdict_field_tolerance.md
+# Loaded by src/verdict_oracle/canonicalisation.py at runtime.
+# Three tables: interface regex aliases, fault category aliases, intent equivalence sets.
+
+# Interface name canonicalisation
+# pattern: regex (case-insensitive); replacement: canonical long form with $1/$2 backrefs
+interface_aliases:
+  - pattern: '^(gi|ge|gigabitethernet)(\d+/\d+(?:/\d+)?)$'
+    replacement: 'GigabitEthernet\2'
+  - pattern: '^(te|tengig|tengigabitethernet|tengige|10ge|10gige)(\d+/\d+(?:/\d+)?)$'
+    replacement: 'TenGigabitEthernet\2'
+  - pattern: '^(fo|forty|fortygig|fortygigabitethernet|40ge|40gige)(\d+/\d+(?:/\d+)?)$'
+    replacement: 'FortyGigabitEthernet\2'
+  - pattern: '^(hu|hundredgig|hundredgige|100ge|100gige)(\d+/\d+(?:/\d+)?(?:/c\d+)?)$'
+    replacement: 'HundredGigE\2'
+  - pattern: '^(fh|fourhundredgige|400ge|400gige)(\d+/\d+(?:/\d+)?(?:/c\d+)?)$'
+    replacement: 'FourHundredGigE\2'
+  - pattern: '^(bundle-ether|be|bundle-eth)(\d+)$'
+    replacement: 'Bundle-Ether\2'
+  - pattern: '^(port-channel|po|pc)(\d+)$'
+    replacement: 'Port-Channel\2'
+  - pattern: '^(eth-trunk|eth)(\d+)$'
+    replacement: 'Eth-Trunk\2'
+  - pattern: '^lag-(\d+)$'
+    replacement: 'LAG-\1'
+
+# Junos-specific interfaces — case-only normalisation, no cross-vendor aliasing
+junos_interface_prefixes: [ge, xe, et, ae]
+
+# Fault category canonicalisation
+# All keys are lower-case; lookup pre-lowercases the input.
+category_aliases:
+  # Physical
+  physical: Physical
+  fiber: Physical
+  fibre: Physical
+  physical-layer: Physical
+
+  # Hardware
+  hardware: Hardware
+  hw: Hardware
+
+  # L2
+  l2: L2
+  "layer 2": L2
+  layer-2: L2
+  data link: L2
+
+  # L3 Routing
+  l3: L3 Routing
+  "layer 3": L3 Routing
+  layer-3: L3 Routing
+  routing: L3 Routing
+  bgp: L3 Routing
+  ospf: L3 Routing
+  isis: L3 Routing
+  l3 routing: L3 Routing
+
+  # MPLS
+  mpls: MPLS
+  mpls-te: MPLS
+  ldp: MPLS
+
+  # Capacity
+  capacity: Capacity
+  resource: Capacity
+  cpu: Capacity
+  memory: Capacity
+
+  # Performance
+  performance: Performance
+  perf: Performance
+  qos: Performance
+  latency: Performance
+
+  # Security
+  security: Security
+  sec: Security
+  attack: Security
+
+  # Virtual
+  virtual: Virtual
+  vnf: Virtual
+  vm: Virtual
+  container: Virtual
+
+  # 5G Core
+  5g: 5G Core
+  5g core: 5G Core
+  5g-core: 5G Core
+  5gc: 5G Core
+  amf: 5G Core
+  smf: 5G Core
+  upf: 5G Core
+  nrf: 5G Core
+  ausf: 5G Core
+
+  # Configuration
+  configuration: Configuration
+  config: Configuration
+  config drift: Configuration
+
+  # Optical
+  optical: Optical
+  roadm: Optical
+  dwdm: Optical
+  amplifier: Optical
+
+# Canonical fault category enum — any value not normalisable to one of these counts as mismatch
+canonical_categories:
+  - Physical
+  - Hardware
+  - L2
+  - L3 Routing
+  - MPLS
+  - Capacity
+  - Performance
+  - Security
+  - Virtual
+  - 5G Core
+  - Configuration
+  - Optical
+
+# Intent equivalence — diagnoses scoring against ticket.intent_for_resolution
+# Key = ticket intent; values = set of diagnosis intents considered equivalent.
+intent_equivalence:
+  traffic_failover: [traffic_failover, correct_isis_metric]
+  interface_reset: [interface_reset]
+  clear_bgp_neighbor: [clear_bgp_neighbor, apply_bgp_dampening]
+  rollback_to_golden: [rollback_to_golden]

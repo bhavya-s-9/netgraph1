@@ -1,0 +1,4084 @@
+{
+  "faults": [
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR",
+        "AGG_SW",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "transceiver_low_power",
+          "conditional": null,
+          "delay_ms": 100,
+          "multiplier": null,
+          "primacy": 95,
+          "target": "primary"
+        },
+        {
+          "alarm": "bgp_lost",
+          "conditional": null,
+          "delay_ms": 500,
+          "multiplier": null,
+          "primacy": 30,
+          "target": "bgp_peers_over_link"
+        },
+        {
+          "alarm": "ospf_dead",
+          "conditional": null,
+          "delay_ms": 800,
+          "multiplier": null,
+          "primacy": 50,
+          "target": "ospf_neighbors_on_interface"
+        },
+        {
+          "alarm": "isis_dead",
+          "conditional": null,
+          "delay_ms": 1200,
+          "multiplier": null,
+          "primacy": 45,
+          "target": "isis_neighbors_on_interface"
+        }
+      ],
+      "category": "Physical",
+      "cve_references": [],
+      "description": "Physical fibre severed between two devices. Optical signal lost; transceiver reports low/no power; interface enters operational DOWN; routing adjacencies dissolve.",
+      "duration_model": "persistent",
+      "fault_id": "fiber_cut",
+      "gnmi_paths": [
+        "/interfaces/interface[name={interface}]/state/oper-status",
+        "/interfaces/interface[name={interface}]/state/last-change"
+      ],
+      "intent_for_resolution": "traffic_failover",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 90,
+        "target": "primary",
+        "type": "interface_down"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "transceiver_recovered",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        },
+        {
+          "alarm": "interface_up",
+          "conditional": null,
+          "delay_ms": 200,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        },
+        {
+          "alarm": "bgp_established",
+          "conditional": null,
+          "delay_ms": 1000,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "bgp_peers_over_link"
+        },
+        {
+          "alarm": "ospf_adjacency_up",
+          "conditional": null,
+          "delay_ms": 1500,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "ospf_neighbors_on_interface"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.6.3.1.1.5.3",
+          "varbinds": {
+            "ifIndex": "<IFINDEX>",
+            "ifOperStatus": 2
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.6.3.1.1.5.3",
+          "varbinds": {
+            "ifIndex": "<IFINDEX>",
+            "ifOperStatus": 2
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.4.1.0.4",
+          "varbinds": {
+            "tmnxPortName": "<INTERFACE>",
+            "tmnxPortOperStatus": 2
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.4.1.6",
+          "varbinds": {
+            "ifName": "<INTERFACE>",
+            "jnxIfOperStatus": 2
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.41.1.1.4",
+          "varbinds": {
+            "hwIfMonitorOperStatus": 2,
+            "ifName": "<INTERFACE>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "RFC 2863",
+        "ITU-T G.694.1"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%LINK-3-UPDOWN: Interface {interface}, changed state to down",
+        "cisco_iosxr": "%PKT_INFRA-LINK-3-UPDOWN : Interface {interface}, changed state to Down",
+        "huawei_vrp": "%%01IFNET/3/LINK_STATE(l): The line protocol IP on the interface {interface} has entered the DOWN state.",
+        "juniper_junos": "SNMP_TRAP_LINK_DOWN: ifIndex {ifindex}, ifAdminStatus up(1), ifOperStatus down(2), ifName {interface}",
+        "nokia_sros": "Base PORT-3-tmnxPortStateChangeProcessed [Port {interface}]: Port state changed to down"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "predictive",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "transceiver_low_power",
+          "conditional": "unaddressed_after_60min",
+          "delay_ms": 3600000,
+          "multiplier": null,
+          "primacy": 95,
+          "target": "primary"
+        }
+      ],
+      "category": "Hardware",
+      "cve_references": [],
+      "description": "Optical transceiver Rx power trending below operational threshold. Predictable failure trajectory; agent should pre-emptively warn before fiber_cut conditions emerge.",
+      "duration_model": "cascading",
+      "fault_id": "transceiver_degraded",
+      "gnmi_paths": [
+        "/interfaces/interface[name={interface}]/state/transceiver/state/input-power/instant"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 78,
+        "target": "primary",
+        "type": "transceiver_low_power_warning"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "transceiver_recovered",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.91.2.0.2",
+          "varbinds": {
+            "ifIndex": "<IFINDEX>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.91.2.0.2",
+          "varbinds": {
+            "ifIndex": "<IFINDEX>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.4.1.0.6",
+          "varbinds": {
+            "tmnxPortName": "<INTERFACE>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.4.5.0.1",
+          "varbinds": {
+            "ifName": "<INTERFACE>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.213.1.5",
+          "varbinds": {
+            "ifName": "<INTERFACE>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "ITU-T G.694.1",
+        "SFF-8472"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%OPTICAL-4-RX_POWER_WARN: {interface}: Rx power {rx_dbm}dBm approaching threshold",
+        "cisco_iosxr": "%L1-OPTICS-4-RX_POWER_WARN : Optics {interface}: Rx power degrading, current {rx_dbm}dBm",
+        "huawei_vrp": "%%01TRANSCEIVER/4/RX_POWER_WARN(l): Optical Rx power {rx_dbm}dBm on interface {interface} below pre-alarm threshold.",
+        "juniper_junos": "CHASSISD_OPTICAL_LOW_RX_WARNING: {interface}: Rx power {rx_dbm}dBm warning",
+        "nokia_sros": "PORT-4-tmnxPortRxOpticalPowerCrossed [Port {interface}]: Rx optical power {rx_dbm} dBm crossed warning threshold"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "no",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "interface_down",
+          "conditional": null,
+          "delay_ms": 100,
+          "multiplier": null,
+          "primacy": 90,
+          "target": "primary"
+        }
+      ],
+      "category": "Hardware",
+      "cve_references": [],
+      "description": "Optical transceiver hard failure or removal. No predictive warning; instant interface loss. Requires field replacement.",
+      "duration_model": "persistent",
+      "fault_id": "transceiver_failure",
+      "gnmi_paths": [
+        "/interfaces/interface[name={interface}]/state/transceiver/state/present"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 95,
+        "target": "primary",
+        "type": "transceiver_removed"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "transceiver_present",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.117.2.0.3",
+          "varbinds": {
+            "ifIndex": "<IFINDEX>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.117.2.0.3",
+          "varbinds": {
+            "ifIndex": "<IFINDEX>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.4.1.0.3",
+          "varbinds": {
+            "tmnxPortName": "<INTERFACE>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.4.5.0.3",
+          "varbinds": {
+            "ifName": "<INTERFACE>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.213.1.6",
+          "varbinds": {
+            "ifName": "<INTERFACE>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "SFF-8472"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%PLATFORM-3-MODULE_REMOVED: Module {slot} SFP removed unexpectedly",
+        "cisco_iosxr": "%L1-OPTICS-3-OPTIC_REMOVED : Optic in {interface} not detected",
+        "huawei_vrp": "%%01TRANSCEIVER/3/MODULE_REMOVED(l): Transceiver removed or failed on interface {interface}.",
+        "juniper_junos": "CHASSISD_SFP_REMOVED: {interface}: SFP module removed/failed",
+        "nokia_sros": "PORT-1-tmnxPortSfpRemoved [Port {interface}]: SFP module removed or failed"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "no",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR",
+        "AGG_SW",
+        "ROADM",
+        "MGMT_SW"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "chassis_degraded",
+          "conditional": "no_redundant_psu",
+          "delay_ms": 5000,
+          "multiplier": null,
+          "primacy": 85,
+          "target": "primary"
+        }
+      ],
+      "category": "Hardware",
+      "cve_references": [],
+      "description": "Power supply unit failure. Redundant PSU continues to power chassis; non-redundant deployment risks total device loss within minutes.",
+      "duration_model": "persistent",
+      "fault_id": "power_supply_fail",
+      "gnmi_paths": [
+        "/components/component[name=PSU{psu_id}]/state/oper-status"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 80,
+        "target": "primary",
+        "type": "psu_fail"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "psu_recovered",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.13.1.5",
+          "varbinds": {
+            "ciscoEnvMonSupplyState": 3
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.13.1.5",
+          "varbinds": {
+            "ciscoEnvMonSupplyStatusIndex": "<PSU>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.13.1",
+          "varbinds": {
+            "tmnxPsuId": "<PSU>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.1.13.1.6",
+          "varbinds": {
+            "jnxFruName": "PEM <PSU>",
+            "jnxFruState": 7
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.31.1.1.4",
+          "varbinds": {
+            "hwEntityPwrState": 4
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "RFC 4133"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%PLATFORM_ENV-1-PEM_FAIL: PEM {psu_id} failed",
+        "cisco_iosxr": "%PKT_INFRA-FM-3-FAULT_MAJOR : POWER_MODULE_PEM_FAILURE: Power Module 0/PM{psu_id} has failed",
+        "huawei_vrp": "%%01DEVM/1/POWER_FAULT(l): Power module {psu_id} is in fault state.",
+        "juniper_junos": "CHASSISD_PSU_FAILURE: PEM {psu_id} has failed",
+        "nokia_sros": "CHASSIS-1-tmnxPsuFailure [Psu {psu_id}]: Power supply has failed"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "predictive",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR",
+        "AGG_SW",
+        "ROADM",
+        "MGMT_SW"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "thermal_warn",
+          "conditional": "unaddressed",
+          "delay_ms": 1800000,
+          "multiplier": null,
+          "primacy": 78,
+          "target": "primary"
+        }
+      ],
+      "category": "Hardware",
+      "cve_references": [],
+      "description": "Fan failure. Redundant fans maintain cooling temporarily; sustained operation without redundancy triggers thermal cascade.",
+      "duration_model": "cascading",
+      "fault_id": "fan_failure",
+      "gnmi_paths": [
+        "/components/component[name=FAN{fan_id}]/state/oper-status"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 75,
+        "target": "primary",
+        "type": "fan_fail"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "fan_recovered",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.13.1.4",
+          "varbinds": {
+            "ciscoEnvMonFanStatusIndex": "<FAN>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.13.1.4",
+          "varbinds": {
+            "ciscoEnvMonFanStatusIndex": "<FAN>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.12.1",
+          "varbinds": {
+            "tmnxFanId": "<FAN>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.1.13.1.6",
+          "varbinds": {
+            "jnxFruName": "FAN <FAN>",
+            "jnxFruState": 7
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.31.1.1.4",
+          "varbinds": {
+            "hwEntityFanState": 4
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "RFC 4133"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%PLATFORM_ENV-2-FAN_FAILED: Fan {fan_id} failed",
+        "cisco_iosxr": "%PKT_INFRA-FM-4-FAULT_MINOR : FAN_FAILURE: Fan Tray 0/FT0/SP fan {fan_id} RPM low/zero",
+        "huawei_vrp": "%%01DEVM/3/FAN_FAULT(l): Fan {fan_id} is faulty.",
+        "juniper_junos": "CHASSISD_FAN_FAILED: Fan {fan_id} has failed or is removed",
+        "nokia_sros": "CHASSIS-2-tmnxFanFailure [Fan {fan_id}]: Fan failure detected"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR",
+        "AGG_SW",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "thermal_critical",
+          "conditional": "unaddressed",
+          "delay_ms": 600000,
+          "multiplier": null,
+          "primacy": 85,
+          "target": "primary"
+        },
+        {
+          "alarm": "linecard_crash",
+          "conditional": "thermal_protection_triggers",
+          "delay_ms": 1200000,
+          "multiplier": null,
+          "primacy": 70,
+          "target": "primary"
+        }
+      ],
+      "category": "Hardware",
+      "cve_references": [],
+      "description": "Temperature sensor crossed warning threshold. Cooling intervention required; linecards self-shutdown at thermal protection threshold.",
+      "duration_model": "cascading",
+      "fault_id": "thermal_alarm",
+      "gnmi_paths": [
+        "/components/component[name={component}]/state/temperature/instant"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 78,
+        "target": "primary",
+        "type": "thermal_warn"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "thermal_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.13.1.3",
+          "varbinds": {
+            "ciscoEnvMonTemperatureStatusIndex": "<SENSOR>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.13.1.3",
+          "varbinds": {
+            "ciscoEnvMonTemperatureStatusIndex": "<SENSOR>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.10",
+          "varbinds": {
+            "tmnxTempSensorId": "<SENSOR>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.1.13.1.7",
+          "varbinds": {
+            "jnxOperatingTemp": "<TEMP>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.31.1.1.1.11",
+          "varbinds": {
+            "hwEntityTemperature": "<TEMP>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "RFC 3433"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%ENVMON-2-TEMP_WARN: Inlet sensor exceeds warning threshold: {temp}C",
+        "cisco_iosxr": "%PKT_INFRA-FM-2-FAULT_CRITICAL : TEMP_HOTSPOT_CRITICAL: Temperature {temp}C exceeds critical",
+        "huawei_vrp": "%%01DEVM/2/TEMPERATURE_TOO_HIGH(l): Temperature exceeded threshold on {component}, current {temp}C.",
+        "juniper_junos": "CHASSISD_TEMP_THRESHOLD_WARN: {component} temperature {temp}C exceeds warning",
+        "nokia_sros": "CHASSIS-2-tmnxTempCrossed [Sensor {sensor}]: Temperature {temp}C exceeds threshold"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR",
+        "AGG_SW",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "interface_down",
+          "conditional": null,
+          "delay_ms": 50,
+          "multiplier": "per_interface",
+          "primacy": 90,
+          "target": "interfaces_on_linecard"
+        },
+        {
+          "alarm": "bgp_lost",
+          "conditional": null,
+          "delay_ms": 500,
+          "multiplier": null,
+          "primacy": 30,
+          "target": "bgp_peers_via_linecard"
+        },
+        {
+          "alarm": "ospf_dead",
+          "conditional": null,
+          "delay_ms": 800,
+          "multiplier": null,
+          "primacy": 50,
+          "target": "ospf_neighbors_via_linecard"
+        }
+      ],
+      "category": "Hardware",
+      "cve_references": [],
+      "description": "Linecard crash. All interfaces on the card lost. Restart may recover; persistent failure requires field replacement.",
+      "duration_model": "persistent",
+      "fault_id": "linecard_crash",
+      "gnmi_paths": [
+        "/components/component[name=Linecard{slot}]/state/oper-status"
+      ],
+      "intent_for_resolution": "restart_linecard",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 70,
+        "target": "primary",
+        "type": "linecard_down"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "linecard_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        },
+        {
+          "alarm": "interface_up",
+          "conditional": null,
+          "delay_ms": 1000,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "interfaces_on_linecard"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.117.2.0.2",
+          "varbinds": {
+            "slot": "<SLOT>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.117.2.0.2",
+          "varbinds": {
+            "slot": "<SLOT>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.5",
+          "varbinds": {
+            "tmnxCardSlot": "<SLOT>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.4.5.6",
+          "varbinds": {
+            "slot": "<SLOT>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.31.1",
+          "varbinds": {
+            "hwEntityBoardId": "<SLOT>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "RFC 4133"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%PLATFORM-2-MODULE_FAIL: Module {slot} failed and is being reset",
+        "cisco_iosxr": "%PKT_INFRA-INVMGR-3-NODE_DOWN : Node 0/{slot}/CPU0 transitioned to DOWN",
+        "huawei_vrp": "%%01DEVM/1/BOARD_FAULT(l): Board in slot {slot} is faulty and offline.",
+        "juniper_junos": "CHASSISD_FPC_FAILURE: FPC {slot} has failed",
+        "nokia_sros": "CARD-1-tmnxCardFailure [Card {slot}]: Card has failed and is offline"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Physical",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR",
+        "AGG_SW",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "interface_down",
+          "conditional": null,
+          "delay_ms": 50,
+          "multiplier": "per_interface",
+          "primacy": 90,
+          "target": "all_interfaces"
+        }
+      ],
+      "category": "Hardware",
+      "cve_references": [],
+      "description": "Catastrophic device failure. Management plane lost; all interfaces dropped. Detected via SNMP keepalive or gNMI subscription loss.",
+      "duration_model": "persistent",
+      "fault_id": "chassis_fault",
+      "gnmi_paths": [
+        "/system/state/oper-status"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": "keepalive_loss",
+        "primacy": 85,
+        "target": "primary",
+        "type": "device_unreachable"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "device_reachable",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 4133"
+      ],
+      "syslog_templates": {
+        "_note": "Device goes silent after platform-fatal messages; detection via keepalive loss"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L2",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "AGG_SW",
+        "PE",
+        "LEAF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L2",
+      "cve_references": [],
+      "description": "Same MAC address learned repeatedly on multiple ports. Indicates loop, misconfiguration, or VM migration.",
+      "duration_model": "self_recovering",
+      "fault_id": "mac_flap",
+      "gnmi_paths": [
+        "/network-instances/network-instance/fdb/mac-table/entries/entry[mac-address={mac}]/state"
+      ],
+      "intent_for_resolution": "clear_mac_table",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 40,
+        "target": "primary",
+        "type": "mac_flapping"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "mac_stable",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": 300,
+      "severity": "medium",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.215.2",
+          "varbinds": {
+            "mac": "<MAC>",
+            "vlan": "<VLAN>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "IEEE 802.1Q"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%SW_MATM-4-MACFLAP_NOTIF: Host {mac} in vlan {vlan} is flapping between port {port_a} and {port_b}",
+        "cisco_iosxr": "%L2-L2FIB-4-MAC_FLAP : MAC {mac} in BD {bd} moved from {port_a} to {port_b}",
+        "huawei_vrp": "%%01MAC/4/MAC_FLAPPING(l): MAC {mac} in VLAN {vlan} flapping between {port_a} and {port_b}.",
+        "juniper_junos": "BRIDGE_L2ALD_MAC_MOVE: MAC {mac} moving between interfaces in vlan {vlan}",
+        "nokia_sros": "SVCMGR-4-tmnxFdbMacMove [Svc {svc_id}]: MAC {mac} moved between SAP {sap_a} and SAP {sap_b}"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L2",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "AGG_SW",
+        "LEAF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L2",
+      "cve_references": [],
+      "description": "Spanning Tree Protocol topology change event. Brief connectivity disruption during reconvergence.",
+      "duration_model": "self_recovering",
+      "fault_id": "stp_topology_change",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=STP]/spanning-tree/state"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 35,
+        "target": "primary",
+        "type": "stp_topology_change"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "stp_converged",
+          "conditional": null,
+          "delay_ms": 30000,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": 60,
+      "severity": "medium",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.2.1.17.0.1",
+          "varbinds": {
+            "vlan": "<VLAN>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "IEEE 802.1D",
+        "IEEE 802.1w"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%SPANTREE-5-TOPOTRAP: Topology Change Trap for vlan {vlan}",
+        "cisco_iosxr": "%L2-STP-5-TOPOLOGY_CHANGE : Topology change on VLAN {vlan} port {port}",
+        "huawei_vrp": "%%01MSTP/4/TC_GUARD(l): Topology change detected on MST instance {mst_id}.",
+        "juniper_junos": "RPD_MSTP_TOPOLOGY_CHANGE: Topology change in MSTP instance {mst_id}",
+        "nokia_sros": "STP-4-tmnxStpTopologyChange [Region {region}]: Topology change detected"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L2",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "AGG_SW",
+        "PE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L2",
+      "cve_references": [],
+      "description": "VLAN tag mismatch between connected ports. Traffic dropped on misaligned tags.",
+      "duration_model": "persistent",
+      "fault_id": "vlan_misconfig",
+      "gnmi_paths": [
+        "/interfaces/interface[name={interface}]/ethernet/switched-vlan/state"
+      ],
+      "intent_for_resolution": "rollback_to_golden",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 40,
+        "target": "primary",
+        "type": "vlan_mismatch"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "vlan_consistent",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "IEEE 802.1Q"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%SW_VLAN-4-VLAN_MISMATCH: VLAN {vlan_a} on port {port_a} mismatches neighbor VLAN {vlan_b}",
+        "huawei_vrp": "%%01CFM/4/VLAN_MISMATCH(l): VLAN mismatch on interface {port}, expected {vlan_a} received {vlan_b}.",
+        "juniper_junos": "DOT1XD_VLAN_MISMATCH: VLAN mismatch detected on {port}",
+        "nokia_sros": "SVCMGR-4-tmnxVlanMismatch [Port {port}]: VLAN configuration inconsistent with peer"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L2",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "AGG_SW",
+        "P",
+        "PE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L2",
+      "cve_references": [],
+      "description": "LACP negotiation failure on bundle member. Bundle bandwidth reduced; service degraded if no alternate paths.",
+      "duration_model": "persistent",
+      "fault_id": "lacp_negotiation_fail",
+      "gnmi_paths": [
+        "/lacp/interfaces/interface[name={bundle}]/members/member[interface={port}]/state"
+      ],
+      "intent_for_resolution": "interface_reset",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 45,
+        "target": "primary",
+        "type": "lacp_member_down"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "lacp_member_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.498",
+          "varbinds": {
+            "bundle": "<BUNDLE>",
+            "member": "<MEMBER>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "IEEE 802.3ad"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%EC-4-NOTIN: Could not bundle {port} with {bundle}: incompatible parameters",
+        "cisco_iosxr": "%L2-BM-5-INACTIVE : Interface {port} removed from Bundle-Ether{id}: {reason}",
+        "huawei_vrp": "%%01LACP/4/MEMBER_DOWN(l): LACP member {port} in Eth-Trunk{id} down due to negotiation failure.",
+        "juniper_junos": "LACP_INTF_MUX_STATE_CHANGED: {port}: LACP mux state changed to DETACHED",
+        "nokia_sros": "LAG-4-tmnxLagMemberInactive [LAG {lag_id}]: Member {port} moved to standby due to LACP negotiation failure"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L2",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "AGG_SW",
+        "LEAF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "interface_down",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 90,
+          "target": "triggered_interface"
+        }
+      ],
+      "category": "L2",
+      "cve_references": [],
+      "description": "BPDU Guard triggered on edge port \u2014 unexpected BPDU received. Port admin-disabled until manually reset.",
+      "duration_model": "persistent",
+      "fault_id": "bpdu_guard_trigger",
+      "gnmi_paths": [
+        "/interfaces/interface[name={port}]/state/admin-status"
+      ],
+      "intent_for_resolution": "interface_unshutdown",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 60,
+        "target": "primary",
+        "type": "bpdu_guard_triggered"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "interface_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "triggered_interface"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "IEEE 802.1D"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%PM-4-ERR_DISABLE: bpduguard error detected on {port}, putting {port} in err-disable state",
+        "huawei_vrp": "%%01MSTP/4/BPDU_GUARD(l): BPDU received on edge port {port}, port disabled.",
+        "juniper_junos": "RPD_BPDU_BLOCK: BPDU Block on interface {port}, disabling"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L2",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "AGG_SW",
+        "LEAF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L2",
+      "cve_references": [],
+      "description": "MAC address table reached platform maximum. New MACs flood; broadcast storm risk.",
+      "duration_model": "persistent",
+      "fault_id": "mac_address_table_full",
+      "gnmi_paths": [
+        "/network-instances/network-instance/fdb/state/mac-table-size"
+      ],
+      "intent_for_resolution": "clear_mac_table",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "mac_table_overflow"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "mac_table_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.215.2.2",
+          "varbinds": {},
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "IEEE 802.1Q"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%MAC_LIMIT-4-VLAN_LIMIT_EXCEEDED: Vlan {vlan} has reached its mac address limit of {limit}",
+        "huawei_vrp": "%%01L2IFPPI/4/MAC_TABLE_FULL(l): MAC address table reached maximum entries on VLAN {vlan}.",
+        "juniper_junos": "BRIDGE_MAC_LIMIT_REACHED: MAC table limit reached on bridge-domain {bd}",
+        "nokia_sros": "SVCMGR-2-tmnxFdbTableFull [Svc {svc_id}]: FDB table at maximum capacity"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [],
+      "description": "BGP session rapidly transitioning between Established and Idle. Indicates instability \u2014 peer reachability, hold-timer, or policy issue.",
+      "duration_model": "self_recovering",
+      "fault_id": "bgp_flap",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=BGP]/bgp/neighbors/neighbor[neighbor-address={neighbor}]/state/session-state"
+      ],
+      "intent_for_resolution": "apply_bgp_dampening",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 30,
+        "target": "primary",
+        "type": "bgp_flapping"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "bgp_stable",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": 180,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.2.1.15.7.2",
+          "varbinds": {
+            "bgpPeerRemoteAddr": "<NEIGHBOR>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "RFC 4271",
+        "RFC 2439"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%BGP-5-ADJCHANGE: neighbor {neighbor} Down BGP Notification sent\n%BGP-5-ADJCHANGE: neighbor {neighbor} Up",
+        "cisco_iosxr": "%ROUTING-BGP-5-ADJCHANGE : neighbor {neighbor} Down - Hold time expired",
+        "huawei_vrp": "%%01BGP/5/STATE_CHG(l): The status of the peer {neighbor} changed from ESTABLISHED to IDLE",
+        "juniper_junos": "BGP_NEIGHBOR_STATE_CHANGED: BGP peer {neighbor} changed state from Established to Idle then back",
+        "nokia_sros": "BGP-4-tmnxBgpPeerOper [Peer {neighbor}]: State moved to Idle then Established"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [
+        "CVE-2008-2122",
+        "CVE-2019-1648",
+        "CVE-2020-3175"
+      ],
+      "description": "BGP session dropped and remains Down. Single clear event; prefixes from peer withdrawn.",
+      "duration_model": "persistent",
+      "fault_id": "bgp_session_drop",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=BGP]/bgp/neighbors/neighbor[neighbor-address={neighbor}]/state/session-state"
+      ],
+      "intent_for_resolution": "clear_bgp_neighbor",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 55,
+        "target": "primary",
+        "type": "bgp_session_drop"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "bgp_established",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.2.1.15.7.2",
+          "varbinds": {
+            "bgpPeerRemoteAddr": "<NEIGHBOR>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "RFC 4271"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%BGP-5-ADJCHANGE: neighbor {neighbor} Down Hold timer expired",
+        "cisco_iosxr": "%ROUTING-BGP-5-ADJCHANGE : neighbor {neighbor} Down - Hold time expired",
+        "huawei_vrp": "%%01BGP/5/STATE_CHG(l): The status of the peer {neighbor} changed from ESTABLISHED to IDLE",
+        "juniper_junos": "BGP_NEIGHBOR_STATE_CHANGED: BGP peer {neighbor} state Established to Idle, reason HoldTime",
+        "nokia_sros": "BGP-4-tmnxBgpPeerOper [Peer {neighbor}]: Peer moved to Idle"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [],
+      "description": "BGP route dampening triggered for a prefix. Reachability lost to dampened prefixes until penalty decays.",
+      "duration_model": "self_recovering",
+      "fault_id": "bgp_route_dampening",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=BGP]/bgp/rib/afi-safis/afi-safi/ipv4-unicast/loc-rib/routes/route[prefix={prefix}]/state"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 25,
+        "target": "primary",
+        "type": "bgp_dampened"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "bgp_undampened",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": 900,
+      "severity": "medium",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 2439"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%BGP-5-DAMPENING: Route {prefix}/{mask} dampened due to flap, penalty {value}, suppressed for {time}",
+        "cisco_iosxr": "%ROUTING-BGP-5-DAMPED : Route {prefix} dampened (penalty: {value})",
+        "huawei_vrp": "%%01BGP/5/DAMPED(l): Route {prefix} is being dampened (penalty {value}).",
+        "juniper_junos": "RPD_BGP_ROUTE_DAMPED: Prefix {prefix} dampened",
+        "nokia_sros": "BGP-5-tmnxBgpRouteDampened [Route {prefix}]: Dampening triggered (penalty {value})"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "juniper_junos"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [
+        "CVE-2019-9512"
+      ],
+      "description": "Suspicious prefix announcement detected \u2014 unexpected origin AS or RPKI-invalid. Possible route hijack or misconfiguration upstream. References: AS7007 (1997), Pakistan/YouTube (2008).",
+      "duration_model": "persistent",
+      "fault_id": "bgp_hijack",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=BGP]/bgp/rib/afi-safis/afi-safi/ipv4-unicast/loc-rib/routes/route[prefix={prefix}]/state/origin-as"
+      ],
+      "intent_for_resolution": "apply_rpki_filter",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 60,
+        "target": "primary",
+        "type": "bgp_rpki_invalid"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "bgp_rpki_valid",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 6480",
+        "RFC 7908"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%BGP-4-RPKI: Prefix {prefix} received from {neighbor} failed RPKI validation",
+        "cisco_iosxr": "%ROUTING-BGP-4-RPKI_VALIDATION : Prefix {prefix} from peer {neighbor} is RPKI invalid",
+        "juniper_junos": "RPD_BGP_RPKI_INVALID: Route {prefix} from peer {neighbor} is RPKI invalid"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [
+        "CVE-2017-6770"
+      ],
+      "description": "OSPF adjacency lost. Dead timer expired or interface fault. Routing recompute follows; possible micro-loops during convergence.",
+      "duration_model": "persistent",
+      "fault_id": "ospf_adjacency_loss",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=OSPF2]/ospfv2/areas/area/interfaces/interface/state/adjacencies/adjacency[neighbor-id={neighbor}]/state"
+      ],
+      "intent_for_resolution": "clear_ospf_process",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "ospf_adjacency_loss"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "ospf_adjacency_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.2.1.14.16.2.2",
+          "varbinds": {
+            "ospfNbrIpAddr": "<NEIGHBOR>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "RFC 2328"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%OSPF-5-ADJCHG: Process {pid}, Nbr {neighbor} on {interface} from FULL to DOWN, Neighbor Down: Dead timer expired",
+        "cisco_iosxr": "%ROUTING-OSPF-5-ADJCHG : Process {pid}, Nbr {neighbor} on {interface} from FULL to DOWN, Dead timer expired",
+        "huawei_vrp": "%%01OSPF/5/NBR_CHG(l): Neighbor state changed (NeighborAddress={neighbor}, Previous=Full, Current=Down)",
+        "juniper_junos": "RPD_OSPF_NBRDOWN: OSPF neighbor {neighbor} state changed from Full to Down",
+        "nokia_sros": "OSPF-4-tmnxOspfNbrChg [Nbr {neighbor}]: State from FULL to DOWN on interface {interface}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "juniper_junos"
+      ],
+      "cascade": [
+        {
+          "alarm": "high_cpu",
+          "conditional": null,
+          "delay_ms": 1000,
+          "multiplier": null,
+          "primacy": 10,
+          "target": "primary"
+        }
+      ],
+      "category": "L3 Routing",
+      "cve_references": [
+        "CVE-2013-4710"
+      ],
+      "description": "OSPF LSA flood from one or more neighbours. High CPU; area-wide instability.",
+      "duration_model": "persistent",
+      "fault_id": "ospf_lsa_storm",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=OSPF2]/ospfv2/areas/area/state/lsa-counts"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "ospf_lsa_flood"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "ospf_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 2328"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%OSPF-4-FLOOD_WAR: OSPF detected LSA flooding storm from neighbor {neighbor}",
+        "cisco_iosxr": "%ROUTING-OSPF-4-LSA_FLOOD_HIGH : LSA flood rate from {neighbor} exceeded threshold",
+        "juniper_junos": "RPD_OSPF_LSA_FLOOD: OSPF LSA flood from {neighbor} in area {area}, rate {rate}/sec"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [
+        "CVE-2016-1409"
+      ],
+      "description": "ISIS adjacency lost. SPF recompute; traffic reroutes around affected device.",
+      "duration_model": "persistent",
+      "fault_id": "isis_adjacency_loss",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=ISIS]/isis/interfaces/interface[interface-id={interface}]/state/adjacencies/adjacency[system-id={neighbor}]/state"
+      ],
+      "intent_for_resolution": "clear_isis_neighbor",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 45,
+        "target": "primary",
+        "type": "isis_adjacency_loss"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "isis_adjacency_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.2.1.138.0.1",
+          "varbinds": {
+            "isisISAdjSystemID": "<SYS_ID>"
+          },
+          "vendor": "cisco_iosxr"
+        }
+      ],
+      "specification_refs": [
+        "ISO 10589",
+        "RFC 1142"
+      ],
+      "syslog_templates": {
+        "cisco_iosxr": "%ROUTING-ISIS-5-ADJCHANGE : Adjacency to {neighbor} on {interface} changed state to Down (hold time expired)",
+        "huawei_vrp": "%%01ISIS/5/ADJ_CHG(l): ISIS adjacency changed (NeighborSystemID={neighbor}, Previous=UP, Current=DOWN)",
+        "juniper_junos": "RPD_ISIS_ADJDOWN: ISIS L2 lost {neighbor} on {interface}, reason: Holdtime expired",
+        "nokia_sros": "ISIS-4-tmnxIsisAdjacencyDown [Sys {neighbor}]: Adjacency on interface {interface} down"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [],
+      "description": "ISIS metric misconfigured \u2014 local interface metric inconsistent with peer expectation. Suboptimal routing.",
+      "duration_model": "persistent",
+      "fault_id": "isis_metric_misconfig",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=ISIS]/isis/interfaces/interface/state/metric"
+      ],
+      "intent_for_resolution": "correct_isis_metric",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 35,
+        "target": "primary",
+        "type": "isis_metric_mismatch"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "isis_metric_consistent",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [],
+      "specification_refs": [
+        "ISO 10589"
+      ],
+      "syslog_templates": {
+        "cisco_iosxr": "%ROUTING-ISIS-4-METRIC_MISMATCH : Metric inconsistency on {interface} with peer {neighbor}",
+        "huawei_vrp": "%%01ISIS/4/METRIC_MISMATCH(l): ISIS metric on interface {interface} inconsistent with peer.",
+        "juniper_junos": "RPD_ISIS_METRIC_INCONSISTENT: Metric inconsistency on {interface}",
+        "nokia_sros": "ISIS-4-tmnxIsisMetricMismatch [Interface {interface}]: Metric inconsistency"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "high_cpu",
+          "conditional": null,
+          "delay_ms": 500,
+          "multiplier": null,
+          "primacy": 10,
+          "target": "primary"
+        }
+      ],
+      "category": "L3 Routing",
+      "cve_references": [],
+      "description": "Routing loop detected. TTL expiry counter spike across affected interfaces. Throughput collapse.",
+      "duration_model": "persistent",
+      "fault_id": "route_loop",
+      "gnmi_paths": [
+        "/system/processes/process[pid={pid}]/state/cpu-utilization"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": "ttl_expiry_spike",
+        "primacy": 25,
+        "target": "primary",
+        "type": "route_loop_detected"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "route_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 791"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%IP-3-LOOPPAK: Source {src_ip} destination {dst_ip}, TTL expired"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [],
+      "description": "Black-hole route \u2014 traffic forwarded into discard. Detected via SLA monitoring.",
+      "duration_model": "persistent",
+      "fault_id": "black_hole_route",
+      "gnmi_paths": [
+        "/network-instances/network-instance/afts/ipv4-unicast/ipv4-entry[prefix={prefix}]/state"
+      ],
+      "intent_for_resolution": "static_route_add",
+      "primary_alarm": {
+        "detection": "service_sla_breach",
+        "primacy": 25,
+        "target": "primary",
+        "type": "blackhole_detected"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "service_restored",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 791"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%RIB-3-BLACKHOLE: Route {prefix} via {next_hop} is unreachable",
+        "juniper_junos": "RPD_ROUTE_BLACKHOLE: Route {prefix} via {next_hop} dropped (blackhole route)"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "L3 Routing",
+      "cve_references": [],
+      "description": "Internal prefix leaked externally or external prefix accepted via misconfigured policy. Traffic engineering disruption; potential security exposure.",
+      "duration_model": "persistent",
+      "fault_id": "prefix_leak",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol[identifier=BGP]/bgp/rib/afi-safis/afi-safi/ipv4-unicast/loc-rib/routes/route[prefix={prefix}]/state"
+      ],
+      "intent_for_resolution": "apply_prefix_filter",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "prefix_leak_detected"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "prefix_filter_applied",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.187.0.3",
+          "varbinds": {
+            "bgpPeerRemoteAddr": "<NEIGHBOR>",
+            "prefix": "<PREFIX>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.5.1.1.4",
+          "varbinds": {
+            "ifName": "<NEIGHBOR>",
+            "prefix": "<PREFIX>"
+          },
+          "vendor": "juniper_junos"
+        }
+      ],
+      "specification_refs": [
+        "RFC 7908"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%BGP-4-PREFIX_LEAK: Prefix {prefix} received unexpectedly from peer {neighbor}",
+        "cisco_iosxr": "%ROUTING-BGP-4-PREFIX_LEAK : Internal prefix {prefix} announced externally to peer {neighbor}",
+        "huawei_vrp": "%%01BGP/4/PREFIX_LEAK(l): Unexpected prefix {prefix} from peer {neighbor}.",
+        "juniper_junos": "RPD_BGP_PREFIX_LEAK: Internal prefix {prefix} announced externally to peer {neighbor}",
+        "nokia_sros": "BGP-4-tmnxBgpPrefixLeak [Peer {neighbor}]: Unexpected prefix {prefix} received"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "MPLS",
+      "cve_references": [
+        "CVE-2022-20929"
+      ],
+      "description": "MPLS LSP transitioned to Down. Underlying path failure or signalling error. Backup tunnel takes over if configured.",
+      "duration_model": "persistent",
+      "fault_id": "lsp_down",
+      "gnmi_paths": [
+        "/mpls/lsps/constrained-path/tunnels/tunnel[name={lsp_name}]/state/oper-status"
+      ],
+      "intent_for_resolution": "re_signal_lsp",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 60,
+        "target": "primary",
+        "type": "lsp_down"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "lsp_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.10.106.0.1",
+          "varbinds": {
+            "mplsTunnelName": "<LSP>",
+            "mplsTunnelOperStatus": 2
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.10.106.0.1",
+          "varbinds": {
+            "mplsTunnelName": "<LSP>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.6",
+          "varbinds": {
+            "vRtrMplsLspName": "<LSP>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.36",
+          "varbinds": {
+            "mplsLspName": "<LSP>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.121",
+          "varbinds": {
+            "mplsLspName": "<LSP>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "RFC 3209",
+        "RFC 3812"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%MPLS_TE-5-LSP_DOWN: Tunnel{tunnel_id}: LSP went down, reason: {reason}",
+        "cisco_iosxr": "%ROUTING-MPLS_TE-5-LSP_DOWN : Tunnel-te{tunnel_id}: LSP went down, reason: {reason}",
+        "huawei_vrp": "%%01MPLS_LSPM/4/LSP_DOWN(l): MPLS LSP {lsp_name} is down. Reason: {reason}.",
+        "juniper_junos": "RPD_MPLS_LSP_DOWN: LSP {lsp_name} down on path {path_name}: {reason}",
+        "nokia_sros": "MPLS-4-tmnxMplsLspDown [LSP {lsp_name}]: Path operational status changed to down"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "juniper_junos"
+      ],
+      "cascade": [],
+      "category": "MPLS",
+      "cve_references": [],
+      "description": "Routine MPLS-TE LSP path reoptimisation event. Informational; brief traffic shift to new path.",
+      "duration_model": "self_recovering",
+      "fault_id": "te_tunnel_reoptimization",
+      "gnmi_paths": [
+        "/mpls/lsps/constrained-path/tunnels/tunnel[name={lsp_name}]/state/signaled-path"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 20,
+        "target": "primary",
+        "type": "te_reoptimization"
+      },
+      "recovery_cascade": [],
+      "self_recover_seconds": 0,
+      "severity": "low",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 3209"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%MPLS_TE-5-LSP_REOPT: Tunnel{tunnel_id}: Path reoptimized",
+        "cisco_iosxr": "%ROUTING-MPLS_TE-5-LSP_REOPT : Tunnel-te{tunnel_id} path reoptimized",
+        "juniper_junos": "RPD_MPLS_LSP_REOPT: LSP {lsp_name} path reoptimized"
+      },
+      "urgency": "scheduled"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "lsp_down",
+          "conditional": null,
+          "delay_ms": 30000,
+          "multiplier": null,
+          "primacy": 60,
+          "target": "lsps_using_ldp_peer"
+        }
+      ],
+      "category": "MPLS",
+      "cve_references": [
+        "CVE-2019-12646"
+      ],
+      "description": "LDP session with peer transitioned to Down. Label exchange halts; LSPs traversing the peer fail until session re-established.",
+      "duration_model": "persistent",
+      "fault_id": "ldp_session_drop",
+      "gnmi_paths": [
+        "/network-instances/network-instance/mpls/signaling-protocols/ldp/neighbors/neighbor[lsr-id={peer}]/state/session-state"
+      ],
+      "intent_for_resolution": "clear_ldp_session",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 55,
+        "target": "primary",
+        "type": "ldp_session_drop"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "ldp_session_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.10.65",
+          "varbinds": {
+            "mplsLdpPeerLdpId": "<PEER>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.10.65",
+          "varbinds": {
+            "mplsLdpPeerLdpId": "<PEER>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.3.6.2",
+          "varbinds": {
+            "vRtrLdpPeerOperState": 2
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.36.1",
+          "varbinds": {
+            "mplsLdpEntityID": "<PEER>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.121.4",
+          "varbinds": {
+            "mplsLdpPeerLdpId": "<PEER>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [
+        "RFC 5036"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%LDP-5-NBRCHG: {peer}:0 ({interface}) is DOWN",
+        "cisco_iosxr": "%ROUTING-LDP-5-NBR_CHANGE : LDP peer {peer} state changed to Down: {reason}",
+        "huawei_vrp": "%%01LDP/4/SESSION_DOWN(l): LDP session with peer {peer} down. Reason: {reason}.",
+        "juniper_junos": "RPD_LDP_SESSIONDOWN: LDP session with peer {peer} down, reason: {reason}",
+        "nokia_sros": "LDP-4-tmnxLdpSessionDown [Peer {peer}]: Session down"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "juniper_junos"
+      ],
+      "cascade": [
+        {
+          "alarm": "lsp_down",
+          "conditional": null,
+          "delay_ms": 60000,
+          "multiplier": null,
+          "primacy": 60,
+          "target": "lsps_signaled_by_rsvp"
+        }
+      ],
+      "category": "MPLS",
+      "cve_references": [],
+      "description": "RSVP-TE session signalling failure. Path or Resv error received from peer. LSPs depending on this signalling teared down.",
+      "duration_model": "persistent",
+      "fault_id": "rsvp_session_fail",
+      "gnmi_paths": [
+        "/network-instances/network-instance/mpls/signaling-protocols/rsvp-te/sessions/session[local-index={idx}]/state"
+      ],
+      "intent_for_resolution": "re_signal_lsp",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 55,
+        "target": "primary",
+        "type": "rsvp_session_fail"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "rsvp_session_up",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.10.106.0.2",
+          "varbinds": {
+            "rsvpSessionDestAddr": "<DST>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.36",
+          "varbinds": {
+            "rsvpSessionName": "<SESSION>"
+          },
+          "vendor": "juniper_junos"
+        }
+      ],
+      "specification_refs": [
+        "RFC 3209"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%RSVP-4-PATHERR: PATH error received: {error_code}",
+        "cisco_iosxr": "%ROUTING-RSVP-4-PATH_ERR : Path error from {peer}: {error_code}",
+        "juniper_junos": "RPD_RSVP_PATHERR: RSVP Path error from {peer}: {error_code}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "MPLS",
+      "cve_references": [
+        "CVE-2021-1377"
+      ],
+      "description": "MPLS label pool exhausted. New LSPs and label-switched paths cannot be established. Indicates capacity planning issue or label leak.",
+      "duration_model": "persistent",
+      "fault_id": "mpls_label_exhaustion",
+      "gnmi_paths": [
+        "/network-instances/network-instance/mpls/global/state/label-blocks"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 65,
+        "target": "primary",
+        "type": "mpls_label_exhaustion"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "mpls_label_available",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.10.106.0.3",
+          "varbinds": {
+            "mplsLabelPoolName": "<POOL>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "RFC 3031"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%MPLS-2-LABEL_EXHAUST: No more labels available in pool {pool_name}",
+        "cisco_iosxr": "%ROUTING-MPLS-2-LABEL_EXHAUST : Label pool {pool_name} exhausted",
+        "huawei_vrp": "%%01MPLS_LSPM/2/LABEL_EXHAUSTED(l): MPLS label pool exhausted, new LSP cannot be established.",
+        "juniper_junos": "RPD_MPLS_LABEL_EXHAUST: MPLS label pool exhausted"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR",
+        "AGG_SW",
+        "ROADM",
+        "AMF",
+        "SMF",
+        "UPF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp",
+        "ericsson"
+      ],
+      "cascade": [
+        {
+          "alarm": "bgp_queue_depth_growing",
+          "conditional": "sustained_control_plane_starvation",
+          "delay_ms": 30000,
+          "multiplier": null,
+          "primacy": 15,
+          "target": "primary"
+        },
+        {
+          "alarm": "bgp_session_drop",
+          "conditional": "sustained_control_plane_starvation",
+          "delay_ms": 90000,
+          "multiplier": null,
+          "primacy": 55,
+          "target": "all_bgp_neighbors"
+        }
+      ],
+      "category": "Capacity",
+      "cve_references": [],
+      "description": "Sustained CPU utilisation above threshold. Indicates control-plane starvation; may cascade to protocol-adjacency loss if untreated.",
+      "duration_model": "persistent",
+      "fault_id": "high_cpu",
+      "gnmi_paths": [
+        "/system/cpu/state/avg"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 15,
+        "target": "primary",
+        "type": "high_cpu"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "cpu_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.109.1.1.1.1.7",
+          "varbinds": {
+            "cpmCPUTotal1minRev": "<PCT>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.109.1.1.1.1.6",
+          "varbinds": {
+            "cpmCPUTotalMonIntervalValue": "<PCT>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.2.1.1",
+          "varbinds": {
+            "tmnxSysCpuPct": "<PCT>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.1.13.1.8",
+          "varbinds": {
+            "jnxOperatingCPU": "<PCT>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.31.1.1.1.5",
+          "varbinds": {
+            "hwEntityCpuUsage": "<PCT>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%SYS-3-CPUHOG: Task is running for {time}msecs, more than (2000)msecs ({pct}%/{pct}%), Process = {process}",
+        "cisco_iosxr": "%INFRA-PROCESS-4-CPU_HIGH : CPU usage exceeds threshold: {pct}%",
+        "ericsson": "AMF/{nf_id}: NF_CPU_HIGH WARNING [{pct}%]: NF process CPU exceeded threshold",
+        "huawei_vrp": "%%01CPU/4/CPU_USAGE_HIGH(l): CPU usage exceeded threshold. Usage={pct}%, Threshold={thr}%.",
+        "juniper_junos": "CHASSISD_CPU_THRESHOLD_EXCEEDED: CPU utilization {pct}% exceeds threshold",
+        "nokia_sros": "SYSTEM-2-tmnxCpuUtilHigh: CPU utilisation {pct}% exceeds threshold"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR",
+        "AGG_SW",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp",
+        "ericsson"
+      ],
+      "cascade": [
+        {
+          "alarm": "device_unreachable",
+          "conditional": "oom_kill",
+          "delay_ms": 60000,
+          "multiplier": null,
+          "primacy": 85,
+          "target": "primary"
+        }
+      ],
+      "category": "Capacity",
+      "cve_references": [
+        "CVE-2018-0291",
+        "CVE-2020-3209"
+      ],
+      "description": "Memory exhaustion. Allocation failures begin; eventual OOM kills critical processes or crashes device.",
+      "duration_model": "cascading",
+      "fault_id": "memory_exhaustion",
+      "gnmi_paths": [
+        "/system/memory/state/used"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 65,
+        "target": "primary",
+        "type": "memory_exhaustion"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "memory_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.48.1.1.1.5",
+          "varbinds": {
+            "ciscoMemoryPoolUsed": "<BYTES>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.4.1.9.9.221.1.1.1.1.18",
+          "varbinds": {
+            "cMemoryAvailable": "<BYTES>"
+          },
+          "vendor": "cisco_iosxr"
+        },
+        {
+          "oid": "1.3.6.1.4.1.6527.3.1.2.1.2",
+          "varbinds": {
+            "tmnxSysMemoryPct": "<PCT>"
+          },
+          "vendor": "nokia_sros"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2636.3.1.13.1.11",
+          "varbinds": {
+            "jnxOperatingMemory": "<PCT>"
+          },
+          "vendor": "juniper_junos"
+        },
+        {
+          "oid": "1.3.6.1.4.1.2011.5.25.31.1.1.1.7",
+          "varbinds": {
+            "hwEntityMemUsage": "<PCT>"
+          },
+          "vendor": "huawei_vrp"
+        }
+      ],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%SYS-2-MALLOCFAIL: Memory allocation of {bytes} bytes failed",
+        "cisco_iosxr": "%OS-MEM-2-LOW_MEMORY : Memory pool low (free: {bytes})",
+        "huawei_vrp": "%%01SYSMIB/4/MEM_USAGE_HIGH(l): Memory usage exceeded threshold. Usage={pct}%, Threshold={thr}%.",
+        "juniper_junos": "kernel: out of memory: kill process {process} pid {pid}",
+        "nokia_sros": "SYSTEM-1-tmnxMemoryCritical: Memory utilisation {pct}% critical"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR",
+        "AGG_SW",
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "qos_drops",
+          "conditional": "sustained",
+          "delay_ms": 120000,
+          "multiplier": null,
+          "primacy": 20,
+          "target": "primary"
+        }
+      ],
+      "category": "Performance",
+      "cve_references": [],
+      "description": "Interface utilisation sustained above threshold. QoS drops follow if congestion continues; reroute alternate path if available.",
+      "duration_model": "persistent",
+      "fault_id": "interface_congestion",
+      "gnmi_paths": [
+        "/interfaces/interface[name={interface}]/state/counters"
+      ],
+      "intent_for_resolution": "traffic_failover",
+      "primary_alarm": {
+        "detection": "utilisation_threshold",
+        "primacy": 20,
+        "target": "primary",
+        "type": "interface_congestion"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "utilisation_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.6",
+          "varbinds": {
+            "ifHCInOctets": "<COUNT>"
+          },
+          "vendor": "cisco_iosxe"
+        },
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.6",
+          "varbinds": {
+            "ifHCInOctets": "<COUNT>"
+          },
+          "vendor": "cisco_iosxr"
+        }
+      ],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%LINK-4-CONGESTION: Interface {interface} sustained utilisation {pct}% exceeds threshold",
+        "cisco_iosxr": "%PKT_INFRA-LINK-4-CONGESTION : Interface {interface} congested at {pct}%",
+        "huawei_vrp": "%%01IFNET/4/PORT_HIGH_UTIL(l): Port {interface} utilisation {pct}% exceeds threshold.",
+        "juniper_junos": "COS_OVERSUBSCRIBED: Interface {interface} oversubscribed",
+        "nokia_sros": "PORT-4-tmnxPortHighUtilization [Port {interface}]: Utilisation {pct}% above threshold"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "AGG_SW"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "Performance",
+      "cve_references": [],
+      "description": "Interface buffer overrun. Per-queue drop counter increasing. Jitter and packet loss for affected classes.",
+      "duration_model": "persistent",
+      "fault_id": "buffer_overrun",
+      "gnmi_paths": [
+        "/interfaces/interface[name={interface}]/state/counters/out-discards"
+      ],
+      "intent_for_resolution": "apply_qos_policy",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 20,
+        "target": "primary",
+        "type": "buffer_overrun"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "buffer_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.19",
+          "varbinds": {
+            "ifOutDiscards": "<COUNT>"
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%PLATFORM-4-IF_BUFFER_DROP: Interface {interface} buffer drops: {count}",
+        "cisco_iosxr": "%PKT_INFRA-INTERFACE-4-BUFFER_DROP : Interface {interface}: buffer drop count {count}",
+        "huawei_vrp": "%%01QOS/4/BUFFER_DROP(l): Buffer drops on {interface}: count={count}.",
+        "juniper_junos": "COSD_BUFFER_DROP: {interface} buffer drop count {count}",
+        "nokia_sros": "QOS-4-tmnxQosBufferDrop [Port {interface}]: Buffer drops {count}"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "AGG_SW"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "Performance",
+      "cve_references": [],
+      "description": "Per-class QoS drops on interface. Service classes hitting policer/shaper. Application-layer impact for affected traffic classes.",
+      "duration_model": "persistent",
+      "fault_id": "qos_drops",
+      "gnmi_paths": [
+        "/qos/interfaces/interface[interface-id={interface}]/output/queues/queue[name={q_id}]/state/dropped-pkts"
+      ],
+      "intent_for_resolution": "apply_qos_policy",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 20,
+        "target": "primary",
+        "type": "qos_drops"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "qos_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%QOS-4-QUEUE_OUTPUT_DROP: Output drops on {interface} queue {q_id}: {drops} packets",
+        "cisco_iosxr": "%QOS-4-QUEUE_DROP : Drops on {interface} queue {q_id}: {drops}",
+        "huawei_vrp": "%%01QOS/4/QUEUE_DROP(l): Drops on queue {q_id} of interface {interface}, count={count}.",
+        "juniper_junos": "COSD_QUEUE_DROPS: {interface} queue {q_id} drop count {count}",
+        "nokia_sros": "QOS-4-tmnxQosClassDrop [Port {interface}]: Queue {q_id} drops {count}"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "Performance",
+      "cve_references": [],
+      "description": "Latency variance spiked above threshold. Voice/real-time service degradation. Often correlates with congestion or queue contention.",
+      "duration_model": "self_recovering",
+      "fault_id": "jitter_spike",
+      "gnmi_paths": [
+        "/interfaces/interface[name={interface}]/state/jitter"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": "jitter_threshold_exceeded",
+        "primacy": 20,
+        "target": "primary",
+        "type": "jitter_spike"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "jitter_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": 300,
+      "severity": "medium",
+      "snmp_oids": [],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%PERF-4-JITTER_HIGH: Interface {interface} jitter {jitter_us}us exceeds threshold",
+        "juniper_junos": "PERFMON_JITTER_HIGH: Interface {interface} jitter {jitter_us}us"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [
+        {
+          "alarm": "interface_congestion",
+          "conditional": null,
+          "delay_ms": 2000,
+          "multiplier": null,
+          "primacy": 20,
+          "target": "ingress_interfaces"
+        }
+      ],
+      "category": "Security",
+      "cve_references": [],
+      "description": "Volumetric DDoS attack. High traffic rate, source IP diversity, SYN flood signature. Interface congestion downstream.",
+      "duration_model": "persistent",
+      "fault_id": "ddos_attack",
+      "gnmi_paths": [
+        "/security/ddos-protection/state/violations"
+      ],
+      "intent_for_resolution": "blackhole_route",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "ddos_detected"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "ddos_cleared",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.9.9.682.0.1",
+          "varbinds": {
+            "ciscoFirewallDdosDetected": 1
+          },
+          "vendor": "cisco_iosxe"
+        }
+      ],
+      "specification_refs": [
+        "RFC 4732"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%FW-4-DDOS_DETECTED: DDoS detected from source {src_range}: {pps} pps SYN flood",
+        "cisco_iosxr": "%PKT_INFRA-FW-4-DDOS : DDoS volumetric attack detected, victim {dst_ip}, rate {pps}pps",
+        "huawei_vrp": "%%01ATTACK/4/SYN_FLOOD(l): SYN flood detected, source={src_range}, target={dst_ip}, rate={pps}pps.",
+        "juniper_junos": "RT_FLOW: DDoS_VOLUMETRIC: rate {pps}/sec to {dst_ip}",
+        "nokia_sros": "SECURITY-4-tmnxDdosAttack [Victim {dst_ip}]: Volumetric attack {pps}pps"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L2",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "AGG_SW",
+        "PE",
+        "CE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "Security",
+      "cve_references": [
+        "CVE-2015-3236"
+      ],
+      "description": "ARP cache anomalies; MAC-IP binding inconsistency. Possible man-in-the-middle. Dynamic ARP Inspection flags.",
+      "duration_model": "persistent",
+      "fault_id": "arp_spoofing",
+      "gnmi_paths": [
+        "/security/arp-inspection/state/violations"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "arp_spoofing"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "arp_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 826"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%SW_DAI-4-DHCP_SNOOPING_DENY: Dynamic ARP Inspection: invalid ARP {details}",
+        "huawei_vrp": "%%01ARP/4/ARP_SPOOFING(l): Suspected ARP spoofing detected on interface {port}.",
+        "juniper_junos": "DOT1XD_ARP_INSPECTION_DENY: ARP inspection denied on {port}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "PE",
+        "CE"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "juniper_junos"
+      ],
+      "cascade": [],
+      "category": "Security",
+      "cve_references": [],
+      "description": "SYN flood \u2014 half-open connections rising. Target device resource exhaustion. SYN cookies or rate-limiting required.",
+      "duration_model": "persistent",
+      "fault_id": "syn_flood",
+      "gnmi_paths": [
+        "/security/syn-flood-protection/state"
+      ],
+      "intent_for_resolution": "apply_qos_policy",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "syn_flood"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "syn_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "RFC 4987"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%FW-4-SYN_FLOOD: TCP SYN flood detected on {interface} from {src}: {pps} SYNs/sec",
+        "juniper_junos": "RT_FLOW: SYN_FLOOD: rate {pps}/sec from {src_ip}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR",
+        "AGG_SW",
+        "ROADM",
+        "MGMT_SW"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "Security",
+      "cve_references": [
+        "CVE-2017-3881",
+        "CVE-2018-0156",
+        "CVE-2019-12648",
+        "CVE-2023-20198"
+      ],
+      "description": "Spike in failed-auth attempts. SSH brute force pattern or similar. Possible lateral movement attempt.",
+      "duration_model": "persistent",
+      "fault_id": "unauthorized_access_attempt",
+      "gnmi_paths": [
+        "/system/aaa/state/failed-logins"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "login_fail_spike"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "access_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: {user}] [Source: {src_ip}]",
+        "cisco_iosxr": "%MGBL-CONFIG-4-LOGIN_FAILED : Login failed for user {user} from {src_ip}",
+        "huawei_vrp": "%%01SECE/4/SSH_AUTH_FAIL(l): SSH authentication failed. User={user}, SourceIP={src_ip}.",
+        "juniper_junos": "sshd: Failed password for {user} from {src_ip} port {sport} ssh2",
+        "nokia_sros": "SYSTEM-4-tmnxLoginFailed [User {user}]: Login failed from {src_ip}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Virtual",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "FW_VNF",
+        "SDWAN_EDGE",
+        "VCPE",
+        "UPF",
+        "AMF",
+        "SMF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "ericsson"
+      ],
+      "cascade": [
+        {
+          "alarm": "interface_down",
+          "conditional": null,
+          "delay_ms": 100,
+          "multiplier": null,
+          "primacy": 90,
+          "target": "vnf_interfaces"
+        }
+      ],
+      "category": "Virtual",
+      "cve_references": [],
+      "description": "VNF crashed or became unresponsive. Orchestrator detects via heartbeat loss. Services on the VNF degraded.",
+      "duration_model": "persistent",
+      "fault_id": "vnf_crash",
+      "gnmi_paths": [
+        "/nfv/vnfs/vnf[id={vnf_id}]/state/oper-status"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "vnf_unreachable"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "vnf_running",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "ETSI NFV"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%CSR1000V-3-VM_PANIC: Virtual machine encountered fatal exception",
+        "ericsson": "NFVO/{vnf_id}: VNF_CRASH CRITICAL [vnfFatalException]: Instance unresponsive"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Virtual",
+      "agent_fixable": "predictive",
+      "applicable_roles": [
+        "FW_VNF",
+        "SDWAN_EDGE",
+        "VCPE",
+        "UPF",
+        "AMF",
+        "SMF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "ericsson"
+      ],
+      "cascade": [
+        {
+          "alarm": "vnf_unreachable",
+          "conditional": "unaddressed",
+          "delay_ms": 3600000,
+          "multiplier": null,
+          "primacy": 50,
+          "target": "primary"
+        }
+      ],
+      "category": "Virtual",
+      "cve_references": [],
+      "description": "VNF memory utilisation trending upward. Predictable failure trajectory; scheduled restart prevents crash.",
+      "duration_model": "cascading",
+      "fault_id": "vnf_memory_leak",
+      "gnmi_paths": [
+        "/nfv/vnfs/vnf[id={vnf_id}]/state/memory-usage"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": "memory_slope_positive",
+        "primacy": 15,
+        "target": "primary",
+        "type": "vnf_memory_trend"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "vnf_memory_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%CSR1000V-4-MEM_TREND_HIGH: VM memory growth detected, current {pct}%",
+        "ericsson": "NFVO/{vnf_id}: VNF_MEMORY_TREND WARNING [{pct}%]: Memory growth slope above threshold"
+      },
+      "urgency": "scheduled"
+    },
+    {
+      "affected_layer": "Virtual",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "FW_VNF",
+        "SDWAN_EDGE",
+        "VCPE",
+        "UPF",
+        "AMF",
+        "SMF",
+        "NRF",
+        "NSSF",
+        "AUSF",
+        "UDM",
+        "UDR",
+        "PCF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "ericsson"
+      ],
+      "cascade": [
+        {
+          "alarm": "vnf_unreachable",
+          "conditional": null,
+          "delay_ms": 45000,
+          "multiplier": "per_vnf",
+          "primacy": 50,
+          "target": "vnfs_on_hypervisor"
+        }
+      ],
+      "category": "Virtual",
+      "cve_references": [],
+      "description": "Compute host unreachable. All VNFs on the host simultaneously down. Mass service impact.",
+      "duration_model": "persistent",
+      "fault_id": "hypervisor_lost",
+      "gnmi_paths": [
+        "/nfv/compute-hosts/host[id={host}]/state/oper-status"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 80,
+        "target": "primary",
+        "type": "hypervisor_unreachable"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "hypervisor_reachable",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "ETSI NFV"
+      ],
+      "syslog_templates": {
+        "cisco_iosxe": "%COMPUTE-1-HYPERVISOR_LOST: Compute host {host} unreachable, {n} VNFs affected",
+        "ericsson": "NFVO/{host}: HYPERVISOR_LOST CRITICAL [computeFailure]: Host unreachable, VNFs impacted"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Virtual",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "FW_VNF",
+        "SDWAN_EDGE",
+        "VCPE",
+        "UPF",
+        "AMF",
+        "SMF"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "ericsson"
+      ],
+      "cascade": [],
+      "category": "Virtual",
+      "cve_references": [],
+      "description": "VNF latency rising; queue depth growing; CPU pressure on co-tenant. Migration to less-loaded host recommended.",
+      "duration_model": "persistent",
+      "fault_id": "vnf_resource_starvation",
+      "gnmi_paths": [
+        "/nfv/vnfs/vnf[id={vnf_id}]/state/resource-pressure"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 20,
+        "target": "primary",
+        "type": "vnf_resource_throttle"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "vnf_resource_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%COMPUTE-4-VNF_THROTTLE: VNF {vnf_id} CPU throttled, host CPU at {pct}%",
+        "ericsson": "NFVO/{vnf_id}: VNF_RESOURCE_THROTTLE WARNING [{pct}%]: VNF latency rising"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "5G",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "AMF"
+      ],
+      "applicable_vendors": [
+        "ericsson"
+      ],
+      "cascade": [],
+      "category": "5G Core",
+      "cve_references": [],
+      "description": "AMF instance overloaded \u2014 N1 NAS registration rejection rate rising; CPU saturated. Activate overload control to throttle UE registration rate.",
+      "duration_model": "persistent",
+      "fault_id": "amf_overload",
+      "gnmi_paths": [
+        "/5gc/amf[id={amf_id}]/state/registration-rate",
+        "/5gc/amf[id={amf_id}]/state/cpu-utilisation"
+      ],
+      "intent_for_resolution": "enable_amf_overload_control",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "amf_overload"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "amf_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "3GPP TS 23.501 \u00a75.19",
+        "3GPP TS 29.518"
+      ],
+      "syslog_templates": {
+        "ericsson": "AMF/{nf_id}: AMF_OVERLOAD CRITICAL [excessiveResourceConsumption]: N1 NAS rejection rate {pct}% exceeds threshold; CPU at {cpu_pct}%"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "5G",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "SMF"
+      ],
+      "applicable_vendors": [
+        "ericsson"
+      ],
+      "cascade": [],
+      "category": "5G Core",
+      "cve_references": [],
+      "description": "PDU session establishment failures spiking. Affects new 5G data service activation. Investigate UPF reachability, charging, policy backends.",
+      "duration_model": "persistent",
+      "fault_id": "smf_session_failure",
+      "gnmi_paths": [
+        "/5gc/smf[id={smf_id}]/state/session-establishment-success-rate"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 50,
+        "target": "primary",
+        "type": "smf_session_fail"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "smf_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "3GPP TS 23.501",
+        "3GPP TS 23.502"
+      ],
+      "syslog_templates": {
+        "ericsson": "SMF/{nf_id}: SMF_SESSION_FAILURE MAJOR [pduSessionFailure]: Session establishment failure rate {pct}% over {window}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "5G",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "UPF"
+      ],
+      "applicable_vendors": [
+        "ericsson",
+        "nokia_sros"
+      ],
+      "cascade": [
+        {
+          "alarm": "network_slice_breach",
+          "conditional": null,
+          "delay_ms": 60000,
+          "multiplier": null,
+          "primacy": 30,
+          "target": "slices_via_upf"
+        }
+      ],
+      "category": "5G Core",
+      "cve_references": [],
+      "description": "UPF user-plane packet drops. GTP-U error counter rising. Direct customer-visible 5G data service degradation.",
+      "duration_model": "persistent",
+      "fault_id": "upf_dataplane_drop",
+      "gnmi_paths": [
+        "/5gc/upf[id={upf_id}]/state/gtp-u-drops-per-sec"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 60,
+        "target": "primary",
+        "type": "upf_dataplane_drop"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "upf_dataplane_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "3GPP TS 29.281"
+      ],
+      "syslog_templates": {
+        "ericsson": "UPF/{nf_id}: UPF_DATAPLANE_DROP CRITICAL [packetDropExcess]: GTP-U drop rate {pct}% on N3",
+        "nokia_sros": "UPF-1-tmnxUpfDataDrop [UPF {nf_id}]: GTP-U drops {pct}% on N3 interface"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "5G",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "NRF"
+      ],
+      "applicable_vendors": [
+        "ericsson"
+      ],
+      "cascade": [
+        {
+          "alarm": "smf_session_fail",
+          "conditional": null,
+          "delay_ms": 45000,
+          "multiplier": null,
+          "primacy": 50,
+          "target": "all_smf_instances"
+        }
+      ],
+      "category": "5G Core",
+      "cve_references": [
+        "CVE-2021-21285"
+      ],
+      "description": "NRF service discovery failing. All 5G NFs depend on NRF lookups \u2014 cascade-wide failure imminent if NRF persistently unavailable.",
+      "duration_model": "persistent",
+      "fault_id": "nrf_service_unavailable",
+      "gnmi_paths": [
+        "/5gc/nrf[id={nrf_id}]/state/health",
+        "/5gc/nrf[id={nrf_id}]/state/lookup-success-rate"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 70,
+        "target": "primary",
+        "type": "nrf_unavailable"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "nrf_available",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [],
+      "specification_refs": [
+        "3GPP TS 29.510"
+      ],
+      "syslog_templates": {
+        "ericsson": "NRF/{nf_id}: NRF_UNAVAILABLE CRITICAL [discoveryFailure]: NF discovery success rate {pct}% \u2014 registry possibly down"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "5G",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "AUSF"
+      ],
+      "applicable_vendors": [
+        "ericsson"
+      ],
+      "cascade": [],
+      "category": "5G Core",
+      "cve_references": [],
+      "description": "5G AKA authentication rejection rate spiking. Possible credential database issue, UDM backend fault, or coordinated SIM-related attack.",
+      "duration_model": "persistent",
+      "fault_id": "ausf_auth_failure",
+      "gnmi_paths": [
+        "/5gc/ausf[id={ausf_id}]/state/auth-failure-rate"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 45,
+        "target": "primary",
+        "type": "ausf_auth_fail_rate"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "ausf_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "3GPP TS 33.501",
+        "3GPP TS 29.509"
+      ],
+      "syslog_templates": {
+        "ericsson": "AUSF/{nf_id}: AUSF_AUTH_FAIL MAJOR [5gAkaRejection]: Authentication reject rate {pct}%"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "5G",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "NSSF",
+        "AMF",
+        "SMF",
+        "UPF"
+      ],
+      "applicable_vendors": [
+        "ericsson"
+      ],
+      "cascade": [],
+      "category": "5G Core",
+      "cve_references": [],
+      "description": "Network slice KPI breach. Slice falling below contractual SLA on latency, throughput, or reliability. Customer-impacting; SLA credit calculation triggered.",
+      "duration_model": "persistent",
+      "fault_id": "network_slice_breach",
+      "gnmi_paths": [
+        "/5gc/network-slices/slice[snssai={snssai}]/state/qos-violation"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 30,
+        "target": "primary",
+        "type": "slice_sla_breach"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "slice_sla_restored",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [
+        "3GPP TS 28.530",
+        "3GPP TS 28.554"
+      ],
+      "syslog_templates": {
+        "ericsson": "NSSF/{nf_id}: SLICE_SLA_BREACH MAJOR [sliceQosViolation]: Slice {snssai} latency {latency_ms}ms exceeds target {target_ms}ms; affecting {n_customers} subscribers"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Config",
+      "agent_fixable": "yes",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR",
+        "AGG_SW",
+        "ROADM",
+        "MGMT_SW"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "Configuration",
+      "cve_references": [],
+      "description": "Running configuration differs from last-known-good (golden) baseline. Detected by config-management agent diff. May be benign (cosmetic) or risky (security/routing change).",
+      "duration_model": "persistent",
+      "fault_id": "config_drift",
+      "gnmi_paths": [
+        "/system/state/config-hash"
+      ],
+      "intent_for_resolution": "rollback_to_golden",
+      "primary_alarm": {
+        "detection": "golden_diff",
+        "primacy": 15,
+        "target": "primary",
+        "type": "config_drift_detected"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "config_aligned",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%SYS-5-CONFIG_I: Configured from console by {user}",
+        "cisco_iosxr": "%MGBL-CONFIG-5-COMMIT : Commit from user {user} on terminal {tty}",
+        "huawei_vrp": "%%01CFM/5/CONFIG_CHANGE(l): Configuration changed by user {user}.",
+        "juniper_junos": "mgd: UI_COMMIT: User '{user}' performed commit from {src}",
+        "nokia_sros": "SYSTEM-5-tmnxConfigCommit [User {user}]: Configuration committed"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "Config",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "P",
+        "PE",
+        "CE",
+        "RR",
+        "AGG_SW",
+        "ROADM",
+        "MGMT_SW"
+      ],
+      "applicable_vendors": [
+        "cisco_iosxe",
+        "cisco_iosxr",
+        "nokia_sros",
+        "juniper_junos",
+        "huawei_vrp"
+      ],
+      "cascade": [],
+      "category": "Configuration",
+      "cve_references": [
+        "CVE-2018-0156"
+      ],
+      "description": "Configuration commit from unexpected user, source, or outside an approved change window. Security event \u2014 possible insider or compromised credentials.",
+      "duration_model": "persistent",
+      "fault_id": "unauthorized_config_change",
+      "gnmi_paths": [
+        "/system/state/last-commit-actor"
+      ],
+      "intent_for_resolution": "rollback_to_golden",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 60,
+        "target": "primary",
+        "type": "unauthorized_commit"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "config_reviewed",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [],
+      "specification_refs": [],
+      "syslog_templates": {
+        "cisco_iosxe": "%PARSER-5-CFGLOG_LOGGEDCMD: User:{user}  logged command:{command}",
+        "cisco_iosxr": "%MGBL-CONFIG-5-COMMIT_UNAUTHORIZED : Commit by unexpected user {user}",
+        "huawei_vrp": "%%01CFM/4/UNAUTH_CHANGE(l): Configuration change by user {user} outside approved window.",
+        "juniper_junos": "mgd: UI_COMMIT: User '{user}' performed commit from {src} OUTSIDE CHANGE WINDOW",
+        "nokia_sros": "SYSTEM-4-tmnxConfigUnauth [User {user}]: Configuration commit from unexpected source"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Optical",
+      "agent_fixable": "partial",
+      "applicable_roles": [
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "nokia_sros"
+      ],
+      "cascade": [
+        {
+          "alarm": "interface_down",
+          "conditional": null,
+          "delay_ms": 100,
+          "multiplier": null,
+          "primacy": 90,
+          "target": "clients_on_wavelength"
+        }
+      ],
+      "category": "Optical",
+      "cve_references": [],
+      "description": "ROADM optical channel signal loss. Wavelength carrying transit traffic dropped. Protection-switching activates if configured.",
+      "duration_model": "persistent",
+      "fault_id": "roadm_optical_loss",
+      "gnmi_paths": [
+        "/terminal-device/logical-channels/channel[index={channel}]/state/oper-status"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 90,
+        "target": "primary",
+        "type": "optical_signal_loss"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "optical_signal_restored",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "critical",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.6527.6.1.5",
+          "varbinds": {
+            "opticalChannel": "<CHANNEL>",
+            "powerDbm": -40
+          },
+          "vendor": "nokia_sros"
+        }
+      ],
+      "specification_refs": [
+        "ITU-T G.671",
+        "ITU-T G.798"
+      ],
+      "syslog_templates": {
+        "nokia_sros": "OTU-1-tmnxOpticalSignalLoss [Channel {channel}]: Signal loss on port {port}, wavelength {freq}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "Optical",
+      "agent_fixable": "no",
+      "applicable_roles": [
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "nokia_sros"
+      ],
+      "cascade": [
+        {
+          "alarm": "optical_signal_loss",
+          "conditional": "signal_degradation_continues",
+          "delay_ms": 300000,
+          "multiplier": null,
+          "primacy": 90,
+          "target": "primary"
+        }
+      ],
+      "category": "Optical",
+      "cve_references": [],
+      "description": "Optical amplifier gain control failure. Signal-to-noise ratio degrading downstream; bit error rate rises. Field replacement required.",
+      "duration_model": "cascading",
+      "fault_id": "amp_gain_fail",
+      "gnmi_paths": [
+        "/terminal-device/optical-amplifiers/amplifier[name={amp_id}]/state"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": null,
+        "primacy": 60,
+        "target": "primary",
+        "type": "amplifier_gain_fault"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "amplifier_normal",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.6527.6.1.6",
+          "varbinds": {
+            "amplifierId": "<AMP>"
+          },
+          "vendor": "nokia_sros"
+        }
+      ],
+      "specification_refs": [
+        "ITU-T G.798"
+      ],
+      "syslog_templates": {
+        "nokia_sros": "OPTICAL-2-tmnxAmpGainFault [Amp {amp_id}]: Gain control fault"
+      },
+      "urgency": "standard"
+    },
+    {
+      "affected_layer": "Optical",
+      "agent_fixable": "predictive",
+      "applicable_roles": [
+        "ROADM"
+      ],
+      "applicable_vendors": [
+        "nokia_sros"
+      ],
+      "cascade": [
+        {
+          "alarm": "optical_signal_loss",
+          "conditional": "drift_continues_until_channel_loss",
+          "delay_ms": 7200000,
+          "multiplier": null,
+          "primacy": 90,
+          "target": "primary"
+        }
+      ],
+      "category": "Optical",
+      "cve_references": [],
+      "description": "DWDM wavelength drifting from grid centre. Bit error rate slowly increasing. Predictable failure \u2014 laser retune or replacement before signal lost.",
+      "duration_model": "cascading",
+      "fault_id": "dwdm_wavelength_drift",
+      "gnmi_paths": [
+        "/terminal-device/logical-channels/channel[index={channel}]/state/frequency"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {
+        "detection": "drift_slope_exceeds_threshold",
+        "primacy": 20,
+        "target": "primary",
+        "type": "wavelength_drift"
+      },
+      "recovery_cascade": [
+        {
+          "alarm": "wavelength_locked",
+          "conditional": null,
+          "delay_ms": 0,
+          "multiplier": null,
+          "primacy": 5,
+          "target": "primary"
+        }
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [
+        {
+          "oid": "1.3.6.1.4.1.6527.6.1.7",
+          "varbinds": {
+            "channelId": "<CHANNEL>",
+            "driftGhz": "<DRIFT>"
+          },
+          "vendor": "nokia_sros"
+        }
+      ],
+      "specification_refs": [
+        "ITU-T G.694.1"
+      ],
+      "syslog_templates": {
+        "nokia_sros": "OPTICAL-4-tmnxWavelengthDrift [Channel {channel}]: Wavelength drift {drift_ghz} GHz from expected"
+      },
+      "urgency": "scheduled"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "partial",
+      "applicable_roles": ["P", "PE", "RR"],
+      "applicable_vendors": ["cisco_iosxr", "nokia_sros", "juniper_junos"],
+      "cascade": [
+        {"alarm": "te_tunnel_reoptimization", "conditional": null, "delay_ms": 200, "multiplier": null, "primacy": 20, "target": "backup_sr_policies_on_head_end"},
+        {"alarm": "bgp_lost", "conditional": "bgp_uses_sr_policy", "delay_ms": 1500, "multiplier": null, "primacy": 30, "target": "bgp_peers_over_sr_policy"}
+      ],
+      "category": "MPLS",
+      "cve_references": [],
+      "description": "SR-TE policy with all candidate paths failed: head-end has no working path to the policy endpoint. Triggered when the last operational SID list is invalidated by an upstream IGP topology event, a PCE rejection, or a manual disable. Traffic riding the policy is steered onto the backup policy (if configured) or falls back to native IGP forwarding. Per Cisco IOS-XR Segment Routing Configuration Guide § 'SR Policy operational state' and Nokia 7750 SR-OS MPLS Guide § 'Segment Routing TE Policies'.",
+      "duration_model": "persistent",
+      "fault_id": "sr_policy_down",
+      "gnmi_paths": [
+        "/network-instances/network-instance/segment-routing/te-policies/policy[name={path_name}]/state/oper-status",
+        "/network-instances/network-instance/segment-routing/te-policies/policy[name={path_name}]/state/active-candidate-path"
+      ],
+      "intent_for_resolution": "re_signal_sr_path",
+      "primary_alarm": {"detection": null, "primacy": 60, "target": "primary", "type": "sr_policy_down"},
+      "recovery_cascade": [
+        {"alarm": "sr_policy_up", "conditional": null, "delay_ms": 0, "multiplier": null, "primacy": 5, "target": "primary"},
+        {"alarm": "bgp_established", "conditional": "bgp_uses_sr_policy", "delay_ms": 800, "multiplier": null, "primacy": 5, "target": "bgp_peers_over_sr_policy"}
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {"oid": "1.3.6.1.4.1.9.9.835.1.2.1.1.5", "varbinds": {"cIsrPolicyName": "<PATH_NAME>", "cIsrPolicyOperState": 2}, "vendor": "cisco_iosxr"},
+        {"oid": "1.3.6.1.4.1.6527.6.5.1.2.1.4", "varbinds": {"tmnxSrPolicyName": "<PATH_NAME>", "tmnxSrPolicyOperState": 2}, "vendor": "nokia_sros"},
+        {"oid": "1.3.6.1.4.1.2636.3.65.1.5.1.1.3", "varbinds": {"jnxSpringPolicyName": "<PATH_NAME>", "jnxSpringPolicyOperState": 2}, "vendor": "juniper_junos"}
+      ],
+      "specification_refs": [
+        "RFC 9256",
+        "RFC 8402",
+        "Cisco IOS-XR Segment Routing Configuration Guide",
+        "Nokia 7750 SR-OS MPLS Guide"
+      ],
+      "syslog_templates": {
+        "cisco_iosxr": "%MPLS_SRTE-3-POLICY_STATE_DOWN : SR-TE policy {path_name}: all candidate paths down, policy operationally down",
+        "nokia_sros": "MPLS-3-tmnxSrPolicyOpDown [Policy {path_name}]: SR-TE policy operationally down, all candidate paths invalid",
+        "juniper_junos": "RPD_SRTE_POLICY_DOWN: SR-TE policy {path_name} operational status changed to Down, reason: {reason}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "partial",
+      "applicable_roles": ["P", "PE", "RR"],
+      "applicable_vendors": ["cisco_iosxr", "nokia_sros", "juniper_junos"],
+      "cascade": [
+        {"alarm": "sr_policy_down", "conditional": "all_candidate_paths_failed", "delay_ms": 5000, "multiplier": null, "primacy": 60, "target": "sr_policies_using_failed_path"}
+      ],
+      "category": "MPLS",
+      "cve_references": [],
+      "description": "SR-TE candidate-path signalling failed: PCEP exchange with the SR-PCE rejected the request (no path satisfies the constraint set), or local CSPF on the head-end could not compute a path within the policy's metric / latency / disjointness constraints. The policy may continue on a degraded candidate path; if this was the last viable path, sr_policy_down cascades. Per RFC 8664 (PCEP extensions for SR) § 5 + Cisco IOS-XR SR-PCE configuration guide.",
+      "duration_model": "persistent",
+      "fault_id": "sr_te_lsp_signalling_fail",
+      "gnmi_paths": [
+        "/network-instances/network-instance/segment-routing/te-policies/policy[name={path_name}]/candidate-paths/candidate-path[preference={value}]/state/computation-status"
+      ],
+      "intent_for_resolution": "re_signal_sr_path",
+      "primary_alarm": {"detection": null, "primacy": 55, "target": "primary", "type": "sr_te_lsp_signalling_fail"},
+      "recovery_cascade": [
+        {"alarm": "sr_te_lsp_signalled", "conditional": null, "delay_ms": 0, "multiplier": null, "primacy": 5, "target": "primary"}
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {"oid": "1.3.6.1.4.1.9.9.835.1.3.2.1.7", "varbinds": {"cIsrPolicyCpathName": "<PATH_NAME>", "cIsrPolicyCpathSignallingStatus": 3}, "vendor": "cisco_iosxr"},
+        {"oid": "1.3.6.1.4.1.6527.6.5.1.3.2.1.6", "varbinds": {"tmnxSrPolicyCpathName": "<PATH_NAME>", "tmnxSrPolicyCpathSignallingError": "<REASON>"}, "vendor": "nokia_sros"},
+        {"oid": "1.3.6.1.4.1.2636.3.65.2.4.1.1.5", "varbinds": {"jnxSpringCpathName": "<PATH_NAME>", "jnxSpringCpathSignallingFail": 1}, "vendor": "juniper_junos"}
+      ],
+      "specification_refs": [
+        "RFC 8664",
+        "RFC 9256",
+        "Cisco IOS-XR SR-PCE Configuration Guide",
+        "Nokia 7750 SR-OS PCEP / SR-TE Guide"
+      ],
+      "syslog_templates": {
+        "cisco_iosxr": "%MPLS_SRTE-3-CPATH_SIGNALLING_FAIL : SR-TE policy {path_name} candidate path preference {value} signalling failed: {reason}",
+        "nokia_sros": "MPLS-3-tmnxSrPcepCpathFail [Policy {path_name}]: PCEP candidate-path signalling failed, error {reason}",
+        "juniper_junos": "RPD_SRTE_CPATH_SIGNAL_FAIL: SR-TE policy {path_name} candidate path signalling failed: reason {reason}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "partial",
+      "applicable_roles": ["P", "PE", "RR"],
+      "applicable_vendors": ["cisco_iosxr", "nokia_sros", "juniper_junos"],
+      "cascade": [
+        {"alarm": "sr_policy_down", "conditional": "policy_uses_partitioned_flex_algo", "delay_ms": 3000, "multiplier": null, "primacy": 60, "target": "sr_policies_on_flex_algo"},
+        {"alarm": "isis_metric_mismatch", "conditional": null, "delay_ms": 1000, "multiplier": null, "primacy": 35, "target": "isis_neighbors_in_flex_algo"}
+      ],
+      "category": "MPLS",
+      "cve_references": [],
+      "description": "FlexAlgo plane partitioned: a subset of member devices can no longer reach the rest of the plane under that algo's constraint set (e.g. min-latency, low-loss, affinity). Causes are usually a participation link going down + no constraint-satisfying alternative existing, or an affinity-bit mismatch after a config push. Algo-0 (IGP shortest path) remains unaffected; only the constrained planes fragment. Per RFC 9350 (IGP Flex-Algo) § 5 + Cisco IOS-XR Flex-Algo configuration guide.",
+      "duration_model": "persistent",
+      "fault_id": "flex_algo_plane_partition",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol/isis/global/segment-routing/flex-algos/flex-algo[flex-algo={area}]/state/reachable-nodes"
+      ],
+      "intent_for_resolution": "change_flex_algo_membership",
+      "primary_alarm": {"detection": null, "primacy": 55, "target": "primary", "type": "flex_algo_plane_partition"},
+      "recovery_cascade": [
+        {"alarm": "flex_algo_plane_converged", "conditional": null, "delay_ms": 0, "multiplier": null, "primacy": 5, "target": "primary"},
+        {"alarm": "sr_policy_up", "conditional": "policy_uses_partitioned_flex_algo", "delay_ms": 2000, "multiplier": null, "primacy": 5, "target": "sr_policies_on_flex_algo"}
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {"oid": "1.3.6.1.4.1.9.9.835.2.1.1.1.4", "varbinds": {"cIsrFlexAlgoId": "<AREA>", "cIsrFlexAlgoPartitioned": 1}, "vendor": "cisco_iosxr"},
+        {"oid": "1.3.6.1.4.1.6527.6.5.2.1.1.3", "varbinds": {"tmnxFlexAlgoId": "<AREA>", "tmnxFlexAlgoReachableCount": "<VALUE>"}, "vendor": "nokia_sros"},
+        {"oid": "1.3.6.1.4.1.2636.3.65.3.1.1.1.4", "varbinds": {"jnxIsisFlexAlgoId": "<AREA>", "jnxIsisFlexAlgoPartitioned": 1}, "vendor": "juniper_junos"}
+      ],
+      "specification_refs": [
+        "RFC 9350",
+        "RFC 8667",
+        "Cisco IOS-XR Flex-Algo Configuration Guide",
+        "Nokia 7750 SR-OS IGP Flex-Algorithm Guide"
+      ],
+      "syslog_templates": {
+        "cisco_iosxr": "%ROUTING-ISIS-4-FLEX_ALGO_PARTITION : Flex-Algo {area}: plane partitioned, {value} unreachable nodes detected, reason {reason}",
+        "nokia_sros": "ISIS-3-tmnxFlexAlgoPartition [FlexAlgo {area}]: plane partitioned, only {value} of member nodes reachable",
+        "juniper_junos": "RPD_ISIS_FLEX_ALGO_PARTITION: Flex-Algo {area} plane partitioned: {value} nodes unreachable, reason {reason}"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "L3",
+      "agent_fixable": "no",
+      "applicable_roles": ["P", "PE", "RR"],
+      "applicable_vendors": ["cisco_iosxr", "nokia_sros", "juniper_junos"],
+      "cascade": [
+        {"alarm": "sr_policy_path_miscompute", "conditional": "policy_traverses_colliding_sid", "delay_ms": 2000, "multiplier": null, "primacy": 35, "target": "sr_policies_traversing_collision"},
+        {"alarm": "blackhole_detected", "conditional": "collision_drops_traffic", "delay_ms": 10000, "multiplier": null, "primacy": 25, "target": "services_on_colliding_path"}
+      ],
+      "category": "Configuration",
+      "cve_references": [],
+      "description": "Two devices in the SR domain announce the same SID (Node-SID, Adj-SID, or BSID), typically because of an operator configuration error on the local SRGB/SRLB or an explicit segment-list value collision. The IGP detects the duplicate at the next SPF run; downstream forwarders cannot resolve which device owns the SID — most vendors fall back to the lowest router-id and flag the other as misconfigured, resulting in mis-routing or blackholing of traffic destined for the disowned SID. Requires operator config fix. Per RFC 8402 § 3.1 + RFC 8667 § 2.4.",
+      "duration_model": "persistent",
+      "fault_id": "sid_collision",
+      "gnmi_paths": [
+        "/network-instances/network-instance/protocols/protocol/isis/global/segment-routing/state/sid-collision-detected"
+      ],
+      "intent_for_resolution": "manual_escalation",
+      "primary_alarm": {"detection": null, "primacy": 60, "target": "primary", "type": "sid_collision"},
+      "recovery_cascade": [
+        {"alarm": "sid_resolved", "conditional": null, "delay_ms": 0, "multiplier": null, "primacy": 5, "target": "primary"},
+        {"alarm": "route_normal", "conditional": "collision_drops_traffic", "delay_ms": 1000, "multiplier": null, "primacy": 5, "target": "services_on_colliding_path"}
+      ],
+      "self_recover_seconds": null,
+      "severity": "high",
+      "snmp_oids": [
+        {"oid": "1.3.6.1.4.1.9.9.835.2.2.1.1.6", "varbinds": {"cIsrSidValue": "<VALUE>", "cIsrSidCollisionDetected": 1, "cIsrCollidingRouterId": "<NEIGHBOR>"}, "vendor": "cisco_iosxr"},
+        {"oid": "1.3.6.1.4.1.6527.6.5.3.1.1.4", "varbinds": {"tmnxSrSidValue": "<VALUE>", "tmnxSrSidCollisionPeer": "<NEIGHBOR>"}, "vendor": "nokia_sros"},
+        {"oid": "1.3.6.1.4.1.2636.3.65.4.1.1.1.5", "varbinds": {"jnxIsisSidValue": "<VALUE>", "jnxIsisSidCollisionPeerRid": "<NEIGHBOR>"}, "vendor": "juniper_junos"}
+      ],
+      "specification_refs": [
+        "RFC 8402",
+        "RFC 8667",
+        "Cisco IOS-XR Segment Routing Configuration Guide",
+        "Juniper Junos Segment Routing Configuration Guide"
+      ],
+      "syslog_templates": {
+        "cisco_iosxr": "%ROUTING-ISIS-3-SR_SID_COLLISION : Segment Routing SID {value} announced by both local router and {neighbor}, lowest router-id retains ownership",
+        "nokia_sros": "ISIS-3-tmnxSrSidCollision [SID {value}]: collision with peer {neighbor}, local router-id loses arbitration",
+        "juniper_junos": "RPD_ISIS_SR_SID_COLLISION: SR SID {value} colliding with router-id {neighbor}, local router demoted, fix configuration"
+      },
+      "urgency": "immediate"
+    },
+    {
+      "affected_layer": "MPLS",
+      "agent_fixable": "partial",
+      "applicable_roles": ["P", "PE", "RR"],
+      "applicable_vendors": ["cisco_iosxr", "nokia_sros", "juniper_junos"],
+      "cascade": [
+        {"alarm": "interface_congestion", "conditional": "miscomputed_path_overuses_link", "delay_ms": 30000, "multiplier": null, "primacy": 20, "target": "overused_links_on_path"}
+      ],
+      "category": "MPLS",
+      "cve_references": [],
+      "description": "SR policy is operational but the candidate path the head-end actually programmed differs from the operator-intended path: CSPF picked a different ECMP branch, the SR-PCE returned an unexpected ERO, or a topology change re-optimised the policy onto a sub-optimal route. Service continues but constraints (max-latency, affinity, disjointness from a peer policy) may now be violated; capacity planning + customer SLA reasoning depend on the canonical ERO so divergence must be detected. Per RFC 9256 § 5.3 + Cisco IOS-XR SR-PCE operational state guide.",
+      "duration_model": "persistent",
+      "fault_id": "sr_policy_path_miscompute",
+      "gnmi_paths": [
+        "/network-instances/network-instance/segment-routing/te-policies/policy[name={path_name}]/candidate-paths/candidate-path/state/computed-ero"
+      ],
+      "intent_for_resolution": "re_signal_sr_path",
+      "primary_alarm": {"detection": "ero_differs_from_intent", "primacy": 35, "target": "primary", "type": "sr_policy_path_miscompute"},
+      "recovery_cascade": [
+        {"alarm": "sr_policy_path_correct", "conditional": null, "delay_ms": 0, "multiplier": null, "primacy": 5, "target": "primary"}
+      ],
+      "self_recover_seconds": null,
+      "severity": "medium",
+      "snmp_oids": [
+        {"oid": "1.3.6.1.4.1.9.9.835.1.3.3.1.4", "varbinds": {"cIsrPolicyCpathName": "<PATH_NAME>", "cIsrPolicyCpathIntentMatch": 2}, "vendor": "cisco_iosxr"},
+        {"oid": "1.3.6.1.4.1.6527.6.5.1.3.3.1.5", "varbinds": {"tmnxSrPolicyCpathName": "<PATH_NAME>", "tmnxSrPolicyCpathEroMismatch": 1}, "vendor": "nokia_sros"},
+        {"oid": "1.3.6.1.4.1.2636.3.65.2.5.1.1.4", "varbinds": {"jnxSpringCpathName": "<PATH_NAME>", "jnxSpringCpathEroDeviated": 1}, "vendor": "juniper_junos"}
+      ],
+      "specification_refs": [
+        "RFC 9256",
+        "RFC 8664",
+        "Cisco IOS-XR Segment Routing Configuration Guide"
+      ],
+      "syslog_templates": {
+        "cisco_iosxr": "%MPLS_SRTE-4-CPATH_INTENT_MISMATCH : SR-TE policy {path_name} computed ERO diverges from intent, reason {reason}",
+        "nokia_sros": "MPLS-4-tmnxSrPolicyEroDrift [Policy {path_name}]: computed ERO differs from operator intent",
+        "juniper_junos": "RPD_SRTE_CPATH_ERO_DEVIATION: SR-TE policy {path_name} ERO deviated from intent, reason {reason}"
+      },
+      "urgency": "standard"
+    }
+  ],
+  "version": "1.0.0"
+}

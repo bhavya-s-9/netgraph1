@@ -1,0 +1,129 @@
+vendor: juniper_junos
+source: derived from data/fault_catalogue.json
+count: 30
+faults:
+  arp_spoofing:
+    oid: 1.3.6.1.4.1.2636.4.7.0.1
+    varbinds:
+      evidence: arpInspectionDeny
+      ifName: <INTERFACE>
+  bgp_hijack:
+    oid: 1.3.6.1.6.3.1.1.5.5
+    varbinds:
+      evidence: unexpected_prefix_origin
+  bgp_route_dampening:
+    oid: 1.3.6.1.4.1.2636.5.1.1.2
+    varbinds:
+      event: RPD_BGP_DAMP
+  black_hole_route:
+    oid: 1.3.6.1.4.1.2636.5.1.1.2
+    varbinds:
+      evidence: unreachable_destination
+  bpdu_guard_trigger:
+    oid: 1.3.6.1.4.1.2636.3.40.1.4.1.1.2
+    varbinds:
+      ifName: <INTERFACE>
+  chassis_fault:
+    oid: 1.3.6.1.4.1.2636.4.5.6
+    varbinds:
+      jnxFruState: 7
+  config_drift:
+    oid: 1.3.6.1.4.1.2636.4.5.0.5
+    varbinds:
+      evidence: runningConfigDiverged
+  fan_failure:
+    oid: 1.3.6.1.4.1.2636.3.1.13.1.6
+    varbinds:
+      jnxFruName: FAN <FAN>
+      jnxFruState: 7
+  fiber_cut:
+    oid: 1.3.6.1.4.1.2636.4.1.6
+    varbinds:
+      jnxIfOperStatus: 2
+      ifName: <INTERFACE>
+  high_cpu:
+    oid: 1.3.6.1.4.1.2636.3.1.13.1.8
+    varbinds:
+      jnxOperatingCPU: <PCT>
+  isis_metric_misconfig:
+    oid: 1.3.6.1.3.37.2.0.17
+    varbinds:
+      event: metricMismatch
+  jitter_spike:
+    oid: 1.3.6.1.4.1.2636.3.41.1
+    varbinds:
+      jitter_ms: 50
+  ldp_session_drop:
+    oid: 1.3.6.1.4.1.2636.3.36.1
+    varbinds:
+      mplsLdpEntityID: <PEER>
+  linecard_crash:
+    oid: 1.3.6.1.4.1.2636.4.5.6
+    varbinds:
+      slot: <SLOT>
+  lsp_down:
+    oid: 1.3.6.1.4.1.2636.3.36
+    varbinds:
+      mplsLspName: <LSP>
+  memory_exhaustion:
+    oid: 1.3.6.1.4.1.2636.3.1.13.1.11
+    varbinds:
+      jnxOperatingMemory: <PCT>
+  ospf_lsa_storm:
+    oid: 1.3.6.1.2.1.14.16.2.2
+    varbinds:
+      event: ospfMaxAgeLsa
+  power_supply_fail:
+    oid: 1.3.6.1.4.1.2636.3.1.13.1.6
+    varbinds:
+      jnxFruName: PEM <PSU>
+      jnxFruState: 7
+  prefix_leak:
+    oid: 1.3.6.1.4.1.2636.5.1.1.4
+    varbinds:
+      ifName: <NEIGHBOR>
+      prefix: <PREFIX>
+  qos_drops:
+    oid: 1.3.6.1.4.1.2636.3.15.1
+    varbinds:
+      qosQueue: <INTERFACE>
+  route_loop:
+    oid: 1.3.6.1.4.1.2636.5.1.1.2
+    varbinds:
+      evidence: ttl_zero_drop
+  rsvp_session_fail:
+    oid: 1.3.6.1.4.1.2636.3.36
+    varbinds:
+      rsvpSessionName: <SESSION>
+  syn_flood:
+    oid: 1.3.6.1.4.1.2636.4.7.0.2
+    varbinds:
+      evidence: synFloodDetected
+  te_tunnel_reoptimization:
+    oid: 1.3.6.1.4.1.2636.3.36.2
+    varbinds:
+      tunnelName: <INTERFACE>
+  thermal_alarm:
+    oid: 1.3.6.1.4.1.2636.3.1.13.1.7
+    varbinds:
+      jnxOperatingTemp: <TEMP>
+  transceiver_degraded:
+    oid: 1.3.6.1.4.1.2636.4.5.0.1
+    varbinds:
+      ifName: <INTERFACE>
+  transceiver_failure:
+    oid: 1.3.6.1.4.1.2636.4.5.0.3
+    varbinds:
+      ifName: <INTERFACE>
+  unauthorized_access_attempt:
+    oid: 1.3.6.1.6.3.1.1.5.5
+    varbinds:
+      evidence: loginFailure
+  unauthorized_config_change:
+    oid: 1.3.6.1.4.1.2636.4.5.0.6
+    varbinds:
+      evidence: configChangedOutOfBand
+  vlan_misconfig:
+    oid: 1.3.6.1.4.1.2636.3.40.1.4.1.1.1
+    varbinds:
+      vlanId: <INTERFACE>
