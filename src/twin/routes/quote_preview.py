@@ -262,9 +262,11 @@ def quote_preview(req: QuoteRequest) -> dict[str, Any]:
         },
         "sellable_bandwidth": {
             "redundancy_mode": redundancy,
+            "status": sell.status.value,
             "max_gbps": sell.sellable_gbps,
             "limiting_link_id": sell.limiting_link_id,
             "per_class": sell.per_class_sellable,
+            "per_class_status": sell.per_class_status,
         },
         "diversity": diverse_info,
         "services_on_corridor": services_on_path,

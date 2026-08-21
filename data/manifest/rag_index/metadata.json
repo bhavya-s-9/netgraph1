@@ -3,7 +3,7 @@
   "n_docs": 32,
   "model": "all-MiniLM-L6-v2",
   "dims": 384,
-  "built_at": "2026-08-10T04:47:41.025652+00:00",
+  "built_at": "2026-08-21T08:12:20.206105+00:00",
   "chunk_chars": 800,
   "chunk_overlap": 100,
   "folders": [

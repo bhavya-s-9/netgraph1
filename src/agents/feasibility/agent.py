@@ -11,7 +11,13 @@ Consolidation happened 2026-08-10 per user direction: "convert into 4 agents,
 tight, no hallucination, all data from the Graph."
 
 Hard rules baked into the prompt (violations = abstain, not soft warning):
-  * `solver.sellable_bw.sellable_gbps < demand_gbps` → verdict MUST be HOLD.
+  * `solver.sellable_bw.status == "no_path"`         → verdict MUST be HOLD
+    (no corridor exists — never quote "0 Gbps sellable" as if it were a
+    measurement; it isn't, there just is no path).
+  * `solver.sellable_bw.status == "unknown"`         → verdict MUST be HOLD
+    (bootstrap missing; do not fabricate a number).
+  * `solver.sellable_bw.status == "computed"` AND
+    `sellable_gbps < demand_gbps`                    → verdict MUST be HOLD.
   * `solver.feasibility.feasible == false`           → verdict MUST be HOLD.
   * `twin.schrems_check.schrems_ii_blocks == true`   → verdict MUST be REFUSE.
   * Every numeric value in prose MUST appear verbatim in some tool result
@@ -203,7 +209,15 @@ Evaluate these IN ORDER; the first one that fires wins:
   2. If `solver.feasibility.feasible == false`
      → verdict = **HOLD**, reason cites the binding constraint from
        `binding_constraints[0]`.
-  3. If `solver.sellable_bw.sellable_gbps < demand_gbps`
+  3. If `solver.sellable_bw.status == "no_path"`
+     → verdict = **HOLD**, reason = "no path exists between the requested
+       endpoints." NEVER say "corridor has 0 Gbps" — that would misread a
+       NO_PATH sentinel as a measured value.
+  4. If `solver.sellable_bw.status == "unknown"`
+     → verdict = **HOLD**, reason = "capacity state unavailable — retry
+       after the sim service is up." Do NOT quote any number.
+  5. If `solver.sellable_bw.status == "computed"` AND
+     `solver.sellable_bw.sellable_gbps < demand_gbps`
      → verdict = **HOLD**, reason = "corridor has {sellable} Gbps of
        headroom on class {service_class}, request needs {demand} Gbps."
      DO NOT say SELL when sellable < demand. Zero exceptions.

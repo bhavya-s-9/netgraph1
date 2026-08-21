@@ -213,13 +213,17 @@ def http_sellable_bw(payload: dict[str, Any]) -> dict[str, Any]:
         service_class=str(payload.get("service_class", "standard")),
         redundancy=str(payload.get("redundancy", "edge_disjoint")),  # type: ignore[arg-type]
         tenant_id=str(payload.get("tenant_id", "default")),
+        topology_view=view,
     )
-    res.proof.topology_hash = view.topology_hash
+    # Provenance is already stamped inside solve_sellable_bw via
+    # _stamp_solver_provenance; no need to re-set topology_hash here.
     return {
         "result": {
+            "status": res.status.value,
             "sellable_gbps": res.sellable_gbps,
             "limiting_link_id": res.limiting_link_id,
             "per_class_sellable": res.per_class_sellable,
+            "per_class_status": res.per_class_status,
         },
         "proof": res.proof.to_dict(),
     }

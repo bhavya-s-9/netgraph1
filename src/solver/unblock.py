@@ -208,7 +208,9 @@ def _verify_class_budget_exhausted(
         tenant_id=req.tenant_id,
         cap_book=book,
     )
-    fits_today = sb.sellable_gbps
+    # sellable_gbps is None when NO_PATH / UNKNOWN — in either case there
+    # is no meaningful "sell part today" story to offer.
+    fits_today = sb.sellable_gbps if sb.sellable_gbps is not None else 0.0
     if 0.0 < fits_today < req.demand_gbps:
         out.append(
             VerifiedOption(

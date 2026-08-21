@@ -47,6 +47,17 @@ class Proof:
     assumptions: list[Assumption] = field(default_factory=list)
     explanations: list[str] = field(default_factory=list)
     topology_hash: str | None = None
+    # Zero-vs-unknown audit: the state hashes let a future run replay the
+    # exact same view/book/traffic the solver saw. Missing hashes indicate
+    # the caller didn't stamp them — treated as "unknown provenance", not
+    # as "empty state".
+    capacity_snapshot_hash: str | None = None
+    traffic_state_hash: str | None = None
+    # Active simulated fault cuts at solver time. Tuple of link_ids that
+    # were EXCLUDED from the topology view — separate from topology_hash
+    # so consumers can display "solver ran with N active cuts" without
+    # having to hash-diff two views.
+    active_faults: tuple[str, ...] = ()
     # Audit #40 — request-correlation id from src.common.tracing context.
     trace_id: str | None = field(default_factory=tracing.get)
     # Audit #37 — Phase 5 Trust Panel drift tracking.
@@ -74,6 +85,29 @@ class Proof:
         self.previous_proof_hash = previous_proof_hash
         return self
 
+    def stamp_provenance(
+        self,
+        *,
+        topology_hash: str | None = None,
+        capacity_snapshot_hash: str | None = None,
+        traffic_state_hash: str | None = None,
+        active_faults: tuple[str, ...] | None = None,
+    ) -> Proof:
+        """Fluent setter for the four provenance fields the audit added.
+
+        Call this INSIDE a `new_proof(...)` context, before returning to
+        the caller — the seal-on-exit will include them in the proof_hash.
+        """
+        if topology_hash is not None:
+            self.topology_hash = topology_hash
+        if capacity_snapshot_hash is not None:
+            self.capacity_snapshot_hash = capacity_snapshot_hash
+        if traffic_state_hash is not None:
+            self.traffic_state_hash = traffic_state_hash
+        if active_faults is not None:
+            self.active_faults = tuple(active_faults)
+        return self
+
     def _canonical_payload(self) -> dict[str, Any]:
         """Fields that contribute to `proof_hash`. Excludes `proof_hash` itself
         (chicken-and-egg) and `generated_at` (would re-hash on every dump)."""
@@ -83,6 +117,9 @@ class Proof:
             "trace_id": self.trace_id,
             "prediction_id": self.prediction_id,
             "topology_hash": self.topology_hash,
+            "capacity_snapshot_hash": self.capacity_snapshot_hash,
+            "traffic_state_hash": self.traffic_state_hash,
+            "active_faults": list(self.active_faults),
             "previous_proof_hash": self.previous_proof_hash,
             "inputs": self.inputs,
             "result": self.result,
@@ -127,6 +164,9 @@ class Proof:
             "trace_id": self.trace_id,
             "prediction_id": self.prediction_id,
             "topology_hash": self.topology_hash,
+            "capacity_snapshot_hash": self.capacity_snapshot_hash,
+            "traffic_state_hash": self.traffic_state_hash,
+            "active_faults": list(self.active_faults),
             "previous_proof_hash": self.previous_proof_hash,
             "proof_hash": self.proof_hash,
             "inputs": self.inputs,

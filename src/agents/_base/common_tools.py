@@ -929,23 +929,51 @@ def twin_upgrade_roadmap_aggregator_tool() -> Tool:
                             svc_per_link[lid] += 1
                             break
 
+        # Traffic state is the source of truth for current-load numbers.
+        # Committed comes from the book (peak reservation view). Both are
+        # reported so the operator can distinguish "reserved" from "flowing".
+        from src.sim.traffic_state import traffic_state
+        from src.solver.status import TraceStatus
+        ts = traffic_state()
+
         rows = []
         for u, v, k in g.edges(keys=True):
             attrs = g.edges[u, v, k]
             lid = attrs.get("link_id")
             if not lid:
                 continue
-            cap = float(attrs.get("capacity_gbps", 0)) or 0.0
+            # Capacity now comes from the manifest via the loader (validated
+            # on load — missing → hard failure, never silent zero).
+            cap_raw = attrs.get("capacity_gbps")
+            if cap_raw is None:
+                # Missing capacity → UNKNOWN, not zero. Skip from ranking.
+                continue
+            cap = float(cap_raw)
             if cap <= 0:
                 continue
+
             committed = book.committed_total_all_tenants(lid)
-            util_pct = round(min(100.0, 100.0 * committed / cap), 1)
-            if util_pct < min_util_pct:
+            committed_pct = round(min(100.0, 100.0 * committed / cap), 1)
+
+            # Current traffic — from the traffic snapshot when available.
+            snap = ts.snapshot_for_link(lid)
+            if snap.status == TraceStatus.UNKNOWN:
+                current_pct: float | None = None
+                current_gbps: float | None = None
+                traffic_status = TraceStatus.UNKNOWN.value
+            else:
+                current_pct = snap.current_utilisation_pct
+                current_gbps = round(snap.current_traffic_gbps, 3)
+                traffic_status = snap.status.value
+
+            # Ranking uses CURRENT utilisation when known, else COMMITTED as
+            # the safest signal — never fabricates a number just to rank.
+            rank_pct = current_pct if current_pct is not None else committed_pct
+            if rank_pct < min_util_pct:
                 continue
             n_services = svc_per_link.get(lid, 0)
             suggested = int(cap * 2)
-            # priority: util_pct * sqrt(services) * class-budget tightness
-            priority = util_pct * (1.0 + n_services) ** 0.5
+            priority = rank_pct * (1.0 + n_services) ** 0.5
             rows.append({
                 "link_id": lid,
                 "a": u, "b": v,
@@ -953,7 +981,14 @@ def twin_upgrade_roadmap_aggregator_tool() -> Tool:
                 "carrier_id": attrs.get("carrier_id"),
                 "current_capacity_gbps": cap,
                 "committed_gbps": round(committed, 1),
-                "utilisation_pct": util_pct,
+                "current_traffic_gbps": current_gbps,
+                "current_utilisation_pct": current_pct,
+                "committed_utilisation_pct": committed_pct,
+                "traffic_status": traffic_status,
+                # Back-compat: old field kept, aliased to committed% so
+                # existing agent prompts don't crash on missing key. New
+                # code should read current_utilisation_pct explicitly.
+                "utilisation_pct": committed_pct,
                 "services_affected": n_services,
                 "suggested_upgrade_gbps": suggested,
                 "priority_score": round(priority, 2),
@@ -1014,8 +1049,14 @@ def solver_impact_degradation_tool() -> Tool:
         for u, v, k in g.edges(keys=True):
             attrs = g.edges[u, v, k]
             lid = attrs.get("link_id")
-            cap = float(attrs.get("capacity_gbps", 0)) or 0.0
-            if lid and cap > 0:
+            cap_raw = attrs.get("capacity_gbps")
+            # Loader guarantees capacity_gbps is present on every link — a
+            # None here would be a topology-validation bug, not a normal
+            # code path. Skip defensively.
+            if lid is None or cap_raw is None:
+                continue
+            cap = float(cap_raw)
+            if cap > 0:
                 scaled_book.declare_link(lid, cap * scale)
 
         req = FeasibilityRequest(

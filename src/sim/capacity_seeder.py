@@ -29,20 +29,35 @@ class CapacitySeederStats:
     services_skipped_no_path: int = 0
     links_declared: int = 0
     total_gbps_committed: float = 0.0
+    # Overload diagnostics: manifest currently over-books some access
+    # links (~150× on local_loop/branch — see audit). We COUNT the
+    # overloads and record the top offenders so the operator can see
+    # them; we do NOT clamp or discard customer traffic silently.
+    links_overloaded: int = 0
+    overloaded_link_ids: list[str] = field(default_factory=list)
 
 
 def _resolve_link_id_for_pair(g: Any, a: str, b: str) -> tuple[str, float] | None:
-    """Find the graph edge between two hostnames and return (link_id, capacity_gbps)."""
+    """Find the graph edge between two hostnames and return (link_id, capacity_gbps).
+
+    Loader validation now guarantees capacity_gbps is present on every
+    link, so this function returns None only when the (a, b) pair has no
+    edge (a service_path references a device pair the topology doesn't
+    connect — a manifest bug).
+    """
     if not g.has_edge(a, b):
         return None
-    # MultiGraph — iterate keys directly to avoid API quirk on 3-tuple-per-edge
-    # when both nodes are specified.
     for k in g[a][b]:
         data = g.edges[a, b, k]
         lid = data.get("link_id")
-        cap = float(data.get("capacity_gbps", 0.0)) or 0.0
-        if lid and cap > 0:
-            return (str(lid), cap)
+        cap_raw = data.get("capacity_gbps")
+        if lid is None or cap_raw is None:
+            continue
+        cap = float(cap_raw)
+        # Physical cap = 0 is a legitimate (if pathological) edge; we
+        # still accept the (link_id, 0.0) so the caller sees the link
+        # exists and can then decide what to do with it.
+        return (str(lid), cap)
     return None
 
 
@@ -74,6 +89,7 @@ def seed_capacity_book_from_services() -> CapacitySeederStats:
         return stats
 
     declared_links: set[str] = set()
+    link_caps: dict[str, float] = {}
     for svc in pg._services.values():  # noqa: SLF001
         stats.services_scanned += 1
         path = getattr(svc, "service_path", None) or ()
@@ -98,12 +114,28 @@ def seed_capacity_book_from_services() -> CapacitySeederStats:
             if lid not in declared_links:
                 book.declare_link(lid, cap_gbps)
                 declared_links.add(lid)
+                link_caps[lid] = cap_gbps
                 stats.links_declared += 1
+            # commit_unsafe: intentionally NOT checking the 95 % ceiling —
+            # the manifest currently over-books some access links (~150×)
+            # and clamping would silently drop customer traffic. We book
+            # honestly and surface the overload via `links_overloaded`
+            # below so the operator sees it.
             book.commit_unsafe(lid, cls, bw)
             stats.total_gbps_committed += bw
             booked_any = True
         if booked_any:
             stats.services_seeded += 1
+
+    # Post-pass: audit which links ended up overloaded (committed > 95 %).
+    for lid, cap in link_caps.items():
+        if cap <= 0:
+            continue
+        committed = book.committed_total_all_tenants(lid)
+        if committed > 0.95 * cap:
+            stats.links_overloaded += 1
+            if len(stats.overloaded_link_ids) < 20:
+                stats.overloaded_link_ids.append(lid)
 
     return stats
 

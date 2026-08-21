@@ -19,7 +19,7 @@ CP-SAT integer-Gbps convention: demand × 10 (one decimal place precision).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 import networkx as nx
 from ortools.sat.python import cp_model
@@ -34,6 +34,7 @@ from src.solver.kshortest import (
 )
 from src.solver.proof import Proof
 from src.solver.proof import new as new_proof
+from src.solver.status import TraceStatus
 
 CPSAT_TIME_LIMIT_SECONDS = 5.0
 GBPS_SCALE = 10  # one-decimal precision
@@ -149,11 +150,67 @@ def _path_link_ids(p: Path) -> tuple[str, ...]:
     return tuple(s.link_id for s in p.segments)
 
 
+def _stamp_solver_provenance(
+    proof: Proof,
+    *,
+    view: Any | None = None,
+    cap_book: CapacityBook | None = None,
+) -> None:
+    """Attach topology_hash, capacity_snapshot_hash, traffic_state_hash and
+    active_faults to a Proof — the audit's provenance requirement.
+
+    Safe to call even when the sim isn't running: any missing state
+    (traffic not initialised, no active cuts) is left as its schema default
+    (`None` / empty tuple), which is honest — it means we DIDN'T stamp
+    that field, not that the state was empty.
+    """
+    from src.solver.graph import topology as topology_fn
+    v = view or topology_fn()
+    tp_hash = v.topology_hash
+
+    cap_hash = cap_book.snapshot_hash() if cap_book is not None else None
+
+    tr_hash: str | None = None
+    try:
+        from src.sim.traffic_state import traffic_state
+        ts = traffic_state()
+        if ts.is_initialized():
+            tr_hash = ts.snapshot_hash()
+    except Exception:
+        tr_hash = None
+
+    active_cuts: tuple[str, ...] = ()
+    try:
+        from src.sim.fault_injector import store as cut_store
+        active_cuts = tuple(sorted(cut_store().cut_link_ids()))
+    except Exception:
+        active_cuts = ()
+
+    proof.stamp_provenance(
+        topology_hash=tp_hash,
+        capacity_snapshot_hash=cap_hash,
+        traffic_state_hash=tr_hash,
+        active_faults=active_cuts,
+    )
+
+
 def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently many branches
     g: nx.MultiGraph,
     req: FeasibilityRequest,
     cap_book: CapacityBook | None = None,
+    *,
+    topology_view: Any | None = None,
 ) -> FeasibilityResult:
+    # Ensure standalone callers see a populated book + traffic state.
+    from src.solver.bootstrap import ensure_bootstrapped
+    try:
+        ensure_bootstrapped()
+    except Exception:
+        # Bootstrap failures shouldn't block a solve if the caller has
+        # already seeded (idempotent), but do surface via proof metrics
+        # below.
+        pass
+
     cap_book = cap_book or default_book()
     inputs = {
         "src": req.src, "dst": req.dst, "demand_gbps": req.demand_gbps,
@@ -164,9 +221,15 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
         "require_primary_and_backup": req.require_primary_and_backup,
     }
     with new_proof("solve_feasibility", inputs) as proof:
+        _stamp_solver_provenance(proof, view=topology_view, cap_book=cap_book)
         candidates = _candidate_paths(g, req)
         if not candidates:
             proof.add_explanation("no candidate paths under given constraints")
+            proof.result = {
+                "feasible": False,
+                "status": TraceStatus.NO_PATH.value,
+                "n_candidates": 0,
+            }
             return FeasibilityResult(
                 feasible=False,
                 chosen_paths=(),
@@ -185,10 +248,13 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
             model.Add(sum(path_vars) == 1)
 
         # Per-(link, class) capacity constraint.
-        # First, declare any new link capacities in the book.
+        # First, declare any as-yet-undeclared link capacities in the book.
+        # We gate on `is_declared()` — a declared link with cap=0 is a
+        # legit (if pathological) 0-Gbps link; an undeclared link is
+        # unknown-cap and needs its physical capacity registered.
         for p in candidates:
             for s in p.segments:
-                if cap_book.link_capacity(s.link_id) == 0:
+                if not cap_book.is_declared(s.link_id):
                     cap_book.declare_link(s.link_id, s.capacity_gbps)
 
         # Group candidates by link.
@@ -203,6 +269,10 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
             remaining = cap_book.remaining_for_class(
                 link_id, req.service_class, tenant_id=req.tenant_id
             )
+            # `None` cannot occur here — we just declared every link above.
+            # Guard anyway; treat as 0 headroom (conservative for a solve).
+            if remaining is None:
+                remaining = 0.0
             cap_scaled = _scale(remaining)
             if req.require_primary_and_backup:
                 # Audit gap #3: 1:1 protection semantics. Even if primary and
@@ -246,6 +316,7 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
             )
             proof.result = {
                 "feasible": True,
+                "status": TraceStatus.COMPUTED.value,
                 "n_candidates": n,
                 "n_chosen": len(chosen),
                 "chosen_link_ids": [list(_path_link_ids(p)) for p in chosen],
@@ -271,6 +342,7 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
 
         proof.result = {
             "feasible": False,
+            "status": TraceStatus.INFEASIBLE.value,
             "n_candidates": n,
             "cp_sat_status": solver.StatusName(status),
         }
@@ -288,13 +360,29 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
 
 @dataclass
 class SellableBwResult:
-    sellable_gbps: float
+    """Sellable-bandwidth answer with an explicit status discriminator.
+
+    The old return type used `0.0` for BOTH "no path exists" and "class
+    budget is empty across the path". Downstream (agents, UI) had no way
+    to distinguish the two. Now:
+
+      status = COMPUTED         sellable_gbps is a real number (possibly 0)
+      status = NO_PATH          sellable_gbps is None (there's no route)
+      status = NO_CLASS_BUDGET  sellable_gbps is None (class weight is 0 on
+                                 every link — e.g. an unrecognised class
+                                 that inherits the default 0 fraction)
+      status = UNKNOWN          sellable_gbps is None (bootstrap missing)
+    """
+
+    sellable_gbps: float | None
     limiting_link_id: str | None
-    per_class_sellable: dict[str, float]
+    per_class_sellable: dict[str, float | None]
+    per_class_status: dict[str, str]
+    status: TraceStatus
     proof: Proof
 
 
-def solve_sellable_bw(  # noqa: PLR0912
+def solve_sellable_bw(  # noqa: PLR0912, PLR0915
     g: nx.MultiGraph,
     *,
     src: str,
@@ -303,12 +391,18 @@ def solve_sellable_bw(  # noqa: PLR0912
     redundancy: Literal["none", "edge_disjoint", "srlg_disjoint"] = "edge_disjoint",
     tenant_id: str = "default",
     cap_book: CapacityBook | None = None,
+    topology_view: Any | None = None,
 ) -> SellableBwResult:
     """Walk the graph: max sellable Gbps along the cheapest feasible primary
     path (and backup, if `redundancy` requires one). The limiting link is the
     bottleneck across both paths.
     """
+    from src.solver.bootstrap import ensure_bootstrapped
     from src.solver.disjoint import edge_disjoint_pairs, srlg_disjoint_pairs
+    try:
+        ensure_bootstrapped()
+    except Exception:
+        pass
 
     cap_book = cap_book or default_book()
     inputs = {
@@ -316,6 +410,8 @@ def solve_sellable_bw(  # noqa: PLR0912
         "redundancy": redundancy, "tenant_id": tenant_id,
     }
     with new_proof("solve_sellable_bw", inputs) as proof:
+        _stamp_solver_provenance(proof, view=topology_view, cap_book=cap_book)
+
         if redundancy == "edge_disjoint":
             pair = edge_disjoint_pairs(g, src, dst)
             paths = tuple(p for p in (pair.primary, pair.backup) if p is not None)
@@ -330,54 +426,114 @@ def solve_sellable_bw(  # noqa: PLR0912
 
         if not paths:
             proof.add_explanation("no feasible path between endpoints")
-            return SellableBwResult(0.0, None, {}, proof)
+            proof.result = {
+                "status": TraceStatus.NO_PATH.value,
+                "sellable_gbps": None,
+                "limiting_link_id": None,
+                "per_class_sellable": {},
+                "n_paths_considered": 0,
+            }
+            return SellableBwResult(
+                sellable_gbps=None,
+                limiting_link_id=None,
+                per_class_sellable={},
+                per_class_status={},
+                status=TraceStatus.NO_PATH,
+                proof=proof,
+            )
 
-        # Declare link capacities in the book for any unknown links so
-        # remaining-headroom math has a denominator.
+        # Declare any as-yet-undeclared links (physical cap from segment).
         for p in paths:
             for s in p.segments:
-                if cap_book.link_capacity(s.link_id) == 0:
+                if not cap_book.is_declared(s.link_id):
                     cap_book.declare_link(s.link_id, s.capacity_gbps)
 
-        sellable = float("inf")
+        # Bottleneck for the target class.
+        sellable_min: float | None = None    # None = never observed (bug)
         limiting_link: str | None = None
         for p in paths:
             for s in p.segments:
                 headroom = cap_book.remaining_for_class(
                     s.link_id, service_class, tenant_id=tenant_id
                 )
-                if headroom < sellable:
-                    sellable = headroom
+                # `None` = undeclared. We just declared everything above,
+                # so this is defensive; treat as UNKNOWN if we hit it.
+                if headroom is None:
+                    proof.add_explanation(
+                        f"link {s.link_id!r} undeclared even after declare pass"
+                    )
+                    proof.result = {
+                        "status": TraceStatus.UNKNOWN.value,
+                        "sellable_gbps": None,
+                        "limiting_link_id": s.link_id,
+                        "per_class_sellable": {},
+                        "n_paths_considered": len(paths),
+                    }
+                    return SellableBwResult(
+                        sellable_gbps=None,
+                        limiting_link_id=s.link_id,
+                        per_class_sellable={},
+                        per_class_status={},
+                        status=TraceStatus.UNKNOWN,
+                        proof=proof,
+                    )
+                if sellable_min is None or headroom < sellable_min:
+                    sellable_min = headroom
                     limiting_link = s.link_id
 
-        if sellable == float("inf"):
-            sellable = 0.0
-
-        per_class: dict[str, float] = {}
-        for cls in {
-            "real_time", "critical_data", "business_data", "standard", service_class
-        }:
-            cls_remaining = float("inf")
+        # Per-class breakdown with typed status per class.
+        per_class: dict[str, float | None] = {}
+        per_class_status: dict[str, str] = {}
+        classes_of_interest = {
+            "real_time", "critical_data", "business_data",
+            "standard", service_class,
+        }
+        for cls in classes_of_interest:
+            cls_min: float | None = None
             for p in paths:
                 for s in p.segments:
-                    h = cap_book.remaining_for_class(s.link_id, cls, tenant_id=tenant_id)
-                    cls_remaining = min(cls_remaining, h)
-            per_class[cls] = 0.0 if cls_remaining == float("inf") else cls_remaining
+                    h = cap_book.remaining_for_class(
+                        s.link_id, cls, tenant_id=tenant_id
+                    )
+                    if h is None:
+                        cls_min = None
+                        break
+                    if cls_min is None or h < cls_min:
+                        cls_min = h
+                else:
+                    continue
+                break
+            if cls_min is None:
+                per_class[cls] = None
+                per_class_status[cls] = TraceStatus.UNKNOWN.value
+            else:
+                per_class[cls] = round(cls_min, 3)
+                per_class_status[cls] = TraceStatus.COMPUTED.value
+
+        # sellable_min is None only if `paths` was empty (early-returned)
+        # or every segment on every path was undeclared (early-returned).
+        # By the time we get here it is a real float.
+        assert sellable_min is not None
+        status = TraceStatus.COMPUTED
 
         proof.result = {
-            "sellable_gbps": sellable,
+            "status": status.value,
+            "sellable_gbps": round(sellable_min, 3),
             "limiting_link_id": limiting_link,
             "per_class_sellable": per_class,
+            "per_class_status": per_class_status,
             "n_paths_considered": len(paths),
         }
         proof.add_explanation(
             f"limiting link {limiting_link!r} for class {service_class!r} "
-            f"with headroom {sellable:.2f} Gbps"
+            f"with headroom {sellable_min:.2f} Gbps"
         )
         return SellableBwResult(
-            sellable_gbps=round(sellable, 3),
+            sellable_gbps=round(sellable_min, 3),
             limiting_link_id=limiting_link,
-            per_class_sellable={k: round(v, 3) for k, v in per_class.items()},
+            per_class_sellable=per_class,
+            per_class_status=per_class_status,
+            status=status,
             proof=proof,
         )
 

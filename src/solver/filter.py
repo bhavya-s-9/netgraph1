@@ -90,12 +90,19 @@ def _edge_passes(attrs: dict[str, Any], c: SubgraphConstraints) -> bool:
     for s, ok in set_checks:
         if s is not None and not ok(s):
             return False
-    if c.max_latency_ms is not None and float(attrs.get("latency_ms", 0.0)) > c.max_latency_ms:
-        return False
-    return not (
-        c.min_capacity_gbps is not None
-        and float(attrs.get("capacity_gbps", 0.0)) < c.min_capacity_gbps
-    )
+    if c.max_latency_ms is not None:
+        # Missing latency → cannot decide → DROP the edge, not silently
+        # pass it (the old `.get("latency_ms", 0.0)` did the latter).
+        lat = attrs.get("latency_ms")
+        if lat is None or float(lat) > c.max_latency_ms:
+            return False
+    if c.min_capacity_gbps is not None:
+        cap = attrs.get("capacity_gbps")
+        # Missing capacity → cannot decide → DROP the edge (loader will
+        # normally have rejected this at load time).
+        if cap is None or float(cap) < c.min_capacity_gbps:
+            return False
+    return True
 
 
 def subgraph_filter(g: nx.MultiGraph, constraints: SubgraphConstraints) -> nx.MultiGraph:

@@ -21,6 +21,7 @@ from fastapi import FastAPI
 
 from src.sim.capacity_seeder import seed_capacity_book_from_services
 from src.sim.fault_injector import FaultInjector, store as fault_store
+from src.sim.traffic_state import traffic_state
 from src.sim.routes.admin import router as admin_router
 from src.sim.snow_seeder import seeder as snow_seeder
 from src.sim.routes.ep_catalog import router as ep_catalog_router
@@ -127,6 +128,38 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         f"{cap_stats.links_declared} links; "
         f"{cap_stats.total_gbps_committed:,.0f} Gbps total committed."
     )
+    if cap_stats.links_overloaded > 0:
+        print(
+            f"[sim] WARNING: {cap_stats.links_overloaded} link(s) are over "
+            f"95 % committed (manifest over-booking). Not clamped — see "
+            f"coherence validator and traffic state OVERLOADED status. "
+            f"First offenders: {cap_stats.overloaded_link_ids[:5]}"
+        )
+
+    # Initialise the deterministic traffic state on top of the seeded book.
+    # This is the RUNTIME source of truth for "how loaded is link X right
+    # now" — separate from committed-bandwidth (peak reservation).
+    from src.solver.capacity_book import book as _cb
+    from src.solver.graph import topology as _tp
+    from src.twin.store.postgres_client import client as _pg
+    _pg_client = _pg()
+    if not _pg_client._services:  # noqa: SLF001
+        _pg_client.load_from_manifest()
+    ts = traffic_state()
+    ts_stats = ts.initialize(
+        view=_tp(),
+        book=_cb(),
+        services=_pg_client._services,  # noqa: SLF001
+    )
+    app.state.traffic_state_stats = ts_stats
+    print(
+        f"[sim] Traffic state initialised at bucket={ts_stats.at_bucket}: "
+        f"{ts_stats.links_with_traffic}/{ts_stats.links_scanned} links with "
+        f"traffic ({ts_stats.total_current_gbps:,.0f} Gbps total current); "
+        f"{ts_stats.links_no_traffic} idle, "
+        f"{ts_stats.links_overloaded} overloaded, "
+        f"{ts_stats.links_unknown} unknown."
+    )
 
     try:
         yield
@@ -154,6 +187,8 @@ app.include_router(admin_router)
 @app.get("/sim/health")
 def health() -> dict[str, object]:
     cap = getattr(app.state, "capacity_seed_stats", None)
+    ts_stats = getattr(app.state, "traffic_state_stats", None)
+    ts = traffic_state()
     return {
         "status": "ok",
         "service": "sim",
@@ -167,7 +202,23 @@ def health() -> dict[str, object]:
                 "services_seeded": cap.services_seeded,
                 "links_declared": cap.links_declared,
                 "total_gbps_committed": round(cap.total_gbps_committed, 1),
+                "links_overloaded": cap.links_overloaded,
             } if cap is not None else None
+        ),
+        "traffic_state_initialized": ts.is_initialized(),
+        "traffic_state_stats": (
+            {
+                "at_bucket": ts_stats.at_bucket,
+                "links_scanned": ts_stats.links_scanned,
+                "links_with_traffic": ts_stats.links_with_traffic,
+                "links_no_traffic": ts_stats.links_no_traffic,
+                "links_overloaded": ts_stats.links_overloaded,
+                "links_unknown": ts_stats.links_unknown,
+                "total_current_gbps": round(ts_stats.total_current_gbps, 1),
+                "total_service_gbps": round(ts_stats.total_service_gbps, 1),
+                "total_background_gbps": round(ts_stats.total_background_gbps, 1),
+                "snapshot_hash": ts.snapshot_hash(),
+            } if ts_stats is not None else None
         ),
     }
 
