@@ -287,15 +287,77 @@ class TrafficState:
     def snapshot_for_link(
         self, link_id: str, at: datetime | None = None,
     ) -> LinkTraffic:
-        """LinkTraffic for a single link. Returns an UNKNOWN sentinel when
-        the link isn't in the snapshot (undeclared / never seeded)."""
-        # Cache-first: if caller passes a matching (or None) `at` and the
-        # snapshot is warm, return the cached entry.
+        """LinkTraffic for a single link.
+
+        Cache-first: if `at` matches the cached bucket (or is None), returns
+        the cached entry in O(1).
+
+        Otherwise (caller passed a different-bucket `at`), we recompute the
+        single-link snapshot deterministically for the requested bucket
+        without touching the cache. This preserves the invariant
+
+            same (seed, view, book, services, at-bucket) → same LinkTraffic
+
+        which is required for reproducibility across time-of-day queries.
+
+        UNKNOWN is returned ONLY when the link is genuinely not in the
+        traffic state (undeclared in the book, or `initialize` was never
+        called) — never merely because the cache is stale for a different
+        bucket.
+        """
+        # Cache hit — matching bucket or default.
         if at is None or (self._at is not None and _same_bucket(at, self._at)):
             hit = self._snapshots.get(link_id)
             if hit is not None:
                 return hit
-        return _unknown_link_snapshot(link_id, at or _now())
+            # Not in cache. If we have the view/book/services, compute for
+            # cached bucket. Else UNKNOWN.
+            if self._view is not None and self._book is not None:
+                return self._compute_single_link(link_id, self._at or _now())
+            return _unknown_link_snapshot(link_id, at or _now())
+
+        # Different-bucket request — compute on demand without touching cache.
+        if self._view is None or self._book is None:
+            return _unknown_link_snapshot(link_id, at)
+        return self._compute_single_link(link_id, at)
+
+    def _compute_single_link(self, link_id: str, at: datetime) -> LinkTraffic:
+        """Deterministically compute one link's LinkTraffic for a given `at`.
+
+        Reuses the same math as the bulk `_recompute` — extracted so the
+        single-link path (different-bucket queries from callers like CP-SAT)
+        stays byte-identical to the bulk path for the same bucket."""
+        view = self._view
+        book = self._book
+        assert view is not None and book is not None
+        g = view.graph
+        # Find edge for this link_id.
+        triple = view.find_edge(link_id) if hasattr(view, "find_edge") else None
+        if triple is None:
+            return _unknown_link_snapshot(link_id, at)
+        u, v, key = triple
+        cap = book.link_capacity(link_id)
+        if cap is None:
+            return _unknown_link_snapshot(link_id, at)
+        bucket = _time_bucket(at)
+
+        # Recompute service contribution for JUST this link.
+        svc_by_class = _service_contribution_for_link(
+            g, self._services, link_id, u, v, bucket,
+        )
+        role_a = g.nodes[u].get("role")
+        role_b = g.nodes[v].get("role")
+        return _compute_link_traffic(
+            link_id=link_id,
+            cap_f=float(cap),
+            svc_by_class=svc_by_class,
+            role_a=role_a,
+            role_b=role_b,
+            committed=book.committed_total_all_tenants(link_id),
+            bucket=bucket,
+            seed=self.seed,
+            at=at,
+        )
 
     def all_snapshots(self) -> dict[str, LinkTraffic]:
         return dict(self._snapshots)
@@ -382,62 +444,32 @@ class TrafficState:
             cap_f = float(cap)
 
             svc_by_class = per_link_by_class.get(lid, {})
-            svc_total = sum(svc_by_class.values())
-
             role_a = view.graph.nodes[u].get("role")
             role_b = view.graph.nodes[v].get("role")
-            bg_fraction = _role_bg_fraction(role_a, role_b)
-            bg_raw = bg_fraction * _time_factor_scalar(bucket) * cap_f
-            # Deterministic per-link ±5 % jitter (uses cap so the jitter
-            # magnitude scales with the link).
-            bg_raw *= (1.0 + _per_link_jitter(self.seed, lid, bucket))
-
-            ceiling = GLOBAL_LINK_CEILING_FRACTION * cap_f
             committed = book.committed_total_all_tenants(lid)
 
-            if svc_total > ceiling:
-                # OVERLOADED: seeder already booked > 95 % into services.
-                # Don't fabricate more traffic, don't clamp customer traffic.
-                background = 0.0
-                current = svc_total
-                status = TraceStatus.OVERLOADED
-                stats.links_overloaded += 1
-            else:
-                # Bound background so total ≤ 95 % of capacity.
-                remaining_room = max(0.0, ceiling - svc_total)
-                background = max(0.0, min(bg_raw, remaining_room))
-                current = svc_total + background
-                # NO_TRAFFIC is the LEGIT-ZERO branch: current rounds to
-                # zero for any reason (no services + role_bg tiny; or
-                # physical cap=0 → nothing to flow). Distinct from
-                # UNKNOWN which is reserved for "we don't have data".
-                if current <= 1e-9:
-                    status = TraceStatus.NO_TRAFFIC
-                    stats.links_no_traffic += 1
-                else:
-                    status = TraceStatus.COMPUTED
-                    stats.links_with_traffic += 1
-
-            # Class breakdown: exact service sums + background→standard.
-            breakdown = dict(svc_by_class)
-            if background > 0:
-                breakdown["standard"] = breakdown.get("standard", 0.0) + background
-
-            snaps[lid] = LinkTraffic(
+            snap = _compute_link_traffic(
                 link_id=lid,
-                physical_gbps=cap_f,
-                committed_gbps=committed,
-                service_traffic_gbps=round(svc_total, 6),
-                background_traffic_gbps=round(background, 6),
-                current_traffic_gbps=round(current, 6),
-                class_breakdown={k: round(v, 6) for k, v in breakdown.items()},
-                status=status,
-                at=at,
+                cap_f=cap_f,
+                svc_by_class=svc_by_class,
+                role_a=role_a,
+                role_b=role_b,
+                committed=committed,
+                bucket=bucket,
                 seed=self.seed,
+                at=at,
             )
-            stats.total_service_gbps    += svc_total
-            stats.total_background_gbps += background
-            stats.total_current_gbps    += current
+            snaps[lid] = snap
+
+            if snap.status == TraceStatus.OVERLOADED:
+                stats.links_overloaded += 1
+            elif snap.status == TraceStatus.NO_TRAFFIC:
+                stats.links_no_traffic += 1
+            else:
+                stats.links_with_traffic += 1
+            stats.total_service_gbps    += snap.service_traffic_gbps
+            stats.total_background_gbps += snap.background_traffic_gbps
+            stats.total_current_gbps    += snap.current_traffic_gbps
 
         with self._lock:
             self._snapshots = snaps
@@ -465,6 +497,96 @@ class TrafficState:
         }
         blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def _compute_link_traffic(
+    *,
+    link_id: str,
+    cap_f: float,
+    svc_by_class: dict[str, float],
+    role_a: str | None,
+    role_b: str | None,
+    committed: float,
+    bucket: str,
+    seed: int,
+    at: datetime,
+) -> LinkTraffic:
+    """Pure function: given the inputs, produce a LinkTraffic.
+
+    Shared by the bulk `_recompute` (loops over every link) and the
+    single-link `_compute_single_link` (called by `snapshot_for_link`
+    when the caller asks for a different-bucket snapshot). Keeping the
+    math in exactly one place guarantees bulk-vs-single results are
+    byte-identical for the same inputs.
+    """
+    svc_total = sum(svc_by_class.values())
+
+    bg_fraction = _role_bg_fraction(role_a, role_b)
+    bg_raw = bg_fraction * _time_factor_scalar(bucket) * cap_f
+    bg_raw *= (1.0 + _per_link_jitter(seed, link_id, bucket))
+    ceiling = GLOBAL_LINK_CEILING_FRACTION * cap_f
+
+    if svc_total > ceiling:
+        background = 0.0
+        current = svc_total
+        status = TraceStatus.OVERLOADED
+    else:
+        remaining_room = max(0.0, ceiling - svc_total)
+        background = max(0.0, min(bg_raw, remaining_room))
+        current = svc_total + background
+        status = TraceStatus.NO_TRAFFIC if current <= 1e-9 else TraceStatus.COMPUTED
+
+    breakdown = dict(svc_by_class)
+    if background > 0:
+        breakdown["standard"] = breakdown.get("standard", 0.0) + background
+
+    return LinkTraffic(
+        link_id=link_id,
+        physical_gbps=cap_f,
+        committed_gbps=committed,
+        service_traffic_gbps=round(svc_total, 6),
+        background_traffic_gbps=round(background, 6),
+        current_traffic_gbps=round(current, 6),
+        class_breakdown={k: round(v, 6) for k, v in breakdown.items()},
+        status=status,
+        at=at,
+        seed=seed,
+    )
+
+
+def _service_contribution_for_link(
+    g: Any,
+    services: dict[str, Any] | list[Any] | None,
+    link_id: str,
+    u: str,
+    v: str,
+    bucket: str,
+) -> dict[str, float]:
+    """Sum live service traffic (bandwidth × class_time_factor) for every
+    service whose path traverses edge (u,v) matching `link_id`. O(services)
+    per link — called only for on-demand different-bucket queries; the
+    bulk path uses a single sweep instead."""
+    out: dict[str, float] = {}
+    for svc in _iter_services(services):
+        path = getattr(svc, "service_path", None) or ()
+        if len(path) < 2:
+            continue
+        bw = float(getattr(svc, "bandwidth_gbps", 0.0) or 0.0)
+        if bw <= 0:
+            continue
+        cls = str(getattr(svc, "service_class", "standard"))
+        hosts = [h[0] if isinstance(h, (list, tuple)) else h for h in path]
+        for i in range(len(hosts) - 1):
+            a, b = hosts[i], hosts[i + 1]
+            if not ({a, b} == {u, v}):
+                continue
+            lid = _resolve_link_id(g, a, b)
+            if lid != link_id:
+                continue
+            factor = _class_factor(cls, bucket)
+            out[cls] = out.get(cls, 0.0) + bw * factor
+            break
+    return out
 
 
 def _iter_services(services: dict[str, Any] | list[Any] | None):

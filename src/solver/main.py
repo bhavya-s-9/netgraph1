@@ -221,7 +221,10 @@ def http_sellable_bw(payload: dict[str, Any]) -> dict[str, Any]:
         "result": {
             "status": res.status.value,
             "sellable_gbps": res.sellable_gbps,
+            "committed_headroom_gbps": res.committed_headroom_gbps,
+            "operational_headroom_gbps": res.operational_headroom_gbps,
             "limiting_link_id": res.limiting_link_id,
+            "limiting_reason": res.limiting_reason,
             "per_class_sellable": res.per_class_sellable,
             "per_class_status": res.per_class_status,
         },

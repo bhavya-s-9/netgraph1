@@ -30,6 +30,18 @@ _LOCK = threading.Lock()
 _BOOTSTRAPPED = False
 
 
+class BootstrapError(RuntimeError):
+    """Raised when the sim state (services + capacity book + traffic snapshot)
+    could not be brought to a coherent starting state.
+
+    Callers that RELY on the default global CapacityBook / TrafficState
+    (i.e. anything that doesn't inject its own `cap_book`) MUST treat this
+    as a hard error and return an UNKNOWN status result — never continue
+    into CP-SAT with potentially empty state. That was the "silent 0"
+    bug the audit exists to prevent.
+    """
+
+
 @dataclass(frozen=True, slots=True)
 class BootstrapStats:
     already_bootstrapped: bool
@@ -39,6 +51,12 @@ class BootstrapStats:
     traffic_links_scanned: int
     traffic_links_with_traffic: int
     traffic_links_overloaded: int
+
+
+def is_bootstrapped() -> bool:
+    """True iff `ensure_bootstrapped()` has completed successfully at
+    least once for this process."""
+    return _BOOTSTRAPPED
 
 
 def ensure_bootstrapped() -> BootstrapStats:
@@ -64,17 +82,32 @@ def ensure_bootstrapped() -> BootstrapStats:
                 traffic_links_overloaded=0,
             )
         # Local imports keep this module import-cheap and avoid cycles.
-        from src.sim.capacity_seeder import seed_capacity_book_from_services
-        from src.sim.traffic_state import traffic_state
-        from src.solver.capacity_book import book as capacity_book
-        from src.solver.graph import topology
-        from src.twin.store.postgres_client import client as pg_client
+        # Wrap every step in a BootstrapError with the specific failure
+        # reason — callers need enough information to attach to a Proof.
+        try:
+            from src.sim.capacity_seeder import seed_capacity_book_from_services
+            from src.sim.traffic_state import traffic_state
+            from src.solver.capacity_book import book as capacity_book
+            from src.solver.graph import topology
+            from src.twin.store.postgres_client import client as pg_client
+        except Exception as exc:  # noqa: BLE001
+            raise BootstrapError(f"import failed: {exc!r}") from exc
 
-        pg = pg_client()
-        if not pg._services:  # noqa: SLF001
-            pg.load_from_manifest()
+        try:
+            pg = pg_client()
+            if not pg._services:  # noqa: SLF001
+                pg.load_from_manifest()
+        except Exception as exc:  # noqa: BLE001
+            raise BootstrapError(
+                f"manifest services load failed: {exc!r}"
+            ) from exc
 
-        cap_stats = seed_capacity_book_from_services()
+        try:
+            cap_stats = seed_capacity_book_from_services()
+        except Exception as exc:  # noqa: BLE001
+            raise BootstrapError(
+                f"capacity seeder failed: {exc!r}"
+            ) from exc
 
         view = topology()
         book = capacity_book()
@@ -91,12 +124,17 @@ def ensure_bootstrapped() -> BootstrapStats:
             if lid and cap is not None and not book.is_declared(lid):
                 book.declare_link(lid, float(cap))
 
-        ts = traffic_state()
-        ts_stats = ts.initialize(
-            view=view,
-            book=book,
-            services=pg._services,   # noqa: SLF001
-        )
+        try:
+            ts = traffic_state()
+            ts_stats = ts.initialize(
+                view=view,
+                book=book,
+                services=pg._services,   # noqa: SLF001
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise BootstrapError(
+                f"traffic state initialisation failed: {exc!r}"
+            ) from exc
 
         _BOOTSTRAPPED = True
         return BootstrapStats(
@@ -117,4 +155,10 @@ def reset_for_tests() -> None:
         _BOOTSTRAPPED = False
 
 
-__all__ = ["BootstrapStats", "ensure_bootstrapped", "reset_for_tests"]
+__all__ = [
+    "BootstrapError",
+    "BootstrapStats",
+    "ensure_bootstrapped",
+    "is_bootstrapped",
+    "reset_for_tests",
+]

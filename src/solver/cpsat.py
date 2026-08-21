@@ -150,6 +150,112 @@ def _path_link_ids(p: Path) -> tuple[str, ...]:
     return tuple(s.link_id for s in p.segments)
 
 
+@dataclass(frozen=True, slots=True)
+class LinkHeadrooms:
+    """The two independent capacity constraints on a link, plus which one
+    binds. Every solver call now enforces BOTH:
+
+      * `class_head_gbps`   = reservation lens: class_budget − class_committed
+                              (bounded by the 95 % all-tenants ceiling)
+      * `oper_head_gbps`    = operational lens: 0.95 × physical − current_traffic
+                              (from the deterministic traffic snapshot)
+
+    `effective_head_gbps` is the minimum of the two — that's the actual
+    Gbps a new demand can add on this link. `binding_reason` records
+    which constraint won, so the proof can explain infeasibility precisely
+    ("this link's real_time class budget is full" vs "this link is already
+    carrying 92 Gbps of live traffic").
+    """
+
+    link_id: str
+    physical_gbps: float
+    current_traffic_gbps: float
+    class_head_gbps: float
+    oper_head_gbps: float
+    effective_head_gbps: float
+    binding_reason: str          # "class_budget" | "operational_ceiling" | "both" | "overloaded"
+    traffic_status: str          # traffic snapshot status.value
+    class_committed_gbps: float
+
+
+def _link_headrooms(
+    link_id: str,
+    physical_gbps: float,
+    service_class: str,
+    cap_book: CapacityBook,
+    tenant_id: str,
+    traffic_snap: Any,           # LinkTraffic or None
+) -> LinkHeadrooms:
+    """Compute the (class, operational) headroom pair.
+
+    Semantics for the traffic-snap argument:
+
+      * `traffic_snap.status == OVERLOADED` → oper_head = 0, binding =
+        "overloaded" (link is already carrying more than 95 %).
+      * `traffic_snap.status in {COMPUTED, NO_TRAFFIC}` → normal case:
+        `oper_head = 0.95×physical − current_traffic`.
+      * `traffic_snap is None` OR `status == UNKNOWN` → operational lens
+        is INERT for this link (no data → assume 0 current traffic → full
+        95 % headroom). We DO NOT propagate whole-solve UNKNOWN from a
+        single-link snapshot miss; that case is reserved for outright
+        bootstrap failure at the top of the solve. Rationale: a caller
+        may legitimately pass a custom graph whose links aren't in the
+        global traffic snapshot (isolated tests, degradation scenarios).
+        In production, all real-topology links ARE in the snapshot after
+        bootstrap, so this branch is not reached for the default flow.
+    """
+    from src.solver.status import TraceStatus
+    class_head = cap_book.remaining_for_class(
+        link_id, service_class, tenant_id=tenant_id
+    )
+    if class_head is None:
+        class_head = 0.0
+
+    class_committed = cap_book.committed(link_id, service_class, tenant_id=tenant_id)
+    ceiling = 0.95 * physical_gbps
+
+    if traffic_snap is None or (
+        hasattr(traffic_snap, "status")
+        and traffic_snap.status == TraceStatus.UNKNOWN
+    ):
+        # Operational lens inert — no data for this link.
+        current = 0.0
+        oper_head = ceiling
+        traffic_status = TraceStatus.UNKNOWN.value
+        effective = min(class_head, oper_head)
+        # Since oper_head == ceiling ≥ class_head (in every non-pathological
+        # case), binding is class_budget when it differs.
+        binding = "class_budget" if effective == class_head else "operational_ceiling"
+    else:
+        current = float(traffic_snap.current_traffic_gbps)
+        traffic_status = traffic_snap.status.value
+        if traffic_snap.status == TraceStatus.OVERLOADED:
+            oper_head = 0.0
+            binding = "overloaded"
+            effective = 0.0
+        else:
+            oper_head = max(0.0, ceiling - current)
+            effective = min(class_head, oper_head)
+            if abs(class_head - oper_head) < 1e-6:
+                binding = "both"
+            elif effective == class_head:
+                binding = "class_budget"
+            else:
+                binding = "operational_ceiling"
+
+    return LinkHeadrooms(
+        link_id=link_id,
+        physical_gbps=physical_gbps,
+        current_traffic_gbps=current,
+        class_head_gbps=round(class_head, 6),
+        oper_head_gbps=round(oper_head, 6),
+        effective_head_gbps=round(effective, 6),
+        binding_reason=binding,
+        traffic_status=traffic_status,
+        class_committed_gbps=round(class_committed, 6),
+    )
+
+
 def _stamp_solver_provenance(
     proof: Proof,
     *,
@@ -201,17 +307,17 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
     *,
     topology_view: Any | None = None,
 ) -> FeasibilityResult:
-    # Ensure standalone callers see a populated book + traffic state.
-    from src.solver.bootstrap import ensure_bootstrapped
-    try:
-        ensure_bootstrapped()
-    except Exception:
-        # Bootstrap failures shouldn't block a solve if the caller has
-        # already seeded (idempotent), but do surface via proof metrics
-        # below.
-        pass
+    # Bootstrap ONLY when the caller relies on the default global book.
+    # Callers who pass their own `cap_book` are managing state themselves
+    # (unit tests, degradation scenarios, isolated snapshots) — we must
+    # not bootstrap around them.
+    #
+    # If bootstrap fails, DO NOT continue into CP-SAT. Fail loud with an
+    # UNKNOWN status result — that's what the whole zero-vs-unknown audit
+    # exists to enforce. The old `try/except pass` reintroduced the exact
+    # silent-degradation the audit set out to fix.
+    from src.solver.bootstrap import BootstrapError, ensure_bootstrapped, is_bootstrapped
 
-    cap_book = cap_book or default_book()
     inputs = {
         "src": req.src, "dst": req.dst, "demand_gbps": req.demand_gbps,
         "service_class": req.service_class,
@@ -220,8 +326,39 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
         "srlg_diverse": req.srlg_diverse,
         "require_primary_and_backup": req.require_primary_and_backup,
     }
+    using_default_book = cap_book is None
+    if using_default_book:
+        try:
+            ensure_bootstrapped()
+        except BootstrapError as bx:
+            with new_proof("solve_feasibility", inputs) as proof:
+                proof.add_explanation(
+                    f"bootstrap failed — cannot compute feasibility: {bx}"
+                )
+                proof.result = {
+                    "feasible": False,
+                    "status": TraceStatus.UNKNOWN.value,
+                    "bootstrap_error": str(bx),
+                }
+                return FeasibilityResult(
+                    feasible=False,
+                    chosen_paths=(),
+                    binding_constraints=("state_unavailable",),
+                    relaxation_suggestions=(
+                        "retry after sim service is up",
+                    ),
+                    proof=proof,
+                )
+
+    cap_book = cap_book or default_book()
     with new_proof("solve_feasibility", inputs) as proof:
         _stamp_solver_provenance(proof, view=topology_view, cap_book=cap_book)
+        # If using default book, note that traffic state should be
+        # initialised (by ensure_bootstrapped above).
+        if using_default_book and not is_bootstrapped():
+            proof.add_explanation(
+                "warning: default cap_book in use but is_bootstrapped()=False"
+            )
         candidates = _candidate_paths(g, req)
         if not candidates:
             proof.add_explanation("no candidate paths under given constraints")
@@ -263,32 +400,80 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
             for link_id in _path_link_ids(p):
                 link_to_paths.setdefault(link_id, []).append(i)
 
+        # Look up capacities per link so we can compute both headrooms.
+        link_physical: dict[str, float] = {}
+        for p in candidates:
+            for s in p.segments:
+                link_physical[s.link_id] = float(s.capacity_gbps)
+
+        # Traffic snapshot lookup. When the caller is using the default
+        # book and bootstrap succeeded, we get real numbers. When using an
+        # injected `cap_book` in tests, the global traffic_state may not
+        # cover these links — in that case we treat operational headroom
+        # as UNCONSTRAINED (0.95×physical), which is what the pre-audit
+        # behaviour was for those callers. Tests that WANT the operational
+        # constraint enforced supply their own traffic snapshots via the
+        # module-level `traffic_state()`.
+        from src.sim.traffic_state import traffic_state as _traffic_state
+        ts = _traffic_state()
+        ts_active = ts.is_initialized()
+
         binding: list[str] = []
+        headrooms_by_link: dict[str, LinkHeadrooms] = {}
         demand_scaled = _scale(req.demand_gbps)
         for link_id, idxs in link_to_paths.items():
-            remaining = cap_book.remaining_for_class(
-                link_id, req.service_class, tenant_id=req.tenant_id
+            physical = link_physical.get(link_id, 0.0)
+
+            # Grab the traffic snapshot iff the traffic state is active.
+            # When not active (custom-book test paths), we fabricate a
+            # NO_TRAFFIC snapshot at 0 Gbps so the operational headroom
+            # becomes the full 95 % ceiling — i.e. the op constraint is
+            # inert. This preserves back-compat for tests that inject a
+            # custom book without a traffic snapshot.
+            if ts_active:
+                snap = ts.snapshot_for_link(link_id)
+            else:
+                from src.sim.traffic_state import LinkTraffic
+                snap = LinkTraffic(
+                    link_id=link_id, physical_gbps=physical,
+                    committed_gbps=cap_book.committed_total_all_tenants(link_id),
+                    service_traffic_gbps=0.0, background_traffic_gbps=0.0,
+                    current_traffic_gbps=0.0, class_breakdown={},
+                    status=TraceStatus.NO_TRAFFIC,
+                    at=proof.generated_at, seed=0,
+                )
+
+            hr = _link_headrooms(
+                link_id=link_id,
+                physical_gbps=physical,
+                service_class=req.service_class,
+                cap_book=cap_book,
+                tenant_id=req.tenant_id,
+                traffic_snap=snap,
             )
-            # `None` cannot occur here — we just declared every link above.
-            # Guard anyway; treat as 0 headroom (conservative for a solve).
-            if remaining is None:
-                remaining = 0.0
-            cap_scaled = _scale(remaining)
+            headrooms_by_link[link_id] = hr
+
+            eff_scaled = _scale(hr.effective_head_gbps)
             if req.require_primary_and_backup:
-                # Audit gap #3: 1:1 protection semantics. Even if primary and
-                # backup BOTH select link L, only one path carries production
-                # traffic at a time — reservation is 1× demand, not 2×.
-                # Model: y_L = OR(x_i for i using L); demand × y_L ≤ remaining.
+                # 1:1 protection: OR-indicator y_L for whether the link
+                # carries the *active* one of primary/backup.
                 y_l = model.NewBoolVar(f"y_{link_id}")
                 for i in idxs:
                     model.Add(y_l >= path_vars[i])
-                model.Add(demand_scaled * y_l <= cap_scaled)
+                model.Add(demand_scaled * y_l <= eff_scaled)
             else:
-                # Single-path: sum over chosen paths is the demand on the link.
                 terms = [demand_scaled * path_vars[i] for i in idxs]
-                model.Add(sum(terms) <= cap_scaled)
-            if remaining < req.demand_gbps and len(idxs) == 1:
-                binding.append(f"link_capacity_class:{link_id}:{req.service_class}")
+                model.Add(sum(terms) <= eff_scaled)
+
+            if hr.effective_head_gbps < req.demand_gbps and len(idxs) == 1:
+                # Keep the historical prefix (`link_capacity_class`) — it's
+                # part of the API contract read by unblock.py, agents, and
+                # explain.py. The finer-grained lens ("class_budget" vs
+                # "operational_ceiling" vs "overloaded") is exposed via
+                # proof.result["tightest_links"][*].binding_reason.
+                binding.append(
+                    f"link_capacity_class:{link_id}:{req.service_class}"
+                )
 
         # Diversity constraints — explicit only. Callers wanting SPOF
         # protection set `srlg_diverse=True` or `carrier_diverse=True`.
@@ -312,8 +497,20 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
                 candidates[i] for i in range(n) if solver.Value(path_vars[i]) == 1
             )
             proof.add_explanation(
-                f"CP-SAT found {len(chosen)} path(s) satisfying all constraints"
+                f"CP-SAT found {len(chosen)} path(s) satisfying BOTH the "
+                f"class-budget and operational-ceiling constraints"
             )
+            # Emit the tightest headroom on each chosen path so the
+            # operator can see how close we are to either ceiling.
+            chosen_headrooms = []
+            for p in chosen:
+                min_eff = min(
+                    (headrooms_by_link[s.link_id].effective_head_gbps
+                     for s in p.segments
+                     if s.link_id in headrooms_by_link),
+                    default=None,
+                )
+                chosen_headrooms.append(min_eff)
             proof.result = {
                 "feasible": True,
                 "status": TraceStatus.COMPUTED.value,
@@ -322,6 +519,7 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
                 "chosen_link_ids": [list(_path_link_ids(p)) for p in chosen],
                 "chosen_total_latency_ms": [p.total_latency_ms for p in chosen],
                 "chosen_bottleneck_gbps": [p.bottleneck_gbps for p in chosen],
+                "chosen_effective_headroom_gbps": chosen_headrooms,
             }
             return FeasibilityResult(
                 feasible=True,
@@ -340,11 +538,30 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
             relaxations.append("loosen max_latency_ms")
         relaxations.append("split demand across multiple smaller services")
 
+        # For every link that failed BOTH constraints combined, surface
+        # the binding reason ("class_budget" vs "operational_ceiling" vs
+        # "overloaded") so the operator sees which lens caused refusal.
+        tightest = sorted(
+            headrooms_by_link.values(),
+            key=lambda h: h.effective_head_gbps,
+        )[:5]
         proof.result = {
             "feasible": False,
             "status": TraceStatus.INFEASIBLE.value,
             "n_candidates": n,
             "cp_sat_status": solver.StatusName(status),
+            "tightest_links": [
+                {
+                    "link_id": h.link_id,
+                    "physical_gbps": h.physical_gbps,
+                    "current_traffic_gbps": h.current_traffic_gbps,
+                    "class_head_gbps": h.class_head_gbps,
+                    "oper_head_gbps": h.oper_head_gbps,
+                    "effective_head_gbps": h.effective_head_gbps,
+                    "binding_reason": h.binding_reason,
+                    "traffic_status": h.traffic_status,
+                } for h in tightest
+            ],
         }
         proof.add_explanation(
             "CP-SAT returned INFEASIBLE under the per-class capacity + diversity model"
@@ -360,22 +577,31 @@ def solve_feasibility(  # noqa: PLR0912, PLR0915 — CP-SAT setup has inherently
 
 @dataclass
 class SellableBwResult:
-    """Sellable-bandwidth answer with an explicit status discriminator.
+    """Sellable-bandwidth answer with an explicit status discriminator AND
+    a two-lens headroom breakdown.
 
-    The old return type used `0.0` for BOTH "no path exists" and "class
-    budget is empty across the path". Downstream (agents, UI) had no way
-    to distinguish the two. Now:
+      * `committed_headroom_gbps`   how much more the CLASS BUDGET can absorb
+                                    (bounded by the 95 % all-tenants ceiling)
+      * `operational_headroom_gbps` how much more the LIVE TRAFFIC can absorb
+                                    (0.95 × physical − current_traffic)
+      * `sellable_gbps`             = min of the two = what a new sale can
+                                    actually add without violating either.
+      * `limiting_reason`           "class_budget" | "operational_ceiling"
+                                    | "overloaded" | None (when status ≠
+                                    COMPUTED)
 
-      status = COMPUTED         sellable_gbps is a real number (possibly 0)
-      status = NO_PATH          sellable_gbps is None (there's no route)
-      status = NO_CLASS_BUDGET  sellable_gbps is None (class weight is 0 on
-                                 every link — e.g. an unrecognised class
-                                 that inherits the default 0 fraction)
-      status = UNKNOWN          sellable_gbps is None (bootstrap missing)
+    Statuses:
+      COMPUTED         sellable_gbps is a real number (possibly 0)
+      NO_PATH          sellable_gbps is None (there's no route)
+      NO_CLASS_BUDGET  sellable_gbps is None (class weight is 0)
+      UNKNOWN          sellable_gbps is None (bootstrap / traffic missing)
     """
 
     sellable_gbps: float | None
+    committed_headroom_gbps: float | None
+    operational_headroom_gbps: float | None
     limiting_link_id: str | None
+    limiting_reason: str | None
     per_class_sellable: dict[str, float | None]
     per_class_status: dict[str, str]
     status: TraceStatus
@@ -394,21 +620,50 @@ def solve_sellable_bw(  # noqa: PLR0912, PLR0915
     topology_view: Any | None = None,
 ) -> SellableBwResult:
     """Walk the graph: max sellable Gbps along the cheapest feasible primary
-    path (and backup, if `redundancy` requires one). The limiting link is the
-    bottleneck across both paths.
-    """
-    from src.solver.bootstrap import ensure_bootstrapped
-    from src.solver.disjoint import edge_disjoint_pairs, srlg_disjoint_pairs
-    try:
-        ensure_bootstrapped()
-    except Exception:
-        pass
+    path (and backup, if `redundancy` requires one).
 
-    cap_book = cap_book or default_book()
+    Applies BOTH constraints at every link:
+
+      * class-budget: `remaining_for_class(link, class)` — reservation lens
+      * operational : `0.95 × physical − current_traffic` — live-traffic lens
+
+    Reports the minimum across the two, the limiting link, and which lens
+    was tight ("class_budget" / "operational_ceiling" / "overloaded").
+    """
+    from src.solver.bootstrap import BootstrapError, ensure_bootstrapped
+    from src.solver.disjoint import edge_disjoint_pairs, srlg_disjoint_pairs
+
     inputs = {
         "src": src, "dst": dst, "service_class": service_class,
         "redundancy": redundancy, "tenant_id": tenant_id,
     }
+    using_default_book = cap_book is None
+    if using_default_book:
+        try:
+            ensure_bootstrapped()
+        except BootstrapError as bx:
+            with new_proof("solve_sellable_bw", inputs) as proof:
+                proof.add_explanation(
+                    f"bootstrap failed — cannot compute sellable_bw: {bx}"
+                )
+                proof.result = {
+                    "status": TraceStatus.UNKNOWN.value,
+                    "sellable_gbps": None,
+                    "bootstrap_error": str(bx),
+                }
+                return SellableBwResult(
+                    sellable_gbps=None,
+                    committed_headroom_gbps=None,
+                    operational_headroom_gbps=None,
+                    limiting_link_id=None,
+                    limiting_reason=None,
+                    per_class_sellable={},
+                    per_class_status={},
+                    status=TraceStatus.UNKNOWN,
+                    proof=proof,
+                )
+
+    cap_book = cap_book or default_book()
     with new_proof("solve_sellable_bw", inputs) as proof:
         _stamp_solver_provenance(proof, view=topology_view, cap_book=cap_book)
 
@@ -429,13 +684,19 @@ def solve_sellable_bw(  # noqa: PLR0912, PLR0915
             proof.result = {
                 "status": TraceStatus.NO_PATH.value,
                 "sellable_gbps": None,
+                "committed_headroom_gbps": None,
+                "operational_headroom_gbps": None,
                 "limiting_link_id": None,
+                "limiting_reason": None,
                 "per_class_sellable": {},
                 "n_paths_considered": 0,
             }
             return SellableBwResult(
                 sellable_gbps=None,
+                committed_headroom_gbps=None,
+                operational_headroom_gbps=None,
                 limiting_link_id=None,
+                limiting_reason=None,
                 per_class_sellable={},
                 per_class_status={},
                 status=TraceStatus.NO_PATH,
@@ -448,40 +709,47 @@ def solve_sellable_bw(  # noqa: PLR0912, PLR0915
                 if not cap_book.is_declared(s.link_id):
                     cap_book.declare_link(s.link_id, s.capacity_gbps)
 
-        # Bottleneck for the target class.
-        sellable_min: float | None = None    # None = never observed (bug)
-        limiting_link: str | None = None
+        # Traffic snapshot lookup — fall back to a NO_TRAFFIC synthetic
+        # snap when the state isn't initialised (test-only path). This
+        # keeps the operational lens as a no-op for isolated tests while
+        # still enforcing it in production.
+        from src.sim.traffic_state import LinkTraffic, traffic_state as _traffic_state
+        ts = _traffic_state()
+        ts_active = ts.is_initialized()
+
+        def _snap_for(lid: str, physical: float):
+            if ts_active:
+                return ts.snapshot_for_link(lid)
+            return LinkTraffic(
+                link_id=lid, physical_gbps=physical,
+                committed_gbps=cap_book.committed_total_all_tenants(lid),
+                service_traffic_gbps=0.0, background_traffic_gbps=0.0,
+                current_traffic_gbps=0.0, class_breakdown={},
+                status=TraceStatus.NO_TRAFFIC,
+                at=proof.generated_at, seed=0,
+            )
+
+        # Walk the path(s) and find the tightest link — for the requested
+        # class, tracking BOTH the class-budget headroom and the
+        # operational headroom independently, then min them.
+        target_hr: LinkHeadrooms | None = None
         for p in paths:
             for s in p.segments:
-                headroom = cap_book.remaining_for_class(
-                    s.link_id, service_class, tenant_id=tenant_id
+                snap = _snap_for(s.link_id, float(s.capacity_gbps))
+                hr = _link_headrooms(
+                    link_id=s.link_id,
+                    physical_gbps=float(s.capacity_gbps),
+                    service_class=service_class,
+                    cap_book=cap_book,
+                    tenant_id=tenant_id,
+                    traffic_snap=snap,
                 )
-                # `None` = undeclared. We just declared everything above,
-                # so this is defensive; treat as UNKNOWN if we hit it.
-                if headroom is None:
-                    proof.add_explanation(
-                        f"link {s.link_id!r} undeclared even after declare pass"
-                    )
-                    proof.result = {
-                        "status": TraceStatus.UNKNOWN.value,
-                        "sellable_gbps": None,
-                        "limiting_link_id": s.link_id,
-                        "per_class_sellable": {},
-                        "n_paths_considered": len(paths),
-                    }
-                    return SellableBwResult(
-                        sellable_gbps=None,
-                        limiting_link_id=s.link_id,
-                        per_class_sellable={},
-                        per_class_status={},
-                        status=TraceStatus.UNKNOWN,
-                        proof=proof,
-                    )
-                if sellable_min is None or headroom < sellable_min:
-                    sellable_min = headroom
-                    limiting_link = s.link_id
+                if target_hr is None or hr.effective_head_gbps < target_hr.effective_head_gbps:
+                    target_hr = hr
 
-        # Per-class breakdown with typed status per class.
+        assert target_hr is not None
+
+        # Per-class headrooms across the path (also min of both lenses).
         per_class: dict[str, float | None] = {}
         per_class_status: dict[str, str] = {}
         classes_of_interest = {
@@ -492,17 +760,17 @@ def solve_sellable_bw(  # noqa: PLR0912, PLR0915
             cls_min: float | None = None
             for p in paths:
                 for s in p.segments:
-                    h = cap_book.remaining_for_class(
-                        s.link_id, cls, tenant_id=tenant_id
+                    snap = _snap_for(s.link_id, float(s.capacity_gbps))
+                    hr = _link_headrooms(
+                        link_id=s.link_id,
+                        physical_gbps=float(s.capacity_gbps),
+                        service_class=cls,
+                        cap_book=cap_book,
+                        tenant_id=tenant_id,
+                        traffic_snap=snap,
                     )
-                    if h is None:
-                        cls_min = None
-                        break
-                    if cls_min is None or h < cls_min:
-                        cls_min = h
-                else:
-                    continue
-                break
+                    if cls_min is None or hr.effective_head_gbps < cls_min:
+                        cls_min = hr.effective_head_gbps
             if cls_min is None:
                 per_class[cls] = None
                 per_class_status[cls] = TraceStatus.UNKNOWN.value
@@ -510,30 +778,32 @@ def solve_sellable_bw(  # noqa: PLR0912, PLR0915
                 per_class[cls] = round(cls_min, 3)
                 per_class_status[cls] = TraceStatus.COMPUTED.value
 
-        # sellable_min is None only if `paths` was empty (early-returned)
-        # or every segment on every path was undeclared (early-returned).
-        # By the time we get here it is a real float.
-        assert sellable_min is not None
-        status = TraceStatus.COMPUTED
-
         proof.result = {
-            "status": status.value,
-            "sellable_gbps": round(sellable_min, 3),
-            "limiting_link_id": limiting_link,
+            "status": TraceStatus.COMPUTED.value,
+            "sellable_gbps": round(target_hr.effective_head_gbps, 3),
+            "committed_headroom_gbps": round(target_hr.class_head_gbps, 3),
+            "operational_headroom_gbps": round(target_hr.oper_head_gbps, 3),
+            "limiting_link_id": target_hr.link_id,
+            "limiting_reason": target_hr.binding_reason,
             "per_class_sellable": per_class,
             "per_class_status": per_class_status,
             "n_paths_considered": len(paths),
         }
         proof.add_explanation(
-            f"limiting link {limiting_link!r} for class {service_class!r} "
-            f"with headroom {sellable_min:.2f} Gbps"
+            f"limiting link {target_hr.link_id!r} for class {service_class!r}: "
+            f"class_head={target_hr.class_head_gbps:.2f} Gbps, "
+            f"oper_head={target_hr.oper_head_gbps:.2f} Gbps, "
+            f"binding={target_hr.binding_reason}"
         )
         return SellableBwResult(
-            sellable_gbps=round(sellable_min, 3),
-            limiting_link_id=limiting_link,
+            sellable_gbps=round(target_hr.effective_head_gbps, 3),
+            committed_headroom_gbps=round(target_hr.class_head_gbps, 3),
+            operational_headroom_gbps=round(target_hr.oper_head_gbps, 3),
+            limiting_link_id=target_hr.link_id,
+            limiting_reason=target_hr.binding_reason,
             per_class_sellable=per_class,
             per_class_status=per_class_status,
-            status=status,
+            status=TraceStatus.COMPUTED,
             proof=proof,
         )
 

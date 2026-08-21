@@ -178,16 +178,30 @@ def validate() -> CoherenceReport:
             r.add("B1", "ERROR",
                   f"book declares link {lid!r} that is not in the topology",
                   subject=lid)
-        # B3
+        # B3 — overbooking classification:
+        #   MANIFEST OVERBOOKING (source-data quality issue)
+        #     = commit ratio > 2× → the seeder booked something the link
+        #       physically can't carry. NOT simulated congestion.
+        #   OVER-COMMITTED (normal capacity-plan trigger)
+        #     = 0.95 × physical < committed ≤ 2× physical → the network
+        #       is genuinely near saturation, an upgrade candidate.
         if cap > 0:
             committed = b.committed_total_all_tenants(lid)
-            if committed > 0.95 * cap:
+            if committed > 2.0 * cap:
                 r.n_overloaded_links += 1
                 r.add("B3", "WARN",
-                      f"link {lid!r} is over-committed: "
-                      f"{committed:.1f} Gbps committed vs "
-                      f"{0.95*cap:.1f} Gbps 95 % ceiling "
-                      f"(physical {cap:.1f} Gbps)", subject=lid)
+                      f"MANIFEST OVERBOOKING (source-data): link {lid!r} "
+                      f"committed {committed:.1f} Gbps on a {cap:.1f} "
+                      f"Gbps link ({committed/cap:.1f}× physical). This "
+                      f"is a topology_seed_v2.yaml regeneration issue, "
+                      f"not simulated congestion.", subject=lid)
+            elif committed > 0.95 * cap:
+                r.n_overloaded_links += 1
+                r.add("B3", "WARN",
+                      f"OVER-COMMITTED: link {lid!r} committed "
+                      f"{committed:.1f} Gbps vs {0.95*cap:.1f} Gbps 95 % "
+                      f"ceiling (physical {cap:.1f} Gbps) — capacity plan "
+                      f"upgrade candidate.", subject=lid)
 
     # ── Service → path reconciliation ───────────────────────────────────
     # For each service, verify that at least one link on its path (a) exists
@@ -254,10 +268,11 @@ def validate() -> CoherenceReport:
         # R3: current ≤ 95 % capacity (unless OVERLOADED — separate cat.)
         if snap.status == TraceStatus.OVERLOADED:
             r.add("R3", "INFO",
-                  f"link {lid!r} is OVERLOADED: service traffic "
-                  f"{snap.service_traffic_gbps:.1f} > 95 % of "
-                  f"{snap.physical_gbps:.1f} Gbps (manifest over-books)",
-                  subject=lid)
+                  f"OVERLOADED — SOURCE DATA / MANIFEST: link {lid!r} "
+                  f"service traffic {snap.service_traffic_gbps:.1f} Gbps "
+                  f"> 95 % of {snap.physical_gbps:.1f} Gbps. This is a "
+                  f"synthetic-input issue (manifest over-booking), not a "
+                  f"live congestion event.", subject=lid)
         else:
             ceiling = 0.95 * snap.physical_gbps
             if snap.current_traffic_gbps > ceiling + 1e-6:
