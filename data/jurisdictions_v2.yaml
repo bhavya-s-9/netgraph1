@@ -1,0 +1,143 @@
+# Data residency + regulatory jurisdictions. Comprehensive coverage per
+# §0.4.6 of implementation plan.
+
+jurisdictions:
+  - id: gdpr_eu
+    name: GDPR + EEA
+    countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK, IS, LI, NO]
+    eligible_carriers: [orange, telia, sparkle, telxius]
+    eligible_pops: [PAR, LON, FRA, AMS, MAD, STO, MIL, ROM, BAR, MUN, HAM, WAW, VIE, BRU, ZUR, LIS, DUB, MAN]
+    excluded_paths_via: [non-EU territory]
+    excluded_cloud_zones: [aws_us_*, azure_us_*, gcp_us_*]
+    notes: Schrems II ruling — US-bound encrypted traffic also restricted
+
+  - id: french_secnumcloud
+    name: French SecNumCloud Sovereign
+    countries: [FR]
+    eligible_carriers: [orange]
+    eligible_pops: [PAR]
+    excluded_paths_via: [non-FR]
+    excluded_cloud_zones: [all non-French sovereign zones]
+
+  - id: german_c5
+    name: German C5 Sovereign Cloud
+    countries: [DE]
+    eligible_carriers: [orange, telia]
+    eligible_pops: [FRA, MUN, HAM]
+    excluded_paths_via: [non-DE for sensitive workloads]
+
+  - id: italian_acn
+    name: Italian ACN Sovereign
+    countries: [IT]
+    eligible_carriers: [orange, sparkle]
+    eligible_pops: [MIL, ROM]
+
+  - id: spanish_ens
+    name: Spanish ENS Sovereign
+    countries: [ES]
+    eligible_carriers: [orange, telxius]
+    eligible_pops: [MAD, BAR]
+
+  - id: uk_gdpr
+    name: UK GDPR + Data Protection Act 2018
+    countries: [GB]
+    eligible_carriers: [orange, telia, lumen]
+    eligible_pops: [LON, MAN]
+    notes: Post-Brexit divergence from EU GDPR
+
+  - id: us_hipaa
+    name: US HIPAA (Healthcare)
+    countries: [US]
+    eligible_carriers: [orange, lumen, telia, cogent]
+    eligible_pops: [NYC, SFO, CHI, LAX, MIA, ATL]
+    notes: Requires Business Associate Agreement
+
+  - id: us_fedramp
+    name: US FedRAMP (Federal)
+    countries: [US]
+    eligible_carriers: [orange, lumen]
+    eligible_pops: [NYC, SFO, CHI]
+    notes: FedRAMP authorization required
+
+  - id: us_ccpa
+    name: California Consumer Privacy Act
+    countries: [US]
+    eligible_carriers: [orange, lumen, telia, cogent]
+    eligible_pops: [SFO, LAX]
+
+  - id: us_itar
+    name: US ITAR (Defense)
+    countries: [US]
+    eligible_carriers: [orange]
+    eligible_pops: [NYC, SFO, CHI]
+    notes: US-citizen-only operators
+
+  - id: singapore_pdpa
+    name: Singapore PDPA
+    countries: [SG]
+    eligible_carriers: [orange, ntt, tata]
+    eligible_pops: [SIN]
+
+  - id: japan_appi
+    name: Japan APPI
+    countries: [JP]
+    eligible_carriers: [orange, ntt]
+    eligible_pops: [TYO, OSA]
+
+  - id: korea_pipa
+    name: Korea PIPA
+    countries: [KR]
+    eligible_carriers: [orange, ntt]
+    eligible_pops: [SEL]
+
+  - id: australia_privacy
+    name: Australia Privacy Act
+    countries: [AU]
+    eligible_carriers: [orange, ntt, tata]
+    eligible_pops: [MEL]
+
+  - id: china_pipl
+    name: China PIPL + CSL + DSL
+    countries: [CN]
+    eligible_carriers: [orange]
+    eligible_pops: [SHA, BJG]
+    notes: Mandatory data localization
+
+  - id: russia_242fz
+    name: Russia Federal Law 242-FZ
+    countries: [RU]
+    eligible_carriers: []
+    eligible_pops: []
+    notes: Personal data must stay in-country; Orange Business not operating in RU post-2022
+
+  - id: uae_dpl
+    name: UAE Federal Data Protection Law
+    countries: [AE]
+    eligible_carriers: [orange, tata]
+    eligible_pops: [DXB]
+
+  - id: ksa_pdpl
+    name: KSA Personal Data Protection Law
+    countries: [SA]
+    eligible_carriers: [orange]
+    eligible_pops: [DXB]
+
+  - id: brazil_lgpd
+    name: Brazil LGPD
+    countries: [BR]
+    eligible_carriers: [orange, telxius]
+    eligible_pops: [SAO]
+
+  - id: pci_dss
+    name: PCI-DSS (Payments)
+    countries: []  # cross-jurisdictional
+    eligible_carriers: [orange, telia, lumen]
+    eligible_pops: ALL
+    notes: Card-payment workloads — requires segmentation
+
+  - id: basel_iii
+    name: Basel III (Banking)
+    countries: []
+    eligible_carriers: [orange, telia, lumen]
+    eligible_pops: ALL
+    notes: Banking capital + liquidity requirements; affects data location for audit

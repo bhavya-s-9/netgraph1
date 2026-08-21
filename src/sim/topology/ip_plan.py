@@ -1,227 +1,74 @@
-"""IPv4 + IPv6 + BGP AS + ISIS metric allocator.
+"""IPv4 + IPv6 dual-stack IP address plan.
 
-Per `docs_netgraph/01-topology_algorithms.md` IP allocator + BGP AS sections.
+v2 critique fix: previously RFC 1918 only. Real OBS services are dual-stack.
 
-Address spaces:
-- Loopback v4: 10.{region_octet}.{site_octet}.{device_octet}
-- Loopback v6: 2001:db8:{site_hex}::{device_hex}
-- Transit v4: /30 carved from 10.255.0.0/16
-- Transit v6: /127 carved from 2001:db8:ffff::/64
-- Customer-facing v4: /29 or /27 from 10.{200+region_octet}.0.0/16
-- Management: 172.16.0.0/12 (out-of-band, not in topology graph)
+IPv4 plan:
+- Loopback:        10.0.0.0/16    (one /32 per device)
+- Management:      10.1.0.0/16    (per-site /24)
+- P2P backbone:    10.10.0.0/14   (per-link /31)
 
-Determinism: allocation order follows lex-sorted device hostnames and link
-endpoint tuples. Same Topology → same address map.
+IPv6 plan:
+- Loopback:        2001:db8:0::/48    (one /128 per device)
+- Management:      2001:db8:1::/48
+- P2P backbone:    2001:db8:f000::/40 (per-link /127)
 """
 
 from __future__ import annotations
 
-import ipaddress
-from dataclasses import dataclass, field
-from typing import Final
+from dataclasses import dataclass
 
-from src.sim.topology.cities import ALL_SITES, by_id
-from src.sim.topology.models import TopoDevice, TopoLink
+# IPv4
+LOOPBACK_PREFIX_V4 = "10.0"
+MGMT_PREFIX_V4 = "10.1"
+P2P_PREFIXES_V4 = ("10.10", "10.11", "10.12", "10.13")
 
-# Region → loopback octet range. 5G_core uses 192-255 per docs.
-REGION_OCTET: Final[dict[str, int]] = {
-    "EMEA": 0,
-    "Americas": 64,
-    "APAC": 128,
-}
-FIVEG_REGION_BASE: Final[int] = 192
+# IPv6 (documentation prefix 2001:db8::/32 per RFC 3849)
+LOOPBACK_PREFIX_V6 = "2001:db8:0"
+MGMT_PREFIX_V6 = "2001:db8:1"
+P2P_PREFIX_V6 = "2001:db8:f000"
 
 
 @dataclass(frozen=True, slots=True)
-class DeviceAddressing:
-    """Loopback v4/v6 + management v4 for one device."""
+class IpAllocator:
+    """Deterministic IP allocator keyed by indices (no global state)."""
 
-    hostname: str
-    loopback_v4: str
-    loopback_v6: str
-    mgmt_v4: str
-    bgp_as: int
+    def loopback(self, device_index: int) -> str:
+        a = (device_index >> 8) & 0xFF
+        b = device_index & 0xFF
+        return f"{LOOPBACK_PREFIX_V4}.{a}.{b}"
 
+    def loopback_v6(self, device_index: int) -> str:
+        return f"{LOOPBACK_PREFIX_V6}::{device_index:x}"
 
-@dataclass(frozen=True, slots=True)
-class LinkAddressing:
-    """/30 v4 + /127 v6 endpoints for one transit link."""
+    def mgmt(self, site_index: int, device_index_within_site: int) -> str:
+        return f"{MGMT_PREFIX_V4}.{site_index & 0xFF}.{device_index_within_site & 0xFF}"
 
-    device_a: str
-    device_b: str
-    interface_a: str
-    interface_b: str
-    network_v4: str
-    addr_a_v4: str
-    addr_b_v4: str
-    network_v6: str
-    addr_a_v6: str
-    addr_b_v6: str
+    def mgmt_v6(self, site_index: int, device_index_within_site: int) -> str:
+        return f"{MGMT_PREFIX_V6}:{site_index:x}::{device_index_within_site:x}"
 
+    def p2p_pair(self, link_index: int) -> tuple[str, str]:
+        absolute = link_index * 2
+        prefix = P2P_PREFIXES_V4[(absolute >> 24) % len(P2P_PREFIXES_V4)]
+        a = (absolute >> 16) & 0xFF
+        b = (absolute >> 8) & 0xFF
+        c0 = absolute & 0xFE
+        c1 = c0 | 0x01
+        return f"{prefix}.{a}.{b}.{c0}", f"{prefix}.{a}.{b}.{c1}"
 
-@dataclass(frozen=True, slots=True)
-class IpBgpPlan:
-    """Full address + AS plan derived from a Topology."""
-
-    device_addressing: tuple[DeviceAddressing, ...]
-    link_addressing: tuple[LinkAddressing, ...]
-    backbone_as: int
-    by_hostname: dict[str, DeviceAddressing] = field(default_factory=dict)
-
-    @classmethod
-    def empty(cls) -> IpBgpPlan:
-        return cls((), (), 65000, {})
-
-
-BACKBONE_AS: Final[int] = 65000
-CUSTOMER_AS_BASE: Final[int] = 65001
-CUSTOMER_AS_CEILING: Final[int] = 65535
-
-
-def _site_octet(site_id: str) -> int:
-    for i, s in enumerate(ALL_SITES):
-        if s.id == site_id:
-            return i & 0xFF
-    raise KeyError(f"unknown site: {site_id!r}")
-
-
-def _device_region_octet(device: TopoDevice) -> int:
-    if device.tier == "5g_core":
-        return FIVEG_REGION_BASE
-    return REGION_OCTET.get(device.region, 0)
-
-
-def _loopback_v4(device: TopoDevice) -> str:
-    site_octet = _site_octet(device.site_id)
-    region_octet = _device_region_octet(device)
-    octet4 = device.seq_in_site & 0xFF
-    return f"10.{region_octet}.{site_octet}.{octet4}"
-
-
-def _loopback_v6(device: TopoDevice) -> str:
-    site_hex = format(_site_octet(device.site_id), "04x")
-    dev_hex = format(device.seq_in_site, "04x")
-    return f"2001:db8:{site_hex}::{dev_hex}"
-
-
-def _mgmt_v4(device: TopoDevice) -> str:
-    # 172.16.{site_octet}.{seq_in_site}; out-of-band.
-    site_octet = _site_octet(device.site_id)
-    return f"172.16.{site_octet}.{device.seq_in_site & 0xFF}"
-
-
-def _customer_as_for(hostname: str) -> int:
-    """Hash-stable customer AS mapping for non-backbone roles.
-
-    Per `01-topology_algorithms.md`:  AS = 65001 + (hash(customer_id) % 535).
-    Here we use the device hostname since customers attach in Iter 1.8.
-    """
-    import hashlib
-
-    h = hashlib.blake2b(hostname.encode("utf-8"), digest_size=4).digest()
-    n = int.from_bytes(h, "big", signed=False)
-    span = CUSTOMER_AS_CEILING - CUSTOMER_AS_BASE + 1  # 535
-    return CUSTOMER_AS_BASE + (n % span)
-
-
-def _device_bgp_as(device: TopoDevice) -> int:
-    """Backbone devices share `BACKBONE_AS`; customer-facing devices get a
-    hash-stable private AS in 65001-65535.
-
-    Backbone roles: P, RR (per `01-topology_algorithms.md`).
-    Everything else (CE, PE customer-side, SDWAN, FW_VNF) → customer AS.
-    5G NFs don't speak BGP; we still emit a backbone AS for completeness.
-    """
-    if device.role in ("P", "RR", "AMF", "SMF", "UPF", "NSSF", "AUSF",
-                       "UDM", "UDR", "PCF", "NRF", "ROADM", "MGMT_SW",
-                       "LEAF", "SPINE", "PE"):
-        return BACKBONE_AS
-    return _customer_as_for(device.hostname)
-
-
-def allocate_devices(devices: tuple[TopoDevice, ...]) -> tuple[DeviceAddressing, ...]:
-    """Build per-device loopback + mgmt + AS records."""
-    out: list[DeviceAddressing] = []
-    for d in sorted(devices, key=lambda x: x.hostname):
-        out.append(
-            DeviceAddressing(
-                hostname=d.hostname,
-                loopback_v4=_loopback_v4(d),
-                loopback_v6=_loopback_v6(d),
-                mgmt_v4=_mgmt_v4(d),
-                bgp_as=_device_bgp_as(d),
-            )
-        )
-    return tuple(out)
-
-
-def allocate_links(
-    links: tuple[TopoLink, ...]
-) -> tuple[LinkAddressing, ...]:
-    """Walk links in canonical order, assign /30 + /127 from transit pool."""
-    v4_pool = ipaddress.IPv4Network("10.255.0.0/16")
-    v6_pool = ipaddress.IPv6Network("2001:db8:ffff::/64")
-    v4_iter = v4_pool.subnets(new_prefix=30)
-    v6_iter = v6_pool.subnets(new_prefix=127)
-    out: list[LinkAddressing] = []
-    for link in sorted(
-        links,
-        key=lambda l: (l.device_a, l.device_b, l.link_type,
-                       l.local_interface_a, l.local_interface_b),
-    ):
-        try:
-            net4 = next(v4_iter)
-            net6 = next(v6_iter)
-        except StopIteration as e:
-            raise RuntimeError("transit IP pool exhausted") from e
-        hosts4 = list(net4.hosts())
-        hosts6 = [net6.network_address, net6.network_address + 1]
-        out.append(
-            LinkAddressing(
-                device_a=link.device_a,
-                device_b=link.device_b,
-                interface_a=link.local_interface_a,
-                interface_b=link.local_interface_b,
-                network_v4=str(net4),
-                addr_a_v4=str(hosts4[0]),
-                addr_b_v4=str(hosts4[1]),
-                network_v6=str(net6),
-                addr_a_v6=str(hosts6[0]),
-                addr_b_v6=str(hosts6[1]),
-            )
-        )
-    return tuple(out)
-
-
-def build_plan(devices: tuple[TopoDevice, ...], links: tuple[TopoLink, ...]) -> IpBgpPlan:
-    da = allocate_devices(devices)
-    la = allocate_links(links)
-    return IpBgpPlan(
-        device_addressing=da,
-        link_addressing=la,
-        backbone_as=BACKBONE_AS,
-        by_hostname={d.hostname: d for d in da},
-    )
-
-
-# Helper: how many subnets does the v4 transit pool hold?  /16 → /30 = 2^14.
-TRANSIT_V4_CAPACITY: Final[int] = 16384
-
-# Re-exports used by site octet lookup, exposed so tests can sanity-check.
-_ = by_id
+    def p2p_pair_v6(self, link_index: int) -> tuple[str, str]:
+        """Return a /127 pair for a backbone link."""
+        # Use link_index as the suffix; even = first host, odd = second.
+        a = (link_index * 2) & 0xFFFF
+        b = a | 0x0001
+        return f"{P2P_PREFIX_V6}::{a:x}", f"{P2P_PREFIX_V6}::{b:x}"
 
 
 __all__ = [
-    "BACKBONE_AS",
-    "CUSTOMER_AS_BASE",
-    "CUSTOMER_AS_CEILING",
-    "DeviceAddressing",
-    "FIVEG_REGION_BASE",
-    "IpBgpPlan",
-    "LinkAddressing",
-    "REGION_OCTET",
-    "TRANSIT_V4_CAPACITY",
-    "allocate_devices",
-    "allocate_links",
-    "build_plan",
+    "IpAllocator",
+    "LOOPBACK_PREFIX_V4",
+    "LOOPBACK_PREFIX_V6",
+    "MGMT_PREFIX_V4",
+    "MGMT_PREFIX_V6",
+    "P2P_PREFIXES_V4",
+    "P2P_PREFIX_V6",
 ]

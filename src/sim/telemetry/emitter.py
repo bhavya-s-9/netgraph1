@@ -1,127 +1,75 @@
-"""Periodic counter-sampling emitter.
+"""Telemetry emitter — orchestrates counter sampling + Splunk event emission.
 
-Per `docs_netgraph/03-transport_contracts.md` "Sim → Ingest: counter samples".
-Wakes every N seconds, steps every device's drift, batches the resulting
-samples, and hands them to a sink callback (Iter 1 logs to disk; Iter 3 wires
-the HTTP POST to `/ingest/telemetry`).
-
-Syslog + SNMP trap + gNMI emitters fire only on fault events (Iter 2). The
-gNMI server (Iter 1.11b) exposes the same counters via OpenConfig paths but
-that lands once pygnmi server scaffolding stabilises.
+This is the continuous tick-loop the sim runs to keep Twin's live counters
+flowing and to drip baseline drift events into the Splunk Adapter.
 """
 
 from __future__ import annotations
 
-import asyncio
-import contextlib as _contextlib
-import time
-from collections.abc import Awaitable, Callable, Iterable
+import random
 from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Iterable
 
-from src.sim.device_registry import Device, get_registry
-from src.sim.telemetry.counters import step_all
-
-
-@dataclass(frozen=True, slots=True)
-class CounterSample:
-    """One (device, metric, value, ts) reading destined for Ingest."""
-
-    device: str
-    metric: str
-    value: float
-    ts_iso: str
-    labels: dict[str, str] = field(default_factory=dict)
-
-
-Sink = Callable[[list[CounterSample]], Awaitable[None]]
+from src.sim.splunk_emitter import emit_baseline_drift
+from src.sim.telemetry.counters import Sample, synthesize_one_link
+from src.sim.topology.models import Topology
 
 
 @dataclass(slots=True)
-class EmitterStats:
-    """Process-local emission counters; exposed via Prometheus in Iter 1.14."""
-
-    ticks: int = 0
-    samples_total: int = 0
-    last_tick_at: float = 0.0
-
-
-def _iso(ts: float) -> str:
-    import datetime as dt
-
-    return dt.datetime.fromtimestamp(ts, tz=dt.UTC).isoformat()
+class TickResult:
+    when: datetime
+    counter_samples: int = 0
+    splunk_events: int = 0
+    affected_devices: list[str] = field(default_factory=list)
 
 
-def collect_samples(devices: Iterable[Device], *, now_s: float) -> list[CounterSample]:
-    """Return one CounterSample per (device, counter) snapshot."""
-    iso = _iso(now_s)
-    out: list[CounterSample] = []
-    for d in devices:
-        for name, value in d.counters.items():
-            out.append(
-                CounterSample(
-                    device=d.hostname, metric=name, value=value, ts_iso=iso,
-                    labels={"role": d.role, "vendor": d.vendor, "site": d.site_id},
-                )
-            )
-    return out
+def tick(topology: Topology, seed: int, when: datetime | None = None) -> TickResult:
+    """One simulation tick — sample counters for a slice of links + maybe emit."""
+    moment = when or datetime.utcnow()
+    rng = random.Random(seed + int(moment.timestamp()))
+    result = TickResult(when=moment)
+
+    # Sample a slice of data-plane links for current utilization.
+    data_plane = [l for l in topology.links if l.link_role == "data_plane"]
+    slice_size = min(50, len(data_plane))
+    if slice_size:
+        sampled_links = rng.sample(data_plane, slice_size)
+        for link in sampled_links:
+            link_id = link.link_id or f"{link.a}-{link.b}"
+            # 1-hour sample, single point.
+            samples = list(synthesize_one_link(
+                link_id=link_id,
+                role_a="P", role_b="P",
+                seed=seed,
+                start=moment.date(), end=moment.date(),
+                samples_per_hour=1,
+                base_latency_ms=link.latency_ms,
+            ))
+            result.counter_samples += len(samples)
+
+    # Emit baseline drift events from a slice of devices. 200 devices per
+    # tick @ 2 % drift rate ≈ 4 events every 5 s ≈ 48/minute — enough for
+    # any given POP to appear in the recent-events window within a couple
+    # of minutes.
+    devices_slice = rng.sample(topology.devices, min(200, len(topology.devices)))
+    for d in devices_slice:
+        ev = emit_baseline_drift(d.hostname, d.role, seed=seed + int(moment.timestamp()))
+        if ev is not None:
+            result.splunk_events += 1
+            result.affected_devices.append(d.hostname)
+    return result
 
 
-class TelemetryEmitter:
-    """Async loop driving counter drift + sample emission."""
-
-    def __init__(
-        self,
-        *,
-        interval_sec: float = 10.0,
-        sink: Sink | None = None,
-    ) -> None:
-        self.interval_sec = interval_sec
-        self.sink = sink
-        self.stats = EmitterStats()
-        self._task: asyncio.Task[None] | None = None
-        self._stop = asyncio.Event()
-
-    async def start(self) -> None:
-        if self._task is not None:
-            return
-        self._stop.clear()
-        self._task = asyncio.create_task(self._run(), name="telemetry-emitter")
-
-    async def stop(self) -> None:
-        self._stop.set()
-        if self._task is not None:
-            with _suppress():
-                await asyncio.wait_for(self._task, timeout=5.0)
-            self._task = None
-
-    async def _run(self) -> None:
-        registry = get_registry()
-        while not self._stop.is_set():
-            now = time.time()
-            # Hold the registry lock for the full step+collect window so that
-            # concurrent HTTP threads reading device.counters via public_view
-            # don't see a partially-stepped state.
-            with registry._lock:
-                devices = list(registry._devices.values())
-                step_all(devices, now_s=now)
-            samples = collect_samples(devices, now_s=now)
-            self.stats.ticks += 1
-            self.stats.samples_total += len(samples)
-            self.stats.last_tick_at = now
-            if self.sink is not None:
-                try:
-                    await self.sink(samples)
-                except Exception:  # pragma: no cover — sink failure is non-fatal
-                    pass
-            try:
-                await asyncio.wait_for(self._stop.wait(), timeout=self.interval_sec)
-            except TimeoutError:
-                continue
+def run_for_n_ticks(
+    topology: Topology, seed: int, n: int = 60, interval_seconds: float = 5.0,
+) -> Iterable[TickResult]:
+    """Yield N tick results — useful for unit tests + short-running demos."""
+    from datetime import timedelta
+    start = datetime.utcnow()
+    for i in range(n):
+        moment = start + timedelta(seconds=i * interval_seconds)
+        yield tick(topology, seed, when=moment)
 
 
-def _suppress() -> _contextlib.AbstractContextManager[None]:
-    """Context manager that swallows expected awaits."""
-    return _contextlib.suppress(asyncio.CancelledError, TimeoutError)
-
-
-__all__ = ["CounterSample", "EmitterStats", "Sink", "TelemetryEmitter", "collect_samples"]
+__all__ = ["TickResult", "run_for_n_ticks", "tick"]

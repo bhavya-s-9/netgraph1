@@ -1,0 +1,11 @@
+name: compare
+description: |
+  Side-by-side comparison of two or more scenarios. Handles "X vs Y", "compare",
+  "which is better", "difference between" questions. Delegates the underlying
+  queries to specialist tools, then presents a delta table + ranked verdict.
+# Dropped "which" on 2026-08-10 — too generic, stole every "which links / which
+# customers / which POPs" question that belongs to a specialist. Compare should
+# only fire on explicit comparison vocabulary.
+intent_keywords: [compare, vs, versus, difference, better, side-by-side, delta, contrast, differ, comparison]
+tool_cap: 20
+abstain_floor: 2

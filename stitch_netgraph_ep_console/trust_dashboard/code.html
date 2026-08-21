@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Trust - Netgraph EP Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#eeeeee",
+                    "primary-fixed": "#ffdbc9",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#f9f9f9",
+                    "surface-variant": "#e2e2e2",
+                    "on-error-container": "#93000a",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed-variant": "#004b73",
+                    "on-secondary-container": "#58646d",
+                    "inverse-on-surface": "#f1f1f1",
+                    "secondary": "#546069",
+                    "tertiary-fixed-dim": "#93ccff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed-variant": "#3c4851",
+                    "surface-dim": "#dadada",
+                    "on-tertiary-container": "#003a5b",
+                    "secondary-fixed": "#d8e4ef",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f9f9f9",
+                    "on-surface-variant": "#584235",
+                    "on-secondary-fixed": "#111d25",
+                    "inverse-surface": "#2f3131",
+                    "secondary-fixed-dim": "#bcc8d3",
+                    "on-surface": "#1a1c1c",
+                    "primary-container": "#ff7900",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#321200",
+                    "outline-variant": "#e0c0af",
+                    "surface-container-highest": "#e2e2e2",
+                    "on-tertiary-fixed": "#001d31",
+                    "surface-tint": "#9a4600",
+                    "surface": "#f9f9f9",
+                    "tertiary-fixed": "#cce5ff",
+                    "outline": "#8c7263",
+                    "secondary-container": "#d5e1ec",
+                    "on-primary-fixed-variant": "#753400",
+                    "on-primary-container": "#5c2700",
+                    "surface-container-low": "#f3f3f3",
+                    "on-primary": "#ffffff",
+                    "surface-container-high": "#e8e8e8",
+                    "tertiary-container": "#00a8fc",
+                    "inverse-primary": "#ffb68c",
+                    "primary-fixed-dim": "#ffb68c",
+                    "primary": "#9a4600",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#006398",
+                    "on-background": "#1a1c1c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-default": "12px",
+                    "cell-padding-x": "12px",
+                    "container-margin": "24px",
+                    "stack-compact": "4px",
+                    "gutter": "16px",
+                    "cell-padding-y": "8px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "mono-data": ["monospace"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500"}],
+                    "mono-data": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<nav class="bg-inverse-surface shadow-sm sticky top-0 full-width border-b border-outline-variant z-50">
+<div class="flex justify-between items-center w-full px-container-margin h-16">
+<div class="flex items-center gap-8">
+<div class="text-headline-md font-headline-md font-extrabold text-primary">
+                    Netgraph EP Console
+                </div>
+<div class="hidden md:flex gap-6 h-full items-center">
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-3 py-2 rounded-DEFAULT font-label-md text-label-md transition-all duration-200 ease-in-out" href="#">Pre-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-3 py-2 rounded-DEFAULT font-label-md text-label-md transition-all duration-200 ease-in-out" href="#">What-If + Planning</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-3 py-2 rounded-DEFAULT font-label-md text-label-md transition-all duration-200 ease-in-out" href="#">Post-Sales</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-label-md text-label-md transition-all duration-200 ease-in-out" href="#">Trust</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-3 py-2 rounded-DEFAULT font-label-md text-label-md transition-all duration-200 ease-in-out" href="#">Health</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-primary hover:bg-surface-variant/10 p-2 rounded-full transition-all duration-200 ease-in-out">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-primary hover:bg-surface-variant/10 p-2 rounded-full transition-all duration-200 ease-in-out">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+<img alt="Operator Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a network operator in a modern control room environment, sharp focus, cool lighting, corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj5jOJT50Kicveqd-vlcdMQyTzdhZA7sX5K9OHb5KKBMDe8UQQZ4qqIvw3vLrBt-f04GI-Eg81ip8DlZwz6bq5uRmODtaDM5gO2xcHkM1oEI_bFrIR0G9Ek4ngcH41vXTY5IuAGlGI6-CUVukJ2WQ7UgnAGX0v2W2pgYIN_GAorzX51V7PGrIWg060pPB-_rv_T5LT1wOrU6r8q3TKuwYSnIxj6rDg0_F19IN-sxI6MxD0whnyCHxPCU7nHWRthDiosoS4kh_NM_Fm"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-container-margin py-8 flex flex-col gap-8">
+<header class="flex flex-col gap-stack-compact">
+<h1 class="text-headline-lg font-headline-lg text-on-surface">Trust</h1>
+<p class="text-body-md font-body-md text-secondary">Can I trust what the agents told me?</p>
+</header>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter auto-rows-min">
+<div class="col-span-1 md:col-span-2 row-span-2 bg-surface-container-lowest rounded-lg border border-outline-variant/50 p-container-margin shadow-[0_1px_3px_rgba(0,0,0,0.05),_0_1px_2px_rgba(0,0,0,0.03)] flex flex-col gap-stack-default">
+<div class="flex items-center gap-2 text-on-surface border-b border-outline-variant/30 pb-2">
+<span class="material-symbols-outlined text-secondary">memory</span>
+<h2 class="text-headline-md font-headline-md">Model Card</h2>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<table class="w-full text-left border-collapse">
+<tbody>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-bright transition-colors">
+<th class="py-cell-padding-y text-label-md font-label-md text-secondary font-normal w-1/3">Core LLM</th>
+<td class="py-cell-padding-y text-mono-data font-mono-data text-on-surface">GPT-4o</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-bright transition-colors">
+<th class="py-cell-padding-y text-label-md font-label-md text-secondary font-normal">System Version</th>
+<td class="py-cell-padding-y text-mono-data font-mono-data text-on-surface">1.2.4-stable</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-bright transition-colors">
+<th class="py-cell-padding-y text-label-md font-label-md text-secondary font-normal">Knowledge Cutoff</th>
+<td class="py-cell-padding-y text-mono-data font-mono-data text-on-surface">Oct 2023 + Live RAG</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-bright transition-colors">
+<th class="py-cell-padding-y text-label-md font-label-md text-secondary font-normal">Temperature</th>
+<td class="py-cell-padding-y text-mono-data font-mono-data text-on-surface">0.1 (Strict)</td>
+</tr>
+<tr class="hover:bg-surface-bright transition-colors">
+<th class="py-cell-padding-y text-label-md font-label-md text-secondary font-normal">RAG Sources</th>
+<td class="py-cell-padding-y text-body-sm font-body-sm text-on-surface flex gap-2 flex-wrap">
+<span class="bg-surface-variant/30 px-2 py-1 rounded text-label-sm font-label-sm">NetBox</span>
+<span class="bg-surface-variant/30 px-2 py-1 rounded text-label-sm font-label-sm">ServiceNow</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="col-span-1 md:col-span-1 row-span-1 bg-surface-container-lowest rounded-lg border border-outline-variant/50 p-container-margin shadow-[0_1px_3px_rgba(0,0,0,0.05),_0_1px_2px_rgba(0,0,0,0.03)] flex flex-col gap-stack-default justify-between">
+<div class="flex items-center justify-between text-secondary">
+<h2 class="text-label-md font-label-md uppercase tracking-wider">Audit Chain Integrity</h2>
+<span class="material-symbols-outlined text-tertiary">shield_locked</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-[32px] font-headline-lg font-bold text-tertiary leading-none">OK</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="text-body-sm font-body-sm text-on-surface"><strong>14,203</strong> verified records</div>
+<div class="text-mono-data font-mono-data text-secondary text-[10px] truncate">Hash: 0x8f3c...9a12b</div>
+</div>
+</div>
+<div class="col-span-1 md:col-span-1 row-span-1 bg-surface-container-lowest rounded-lg border border-outline-variant/50 p-container-margin shadow-[0_1px_3px_rgba(0,0,0,0.05),_0_1px_2px_rgba(0,0,0,0.03)] flex flex-col gap-stack-default justify-between">
+<div class="flex items-center justify-between text-secondary">
+<h2 class="text-label-md font-label-md uppercase tracking-wider">Operator Overrides</h2>
+<span class="material-symbols-outlined text-tertiary">admin_panel_settings</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-[32px] font-headline-lg font-bold text-on-surface leading-none">3</span>
+<span class="text-label-sm font-label-sm text-secondary bg-surface-variant/30 px-2 py-0.5 rounded-full">30d</span>
+</div>
+<div class="flex items-center gap-1 text-tertiary text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                    Within acceptable threshold
+                </div>
+</div>
+<div class="col-span-1 md:col-span-2 row-span-1 bg-surface-container-lowest rounded-lg border border-outline-variant/50 p-container-margin shadow-[0_1px_3px_rgba(0,0,0,0.05),_0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+<div class="flex items-center justify-between text-secondary mb-4">
+<h2 class="text-label-md font-label-md uppercase tracking-wider">Solver vs Reality (30d)</h2>
+<span class="material-symbols-outlined">compare_arrows</span>
+</div>
+<div class="flex flex-row items-end gap-8">
+<div>
+<div class="text-label-sm font-label-sm text-secondary mb-1">Agreement Ratio</div>
+<div class="text-[32px] font-headline-lg font-bold text-on-surface leading-none">1.02</div>
+</div>
+<div>
+<div class="text-label-sm font-label-sm text-secondary mb-1">Median</div>
+<div class="text-headline-md font-headline-md text-on-surface leading-none">0.98</div>
+</div>
+<div class="flex-1 text-right">
+<div class="text-label-sm font-label-sm text-secondary mb-1">Sample Count</div>
+<div class="text-body-md font-body-md text-on-surface font-semibold">1,450</div>
+</div>
+</div>
+</div>
+<div class="col-span-1 md:col-span-4 row-span-1 bg-surface-container-lowest rounded-lg border border-outline-variant/50 p-container-margin shadow-[0_1px_3px_rgba(0,0,0,0.05),_0_1px_2px_rgba(0,0,0,0.03)] flex flex-col gap-stack-default">
+<div class="flex items-center gap-2 text-on-surface border-b border-outline-variant/30 pb-2">
+<span class="material-symbols-outlined text-secondary">block</span>
+<h2 class="text-headline-md font-headline-md">Abstain Reasons</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+<div class="flex items-center justify-between p-3 rounded bg-surface-bright border border-outline-variant/20 hover:border-outline-variant/50 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-label-sm font-bold text-on-surface-variant">1</div>
+<span class="text-body-md font-body-md text-on-surface font-medium">Data Missing</span>
+</div>
+<span class="bg-primary/10 text-primary px-2 py-1 rounded text-label-sm font-label-sm font-semibold">42%</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded bg-surface-bright border border-outline-variant/20 hover:border-outline-variant/50 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-label-sm font-bold text-on-surface-variant">2</div>
+<span class="text-body-md font-body-md text-on-surface font-medium">Ambiguous Query</span>
+</div>
+<span class="bg-secondary/10 text-secondary px-2 py-1 rounded text-label-sm font-label-sm font-semibold">28%</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded bg-surface-bright border border-outline-variant/20 hover:border-outline-variant/50 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-label-sm font-bold text-on-surface-variant">3</div>
+<span class="text-body-md font-body-md text-on-surface font-medium">Confidence Too Low</span>
+</div>
+<span class="bg-secondary/10 text-secondary px-2 py-1 rounded text-label-sm font-label-sm font-semibold">15%</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

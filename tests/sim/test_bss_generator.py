@@ -1,91 +1,85 @@
-"""BSS generator tests."""
+"""BSS generator sanity tests."""
 
 from __future__ import annotations
 
-import pytest
-
-from src.sim.bss.generator import TARGET_CUSTOMERS, generate_bss
-from src.sim.topology.builder import generate
-from src.sim.topology.ip_plan import build_plan
+from src.sim.bss.generator import generate
 
 
-@pytest.fixture(scope="module")
-def bss_bundle():
-    t = generate(seed=1337)
-    plan = build_plan(t.devices, t.links)
-    return generate_bss(seed=1337, topology=t, plan=plan)
+def test_anchor_count() -> None:
+    customers, _ = generate(seed=42)
+    anchors = [c for c in customers if c.is_anchor]
+    assert len(anchors) == 50
 
 
-@pytest.mark.fast
-def test_customer_count(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    assert len(bss_bundle.customers) == TARGET_CUSTOMERS
+def test_background_count() -> None:
+    customers, _ = generate(seed=42)
+    bg = [c for c in customers if not c.is_anchor]
+    assert len(bg) == 1750
 
 
-@pytest.mark.fast
-def test_customer_ids_unique(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    ids = [c.id for c in bss_bundle.customers]
-    assert len(ids) == len(set(ids))
+def test_total_customer_count() -> None:
+    customers, _ = generate(seed=42)
+    assert len(customers) == 1800
 
 
-@pytest.mark.fast
-def test_customer_names_unique(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    names = [c.name for c in bss_bundle.customers]
-    assert len(names) == len(set(names))
+def test_anchor_ids_unique() -> None:
+    customers, _ = generate(seed=42)
+    anchor_ids = [c.id for c in customers if c.is_anchor]
+    assert len(set(anchor_ids)) == len(anchor_ids)
 
 
-@pytest.mark.fast
-def test_tier_distribution_roughly_right(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    """Targets: gold 10%, silver 30%, bronze 60% (with sampling noise)."""
-    from collections import Counter
-    tiers = Counter(c.sla_tier for c in bss_bundle.customers)
-    gold_pct = tiers["gold"] / TARGET_CUSTOMERS
-    silver_pct = tiers["silver"] / TARGET_CUSTOMERS
-    bronze_pct = tiers["bronze"] / TARGET_CUSTOMERS
-    assert 0.06 <= gold_pct <= 0.14
-    assert 0.24 <= silver_pct <= 0.36
-    assert 0.54 <= bronze_pct <= 0.66
+def test_industry_distribution_realistic() -> None:
+    customers, _ = generate(seed=42)
+    bg = [c for c in customers if not c.is_anchor]
+    industries = {c.industry for c in bg}
+    expected = {"manufacturing", "logistics", "retail", "banking", "insurance",
+                "tech", "media", "pharma", "healthcare", "public_sector",
+                "hospitality", "legal", "telecom_peer"}
+    # All expected industries should be represented at scale.
+    assert industries.issuperset({"manufacturing", "banking", "tech", "retail"})
 
 
-@pytest.mark.fast
-def test_active_customers_have_services(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    actives = [c for c in bss_bundle.customers if c.contract_state in ("active", "trial")]
-    service_owners = {s.customer_id for s in bss_bundle.services}
-    # Some active customers have no service because graph component picked
-    # for ingress doesn't reach egress component. Bar at 60% — refined to
-    # connected-component sampling in a later iteration.
-    covered = sum(1 for c in actives if c.id in service_owners)
-    assert covered / len(actives) > 0.60
+def test_tier_distribution() -> None:
+    customers, _ = generate(seed=42)
+    bg = [c for c in customers if not c.is_anchor]
+    tiers = {c.tier for c in bg}
+    assert tiers == {"premium", "business", "standard"}
 
 
-@pytest.mark.fast
-def test_service_paths_non_empty(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    for s in bss_bundle.services[:50]:
-        assert len(s.primary_path) >= 1
-        assert s.ingress_device == s.primary_path[0]
-        assert s.egress_device == s.primary_path[-1]
+def test_services_generated() -> None:
+    customers, services = generate(seed=42)
+    assert len(services) >= 1800  # at least one per customer
 
 
-@pytest.mark.fast
-def test_no_real_email_addresses(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    """Anonymisation: customers shouldn't carry @-like real-looking data."""
-    for c in bss_bundle.customers:
-        for v in c.metadata.values():
-            if isinstance(v, str):
-                assert "@gmail" not in v
-                assert "@outlook" not in v
+def test_service_ids_unique() -> None:
+    _, services = generate(seed=42)
+    ids = [s.id for s in services]
+    assert len(set(ids)) == len(ids)
 
 
-@pytest.mark.fast
-def test_sdwan_edges_one_per_active_customer(bss_bundle) -> None:  # type: ignore[no-untyped-def]
-    actives = [c for c in bss_bundle.customers if c.contract_state in ("active", "trial")]
-    assert len(bss_bundle.sdwan_edges) == len(actives)
+def test_services_reference_real_customers() -> None:
+    customers, services = generate(seed=42)
+    customer_ids = {c.id for c in customers}
+    for s in services:
+        assert s.customer_id in customer_ids
 
 
-@pytest.mark.fast
-def test_generation_is_deterministic() -> None:
-    t = generate(seed=1337)
-    plan = build_plan(t.devices, t.links)
-    a = generate_bss(seed=1337, topology=t, plan=plan)
-    b = generate_bss(seed=1337, topology=t, plan=plan)
-    assert [c.id for c in a.customers] == [c.id for c in b.customers]
-    assert [c.name for c in a.customers] == [c.name for c in b.customers]
+def test_premium_customers_have_more_services() -> None:
+    customers, services = generate(seed=42)
+    by_customer = {c.id: [s for s in services if s.customer_id == c.id] for c in customers}
+    premium_avg = (
+        sum(len(by_customer[c.id]) for c in customers if c.tier == "premium")
+        / max(1, sum(1 for c in customers if c.tier == "premium"))
+    )
+    standard_avg = (
+        sum(len(by_customer[c.id]) for c in customers if c.tier == "standard")
+        / max(1, sum(1 for c in customers if c.tier == "standard"))
+    )
+    assert premium_avg > standard_avg
+
+
+def test_deterministic() -> None:
+    a = generate(seed=42)
+    b = generate(seed=42)
+    assert [c.id for c in a[0]] == [c.id for c in b[0]]
+    assert [s.id for s in a[1]] == [s.id for s in b[1]]

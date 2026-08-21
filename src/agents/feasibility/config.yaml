@@ -1,0 +1,14 @@
+name: feasibility
+description: |
+  Consolidated pre-sales + capacity + planning brain (2026-08-10). Handles feasibility
+  verdicts, sellable-bandwidth queries, path lookups, and upgrade-roadmap planning in one
+  agent with hard verdict rules (sellable<demand→HOLD, Schrems blocks→REFUSE).
+intent_keywords: [
+  feasible, feasibility, sell, sellable, selling, sold, can, sale, quote,
+  bandwidth, capacity, inventory, headroom,
+  path, paths, route, routing, shortest,
+  plan, planning, upgrade, upgrading, upgraded, upgrades, roadmap,
+  capex, budget, forecast, over-utilised, over-utilized, overutilized,
+]
+tool_cap: 18
+abstain_floor: 2

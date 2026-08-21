@@ -1,38 +1,34 @@
-"""Historian read endpoints — proxy to Ingest."""
+"""Twin historian read routes."""
 
 from __future__ import annotations
 
+from dataclasses import asdict
+from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter
 
-from src.twin.historian import fetch_history, fetch_slope
+from src.twin.store.historian import link_avg_utilization, query_link
 
-router = APIRouter(prefix="/historian", tags=["twin", "historian"])
-
-
-@router.get("/{device}/{metric}")
-async def history(
-    device: str,
-    metric: str,
-    limit: int = Query(default=1024, ge=1, le=10_000),  # noqa: B008
-) -> dict[str, Any]:
-    try:
-        return await fetch_history(device, metric, limit=limit)
-    except Exception as e:
-        raise HTTPException(502, {"error": "ingest_unreachable", "detail": str(e)}) from e
+router = APIRouter(prefix="/twin/historian", tags=["twin", "historian"])
 
 
-@router.get("/{device}/slope/{metric}")
-async def slope(
-    device: str,
-    metric: str,
-    window: int = Query(default=3600, ge=60, le=86400),  # noqa: B008
-) -> dict[str, Any]:
-    try:
-        return await fetch_slope(device, metric, window=window)
-    except Exception as e:
-        raise HTTPException(502, {"error": "ingest_unreachable", "detail": str(e)}) from e
+@router.get("/link/{link_id}/samples")
+def link_samples(
+    link_id: str, counter: str | None = None,
+    start: str | None = None, end: str | None = None,
+    limit: int = 1000,
+) -> list[dict[str, Any]]:
+    s_dt = datetime.fromisoformat(start) if start else None
+    e_dt = datetime.fromisoformat(end) if end else None
+    samples = query_link(link_id, counter=counter, start=s_dt, end=e_dt)
+    return [asdict(s) for s in samples[:limit]]
 
 
-__all__ = ["router"]
+@router.get("/link/{link_id}/avg-utilization")
+def link_avg(link_id: str, days: int = 30) -> dict[str, Any]:
+    return {
+        "link_id": link_id,
+        "window_days": days,
+        "avg_utilization_pct": link_avg_utilization(link_id, days=days),
+    }

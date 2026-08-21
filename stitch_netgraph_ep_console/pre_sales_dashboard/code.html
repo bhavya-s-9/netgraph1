@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pre-Sales Dashboard - Netgraph EP Console</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config from Brand Anchors -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#eeeeee",
+                    "primary-fixed": "#ffdbc9",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#f9f9f9",
+                    "surface-variant": "#e2e2e2",
+                    "on-error-container": "#93000a",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed-variant": "#004b73",
+                    "on-secondary-container": "#58646d",
+                    "inverse-on-surface": "#f1f1f1",
+                    "secondary": "#546069",
+                    "tertiary-fixed-dim": "#93ccff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed-variant": "#3c4851",
+                    "surface-dim": "#dadada",
+                    "on-tertiary-container": "#003a5b",
+                    "secondary-fixed": "#d8e4ef",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f9f9f9",
+                    "on-surface-variant": "#584235",
+                    "on-secondary-fixed": "#111d25",
+                    "inverse-surface": "#2f3131",
+                    "secondary-fixed-dim": "#bcc8d3",
+                    "on-surface": "#1a1c1c",
+                    "primary-container": "#ff7900",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#321200",
+                    "outline-variant": "#e0c0af",
+                    "surface-container-highest": "#e2e2e2",
+                    "on-tertiary-fixed": "#001d31",
+                    "surface-tint": "#9a4600",
+                    "surface": "#f9f9f9",
+                    "tertiary-fixed": "#cce5ff",
+                    "outline": "#8c7263",
+                    "secondary-container": "#d5e1ec",
+                    "on-primary-fixed-variant": "#753400",
+                    "on-primary-container": "#5c2700",
+                    "surface-container-low": "#f3f3f3",
+                    "on-primary": "#ffffff",
+                    "surface-container-high": "#e8e8e8",
+                    "tertiary-container": "#00a8fc",
+                    "inverse-primary": "#ffb68c",
+                    "primary-fixed-dim": "#ffb68c",
+                    "primary": "#9a4600",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#006398",
+                    "on-background": "#1a1c1c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-default": "12px",
+                    "cell-padding-x": "12px",
+                    "container-margin": "24px",
+                    "stack-compact": "4px",
+                    "gutter": "16px",
+                    "cell-padding-y": "8px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter", "sans-serif"],
+                    "body-md": ["Inter", "sans-serif"],
+                    "headline-lg": ["Inter", "sans-serif"],
+                    "body-sm": ["Inter", "sans-serif"],
+                    "label-sm": ["Inter", "sans-serif"],
+                    "mono-data": ["monospace"],
+                    "label-md": ["Inter", "sans-serif"]
+            },
+            "fontSize": {
+                    "headline-md": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500"}],
+                    "mono-data": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Base typography setup */
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom scrollbar for dense areas */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #dadada; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #bcc8d3; }
+
+        /* Tile utility */
+        .dashboard-tile {
+            background-color: var(--color-surface-container-lowest, #ffffff);
+            border-radius: 0.5rem; /* lg */
+            border: 1px solid var(--color-surface-variant, #e2e2e2);
+            padding: 16px; /* gutter */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body class="bg-surface-container min-h-screen flex flex-col text-on-surface antialiased">
+<!-- Global TopNavBar -->
+<nav class="bg-inverse-surface dark:bg-inverse-surface docked full-width top-0 sticky border-b border-outline-variant shadow-sm transition-all duration-200 ease-in-out flex justify-between items-center w-full px-container-margin h-16 z-50">
+<div class="flex items-center gap-6">
+<span class="text-headline-md font-headline-md font-extrabold text-primary dark:text-primary-container">Netgraph EP Console</span>
+<div class="flex gap-4">
+<a class="text-primary border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">Pre-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded font-label-md text-label-md" href="#">What-If + Planning</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded font-label-md text-label-md" href="#">Post-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded font-label-md text-label-md" href="#">Trust</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded font-label-md text-label-md" href="#">Health</a>
+</div>
+</div>
+<div class="flex items-center gap-4 text-primary dark:text-primary-fixed">
+<button class="hover:bg-surface-variant/10 p-1 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="hover:bg-surface-variant/10 p-1 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant ml-2">
+<img alt="Operator Profile" class="w-full h-full object-cover" data-alt="A small, circular avatar portrait of a professional operator in a control room setting, well-lit and formal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUh6Vs2Sk5K4nR1q9liv6X8L1f67wepavV7e4ZfbU2KJjAfpIiTuGWBVQI6wwaeRiJdF_X3v-G1q-s9jEEEbEIG0AZIplzDckK5drHAzDtja3Kl8gcehjX7JQz7mvD_UwXvi7IzbsQLYScTAITWj0M0-w84p5Oq-xxzTDGUeX65gjGQmMOLhahAPiWZamcWKSRM8e1TmPNCP8LW53rm7U9roMmbWB527Wqvw8YKA6Qnlpx8bwypfSJW-tiC-gdqJ_iNo-NU6XFnAAx"/>
+</div>
+</div>
+</nav>
+<!-- Sub TopNavBar -->
+<nav class="bg-surface dark:bg-surface-dim full-width border-b border-outline-variant bg-surface flat no shadows transition-opacity duration-150 flex items-center gap-stack-default w-full px-container-margin h-12 z-40">
+<a class="text-primary border-b-2 border-primary font-semibold font-label-md text-label-md h-full flex items-center px-2" href="#">Dashboard</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container font-label-md text-label-md h-full flex items-center px-2" href="#">Chat</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container font-label-md text-label-md h-full flex items-center px-2" href="#">Topology</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container font-label-md text-label-md h-full flex items-center px-2" href="#">Changes</a>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-[1920px] mx-auto p-container-margin flex flex-col gap-gutter">
+<!-- Header -->
+<header class="flex flex-col gap-1 mb-2">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Pre-Sales</h1>
+<p class="font-body-md text-body-md text-secondary">Can I sell this deal? Feasibility metrics and regional snapshots.</p>
+</header>
+<!-- Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-gutter auto-rows-[minmax(180px,auto)]">
+<!-- Tile 1: Catalog Highlights (Span 3) -->
+<div class="dashboard-tile col-span-1 md:col-span-2 lg:col-span-3">
+<h2 class="font-label-md text-label-md text-secondary uppercase tracking-wider mb-stack-default flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">inventory_2</span>
+                    Catalog Highlights
+                </h2>
+<div class="flex flex-col justify-around flex-1 gap-2">
+<div class="flex justify-between items-center bg-surface p-2 rounded border border-surface-variant">
+<span class="font-body-sm text-body-sm text-on-surface">SD-WAN Nodes</span>
+<span class="font-mono-data text-mono-data font-bold text-primary">1,402</span>
+</div>
+<div class="flex justify-between items-center bg-surface p-2 rounded border border-surface-variant">
+<span class="font-body-sm text-body-sm text-on-surface">Cloud Connect</span>
+<span class="font-mono-data text-mono-data font-bold text-primary">845</span>
+</div>
+<div class="flex justify-between items-center bg-surface p-2 rounded border border-surface-variant">
+<span class="font-body-sm text-body-sm text-on-surface">Managed Firewall</span>
+<span class="font-mono-data text-mono-data font-bold text-primary">2,110</span>
+</div>
+</div>
+</div>
+<!-- Tile 2: Open Customer Asks (Span 5, Row span 2) -->
+<div class="dashboard-tile col-span-1 md:col-span-4 lg:col-span-5 row-span-2">
+<div class="flex justify-between items-center mb-stack-default">
+<h2 class="font-label-md text-label-md text-secondary uppercase tracking-wider flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">forum</span>
+                        Open Customer Asks
+                    </h2>
+<span class="bg-primary-container/10 text-primary px-2 py-0.5 rounded-full font-label-sm text-label-sm">5 Active</span>
+</div>
+<div class="flex-1 overflow-y-auto pr-2 flex flex-col">
+<!-- Item 1 -->
+<div class="py-3 border-b border-surface-variant flex gap-3 items-start group hover:bg-surface-bright transition-colors rounded px-2 -mx-2">
+<div class="w-2 h-2 rounded-full bg-error mt-1.5 flex-shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface truncate">Project Phoenix - Global SD-WAN</span>
+<span class="font-mono-data text-mono-data text-secondary text-[10px]">10:42Z</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary truncate">Require feasibility for 40 sites in restricted APAC regions.</p>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="py-3 border-b border-surface-variant flex gap-3 items-start group hover:bg-surface-bright transition-colors rounded px-2 -mx-2">
+<div class="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface truncate">Stark Ind. Cloud Ramp</span>
+<span class="font-mono-data text-mono-data text-secondary text-[10px]">09:15Z</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary truncate">AWS Direct Connect capacity check in Frankfurt.</p>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="py-3 border-b border-surface-variant flex gap-3 items-start group hover:bg-surface-bright transition-colors rounded px-2 -mx-2">
+<div class="w-2 h-2 rounded-full bg-tertiary mt-1.5 flex-shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface truncate">Wayne Ent. Backbone Upgrade</span>
+<span class="font-mono-data text-mono-data text-secondary text-[10px]">08:30Z</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary truncate">10G vs 100G pricing delta for NY to LDN link.</p>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="py-3 border-b border-surface-variant flex gap-3 items-start group hover:bg-surface-bright transition-colors rounded px-2 -mx-2">
+<div class="w-2 h-2 rounded-full bg-error mt-1.5 flex-shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface truncate">Acme Corp Last Mile</span>
+<span class="font-mono-data text-mono-data text-secondary text-[10px]">Yesterday</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary truncate">Urgent: Fiber build costs for rural manufacturing plant.</p>
+</div>
+</div>
+<!-- Item 5 -->
+<div class="py-3 flex gap-3 items-start group hover:bg-surface-bright transition-colors rounded px-2 -mx-2">
+<div class="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface truncate">Globex Security Overlay</span>
+<span class="font-mono-data text-mono-data text-secondary text-[10px]">Yesterday</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary truncate">Firewall sizing and licensing model clarification.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Tile 4: POPs by Region (Span 4) -->
+<div class="dashboard-tile col-span-1 md:col-span-2 lg:col-span-4 relative overflow-hidden">
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
+<h2 class="font-label-md text-label-md text-secondary uppercase tracking-wider mb-stack-default flex items-center gap-2 relative z-10">
+<span class="material-symbols-outlined text-[16px]">public</span>
+                    POPs by Region
+                </h2>
+<div class="grid grid-cols-3 gap-2 flex-1 relative z-10">
+<div class="bg-surface border border-surface-variant rounded p-3 flex flex-col justify-center items-center">
+<span class="font-label-sm text-label-sm text-secondary mb-1">EMEA</span>
+<span class="font-headline-lg text-headline-lg text-on-surface">142</span>
+<span class="font-mono-data text-[10px] text-tertiary mt-1">+3 this Q</span>
+</div>
+<div class="bg-surface border border-surface-variant rounded p-3 flex flex-col justify-center items-center">
+<span class="font-label-sm text-label-sm text-secondary mb-1">APAC</span>
+<span class="font-headline-lg text-headline-lg text-on-surface">86</span>
+<span class="font-mono-data text-[10px] text-tertiary mt-1">+1 this Q</span>
+</div>
+<div class="bg-surface border border-surface-variant rounded p-3 flex flex-col justify-center items-center">
+<span class="font-label-sm text-label-sm text-secondary mb-1">AMER</span>
+<span class="font-headline-lg text-headline-lg text-on-surface">114</span>
+<span class="font-mono-data text-[10px] text-secondary mt-1">Stable</span>
+</div>
+</div>
+</div>
+<!-- Tile 3: Feasibility Verdicts (Span 7) -->
+<div class="dashboard-tile col-span-1 md:col-span-4 lg:col-span-7">
+<div class="flex justify-between items-center mb-stack-default">
+<h2 class="font-label-md text-label-md text-secondary uppercase tracking-wider flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">fact_check</span>
+                        Recent Feasibility Verdicts
+                    </h2>
+<button class="font-label-sm text-label-sm text-primary hover:underline">View All</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-surface-variant">
+<th class="py-2 px-1 font-label-sm text-label-sm text-secondary font-medium">Deal ID</th>
+<th class="py-2 px-1 font-label-sm text-label-sm text-secondary font-medium">Customer</th>
+<th class="py-2 px-1 font-label-sm text-label-sm text-secondary font-medium">Product</th>
+<th class="py-2 px-1 font-label-sm text-label-sm text-secondary font-medium text-right">Verdict</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm">
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="py-2 px-1 font-mono-data text-mono-data text-secondary">DL-9921</td>
+<td class="py-2 px-1 text-on-surface font-medium">Massive Dynamic</td>
+<td class="py-2 px-1 text-secondary">Global MPLS</td>
+<td class="py-2 px-1 text-right">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-tertiary/10 text-tertiary border border-tertiary/20">
+                                        Approved
+                                    </span>
+</td>
+</tr>
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="py-2 px-1 font-mono-data text-mono-data text-secondary">DL-9945</td>
+<td class="py-2 px-1 text-on-surface font-medium">Soylent Corp</td>
+<td class="py-2 px-1 text-secondary">SD-WAN Overlay</td>
+<td class="py-2 px-1 text-right">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary border border-primary/20">
+                                        Review Required
+                                    </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="py-2 px-1 font-mono-data text-mono-data text-secondary">DL-9980</td>
+<td class="py-2 px-1 text-on-surface font-medium">Initech</td>
+<td class="py-2 px-1 text-secondary">Dark Fiber</td>
+<td class="py-2 px-1 text-right">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-error/10 text-error border border-error/20">
+                                        Unfeasible
+                                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Tile 5: Sellable Inventory (Span 5) -->
+<div class="dashboard-tile col-span-1 md:col-span-2 lg:col-span-5">
+<h2 class="font-label-md text-label-md text-secondary uppercase tracking-wider mb-stack-default flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">battery_charging_full</span>
+                    Critical Sellable Inventory
+                </h2>
+<div class="flex flex-col gap-4 flex-1 justify-center">
+<!-- Progress Bar 1 -->
+<div>
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface">Transatlantic Wavelengths (100G)</span>
+<span class="font-mono-data text-mono-data text-secondary">82%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 82%"></div>
+</div>
+<p class="font-label-sm text-label-sm text-secondary mt-1">18 ports remaining</p>
+</div>
+<!-- Progress Bar 2 -->
+<div>
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface">Equinix FR5 Cross-Connects</span>
+<span class="font-mono-data text-mono-data text-secondary">45%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-tertiary rounded-full" style="width: 45%"></div>
+</div>
+<p class="font-label-sm text-label-sm text-secondary mt-1">Abundant capacity</p>
+</div>
+<!-- Progress Bar 3 -->
+<div>
+<div class="flex justify-between items-baseline mb-1">
+<span class="font-label-md text-label-md text-on-surface">Edge Compute Nodes (APAC)</span>
+<span class="font-mono-data text-mono-data text-error">94%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 94%"></div>
+</div>
+<p class="font-label-sm text-label-sm text-error mt-1">Critical threshold reached</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

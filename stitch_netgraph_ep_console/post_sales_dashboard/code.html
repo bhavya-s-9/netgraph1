@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Post-Sales Dashboard - Netgraph EP Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#eeeeee",
+                    "primary-fixed": "#ffdbc9",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#f9f9f9",
+                    "surface-variant": "#e2e2e2",
+                    "on-error-container": "#93000a",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed-variant": "#004b73",
+                    "on-secondary-container": "#58646d",
+                    "inverse-on-surface": "#f1f1f1",
+                    "secondary": "#546069",
+                    "tertiary-fixed-dim": "#93ccff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed-variant": "#3c4851",
+                    "surface-dim": "#dadada",
+                    "on-tertiary-container": "#003a5b",
+                    "secondary-fixed": "#d8e4ef",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f9f9f9",
+                    "on-surface-variant": "#584235",
+                    "on-secondary-fixed": "#111d25",
+                    "inverse-surface": "#2f3131",
+                    "secondary-fixed-dim": "#bcc8d3",
+                    "on-surface": "#1a1c1c",
+                    "primary-container": "#ff7900",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#321200",
+                    "outline-variant": "#e0c0af",
+                    "surface-container-highest": "#e2e2e2",
+                    "on-tertiary-fixed": "#001d31",
+                    "surface-tint": "#9a4600",
+                    "surface": "#f9f9f9",
+                    "tertiary-fixed": "#cce5ff",
+                    "outline": "#8c7263",
+                    "secondary-container": "#d5e1ec",
+                    "on-primary-fixed-variant": "#753400",
+                    "on-primary-container": "#5c2700",
+                    "surface-container-low": "#f3f3f3",
+                    "on-primary": "#ffffff",
+                    "surface-container-high": "#e8e8e8",
+                    "tertiary-container": "#00a8fc",
+                    "inverse-primary": "#ffb68c",
+                    "primary-fixed-dim": "#ffb68c",
+                    "primary": "#9a4600",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#006398",
+                    "on-background": "#1a1c1c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-default": "12px",
+                    "cell-padding-x": "12px",
+                    "container-margin": "24px",
+                    "stack-compact": "4px",
+                    "gutter": "16px",
+                    "cell-padding-y": "8px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "mono-data": ["monospace"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500"}],
+                    "mono-data": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .tile-shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03); }
+        .tile-border { border: 1px solid #e0e0e0; }
+        .badge-error { background-color: rgba(186, 26, 26, 0.12); color: #ba1a1a; }
+        .badge-warning { background-color: rgba(255, 121, 0, 0.12); color: #9a4600; }
+        .badge-success { background-color: rgba(0, 99, 152, 0.12); color: #006398; } /* Using tertiary as generic success for this palette */
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col">
+<!-- Global TopNavBar -->
+<nav class="bg-inverse-surface text-primary docked full-width top-0 sticky z-50 border-b border-outline-variant shadow-sm flex justify-between items-center w-full px-container-margin h-16 transition-all duration-200 ease-in-out">
+<div class="flex items-center gap-6">
+<div class="text-headline-md font-headline-md font-extrabold text-primary">
+                Netgraph EP Console
+            </div>
+<div class="hidden md:flex gap-6 h-full items-end">
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 text-label-md font-label-md px-2 py-4" href="#">Pre-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 text-label-md font-label-md px-2 py-4" href="#">What-If + Planning</a>
+<a class="text-primary border-b-2 border-primary pb-1 text-label-md font-label-md px-2 py-4" href="#">Post-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 text-label-md font-label-md px-2 py-4" href="#">Trust</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 text-label-md font-label-md px-2 py-4" href="#">Health</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded hover:bg-surface-variant/10">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary p-1 rounded hover:bg-surface-variant/10">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden">
+<img alt="Operator Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCA3Hw1FvpIQtNN2sIjWXOHTiggdIrv3pSk1ayhBBTCQRNgeu-z0dzbOtcq2PvRXRNDqO1edDclGS-TkXncBjvt6fe9tLJSZiOXB2xG7JTcV5k0WJGYz34uWKuFrgPyEy8LZV8ZklLNqm0de3RgaaCYiD71MEK-OZqZWFFLvUdtD0S5bH7A0QxSE5jRFMEwsEqK0azYggVjN5Rymy5oyFayvTGjmc0KoEFtKPiGt5FUea5t2csS3C_6JH9XnqqDv51HRONwrfRAtiHg"/>
+</div>
+</div>
+</nav>
+<!-- Sub Nav -->
+<nav class="bg-surface text-primary full-width border-b border-outline-variant flex items-center gap-stack-default w-full px-container-margin h-12 transition-opacity duration-150">
+<a class="text-primary border-b-2 border-primary font-semibold hover:text-primary-container text-label-md font-label-md h-full flex items-center px-2" href="#">Dashboard</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container text-label-md font-label-md h-full flex items-center px-2" href="#">Chat</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container text-label-md font-label-md h-full flex items-center px-2" href="#">Topology</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container text-label-md font-label-md h-full flex items-center px-2" href="#">Changes</a>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-container-margin w-full max-w-[1920px] mx-auto flex flex-col gap-gutter">
+<!-- Header -->
+<header class="flex justify-between items-end mb-4">
+<div>
+<h1 class="text-headline-lg font-headline-lg text-on-surface mb-1">Post-Sales</h1>
+<p class="text-body-md font-body-md text-secondary">Something broke. Fix it before SLA breach. Live network status.</p>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full tile-border shadow-sm">
+<div class="w-2 h-2 rounded-full bg-error animate-pulse"></div>
+<span class="text-label-sm font-label-sm text-secondary">Live, polls every 15s</span>
+</div>
+</header>
+<!-- Dense Tile Grid -->
+<div class="grid grid-cols-12 gap-gutter auto-rows-min">
+<!-- Active Incidents -->
+<div class="col-span-12 lg:col-span-4 bg-surface-container-lowest rounded-lg tile-border tile-shadow p-[16px] flex flex-col gap-stack-default">
+<h2 class="text-headline-md font-headline-md text-on-surface flex justify-between items-center border-b border-surface-variant pb-2">
+                    Active Incidents
+                    <span class="material-symbols-outlined text-error">warning</span>
+</h2>
+<div class="text-[48px] leading-none font-bold text-error tracking-tighter my-2">
+                    12
+                </div>
+<div class="flex flex-col gap-stack-compact">
+<div class="flex justify-between items-center p-2 bg-surface-bright rounded text-body-sm font-body-sm border border-surface-variant border-l-2 border-l-error">
+<span class="font-mono-data">INC-9921</span>
+<span class="text-secondary truncate w-32">BGP Flap AMS-01</span>
+<span class="badge-error px-2 py-0.5 rounded text-label-sm font-label-sm">CRITICAL</span>
+</div>
+<div class="flex justify-between items-center p-2 bg-surface-bright rounded text-body-sm font-body-sm border border-surface-variant border-l-2 border-l-error">
+<span class="font-mono-data">INC-9918</span>
+<span class="text-secondary truncate w-32">Optic Degrade PAR-04</span>
+<span class="badge-error px-2 py-0.5 rounded text-label-sm font-label-sm">CRITICAL</span>
+</div>
+<div class="flex justify-between items-center p-2 bg-surface-bright rounded text-body-sm font-body-sm border border-surface-variant border-l-2 border-l-primary-container">
+<span class="font-mono-data">INC-9905</span>
+<span class="text-secondary truncate w-32">Latency Spike LON-02</span>
+<span class="badge-warning px-2 py-0.5 rounded text-label-sm font-label-sm">HIGH</span>
+</div>
+</div>
+</div>
+<!-- Services Exposed to SLA -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-lg tile-border tile-shadow p-[16px] flex flex-col gap-stack-default">
+<h2 class="text-headline-md font-headline-md text-on-surface border-b border-surface-variant pb-2">Services Exposed to SLA</h2>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-body-sm font-body-sm">
+<thead>
+<tr class="bg-surface-container-low text-label-md font-label-md text-secondary border-b border-surface-variant">
+<th class="py-[8px] px-cell-padding-x font-semibold">Service ID</th>
+<th class="py-[8px] px-cell-padding-x font-semibold">Customer</th>
+<th class="py-[8px] px-cell-padding-x font-semibold">Impacted Node</th>
+<th class="py-[8px] px-cell-padding-x font-semibold text-right">Time to Breach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-surface-variant hover:bg-[#f9f9f9]">
+<td class="py-[8px] px-cell-padding-x font-mono-data">SRV-08A-92</td>
+<td class="py-[8px] px-cell-padding-x">Acme Corp Global</td>
+<td class="py-[8px] px-cell-padding-x">RTR-AMS-CORE-01</td>
+<td class="py-[8px] px-cell-padding-x text-right text-error font-bold font-mono-data">00:14:22</td>
+</tr>
+<tr class="border-b border-surface-variant hover:bg-[#f9f9f9]">
+<td class="py-[8px] px-cell-padding-x font-mono-data">SRV-11B-44</td>
+<td class="py-[8px] px-cell-padding-x">FinTech Secure</td>
+<td class="py-[8px] px-cell-padding-x">SW-LON-AGG-04</td>
+<td class="py-[8px] px-cell-padding-x text-right text-error font-bold font-mono-data">00:45:10</td>
+</tr>
+<tr class="border-b border-surface-variant hover:bg-[#f9f9f9]">
+<td class="py-[8px] px-cell-padding-x font-mono-data">SRV-02C-19</td>
+<td class="py-[8px] px-cell-padding-x">MediaStream Inc</td>
+<td class="py-[8px] px-cell-padding-x">RTR-PAR-EDGE-02</td>
+<td class="py-[8px] px-cell-padding-x text-right text-primary-container font-mono-data">02:15:00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Mitigation Proposals -->
+<div class="col-span-12 lg:col-span-6 bg-surface-container-lowest rounded-lg tile-border tile-shadow p-[16px] flex flex-col gap-stack-default">
+<h2 class="text-headline-md font-headline-md text-on-surface border-b border-surface-variant pb-2">Mitigation Proposals</h2>
+<div class="flex flex-col gap-stack-default">
+<div class="border border-surface-variant rounded p-3 bg-surface-bright flex flex-col gap-2">
+<div class="flex justify-between items-start">
+<div>
+<div class="text-label-md font-label-md text-on-surface mb-1">Reroute AMS-01 Traffic via FRA-02</div>
+<div class="text-label-sm font-label-sm text-secondary font-mono-data">Target: INC-9921 | Confidence: 94%</div>
+</div>
+<span class="badge-success px-2 py-0.5 rounded text-label-sm font-label-sm">READY</span>
+</div>
+<div class="flex gap-2 justify-end mt-2">
+<button class="px-4 py-1.5 border border-outline text-primary rounded text-label-md font-label-md hover:bg-surface-variant/10">Reject</button>
+<button class="px-4 py-1.5 bg-primary-container text-on-primary-container rounded text-label-md font-label-md hover:bg-primary/90">Approve Push</button>
+</div>
+</div>
+<div class="border border-surface-variant rounded p-3 bg-surface-bright flex flex-col gap-2 opacity-75">
+<div class="flex justify-between items-start">
+<div>
+<div class="text-label-md font-label-md text-on-surface mb-1">Isolate Port gi0/0/4 on SW-LON-04</div>
+<div class="text-label-sm font-label-sm text-secondary font-mono-data">Target: INC-9905 | Confidence: 60%</div>
+</div>
+<span class="badge-warning px-2 py-0.5 rounded text-label-sm font-label-sm">ANALYZING</span>
+</div>
+<div class="flex gap-2 justify-end mt-2">
+<button class="px-4 py-1.5 border border-outline text-primary rounded text-label-md font-label-md hover:bg-surface-variant/10" disabled="">Reject</button>
+<button class="px-4 py-1.5 bg-surface-variant text-on-surface-variant rounded text-label-md font-label-md cursor-not-allowed" disabled="">Approve Push</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Push Status -->
+<div class="col-span-12 lg:col-span-6 bg-surface-container-lowest rounded-lg tile-border tile-shadow p-[16px] flex flex-col gap-stack-default">
+<h2 class="text-headline-md font-headline-md text-on-surface border-b border-surface-variant pb-2">Recent Push Status</h2>
+<div class="flex flex-col gap-stack-compact">
+<div class="flex justify-between items-center py-2 border-b border-surface-variant last:border-0">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary">check_circle</span>
+<div>
+<div class="text-body-sm font-body-sm text-on-surface">BGP Policy Update v4.2</div>
+<div class="text-label-sm font-label-sm text-secondary">RTR-FRA-CORE-01</div>
+</div>
+</div>
+<div class="text-right">
+<span class="badge-success px-2 py-0.5 rounded text-label-sm font-label-sm">APPLIED</span>
+<div class="text-label-sm font-label-sm text-secondary mt-1 font-mono-data">2m ago</div>
+</div>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-surface-variant last:border-0">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container animate-spin" style="animation-duration: 3s;">sync</span>
+<div>
+<div class="text-body-sm font-body-sm text-on-surface">VLAN Pruning Script</div>
+<div class="text-label-sm font-label-sm text-secondary">SW-MAD-AGG-02</div>
+</div>
+</div>
+<div class="text-right">
+<span class="badge-warning px-2 py-0.5 rounded text-label-sm font-label-sm">IN PROGRESS</span>
+<div class="text-label-sm font-label-sm text-secondary mt-1 font-mono-data">45s ago</div>
+</div>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-surface-variant last:border-0">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error">error</span>
+<div>
+<div class="text-body-sm font-body-sm text-on-surface">ACL Deny Any Update</div>
+<div class="text-label-sm font-label-sm text-secondary">FW-NYC-EDGE-01</div>
+</div>
+</div>
+<div class="text-right">
+<span class="badge-error px-2 py-0.5 rounded text-label-sm font-label-sm">FAILED</span>
+<div class="text-label-sm font-label-sm text-secondary mt-1 font-mono-data">15m ago</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

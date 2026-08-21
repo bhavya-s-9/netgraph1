@@ -1,0 +1,178 @@
+{
+  "id": "57aacdc6810e",
+  "title": "\"What's the sellable bandwidth on PAR\u2192MAD for standard class",
+  "created_at": 1786349648.7905333,
+  "updated_at": 1786350353.434043,
+  "pinned_agent": null,
+  "turn_count": 24,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "\"What's the sellable bandwidth on PAR\u2192MAD for standard class?",
+      "at": 1786349653.0699031,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Sellable bandwidth \u2014 PAR \u2192 MAD, `standard`\n\n- Max sellable: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: n/a",
+      "at": 1786349660.8965285,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Sellable bandwidth \u2014 PAR \u2192 MAD, `standard`\n\n- Max sellable: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: n/a",
+      "at": 1786349660.9340951,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "top 5 paths between AMS and FRA",
+      "at": 1786349677.6266623,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "Here are the top 5 paths between AMS and FRA:\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n|---|---|---|---|---|---|---|\n| 1 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-02 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | orange, telia | carrier:orange, carrier:telia |\n| 2 | AMS-PE_VPN-01 \u2192 AMS-P-05 \u2192 STO-PE_VPN-01 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-05--AMS-PE_VPN-01--metro--00762` | orange, telia | carrier:orange, carrier:telia |\n| 3 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-03 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | orange, sparkle | carrier:orange, carrier:sparkle |\n| 4 | AMS-PE_VPN-01 \u2192 AMS-P-05 \u2192 STO-PE_INTERNET-03 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-05--AMS-PE_VPN-01--metro--00762` | sparkle, telia | carrier:sparkle, carrier:telia |\n| 5 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-04 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | sparkle | carrier:sparkle |",
+      "at": 1786349694.5800161,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "Here are the top 5 paths between AMS and FRA:\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n|---|---|---|---|---|---|---|\n| 1 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-02 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | orange, telia | carrier:orange, carrier:telia |\n| 2 | AMS-PE_VPN-01 \u2192 AMS-P-05 \u2192 STO-PE_VPN-01 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-05--AMS-PE_VPN-01--metro--00762` | orange, telia | carrier:orange, carrier:telia |\n| 3 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-03 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | orange, sparkle | carrier:orange, carrier:sparkle |\n| 4 | AMS-PE_VPN-01 \u2192 AMS-P-05 \u2192 STO-PE_INTERNET-03 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-05--AMS-PE_VPN-01--metro--00762` | sparkle, telia | carrier:sparkle, carrier:telia |\n| 5 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-04 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | sparkle | carrier:sparkle |",
+      "at": 1786349694.608673,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Which links need upgrading across the network",
+      "at": 1786349719.3063226,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "I do not have a single tool to list all links requiring upgrades across the entire network. However, I can identify bottlenecks and capacity constraints for specific corridors or customers.\n\nTo help you find the links that need upgrading, please provide:\n1. **Specific corridors** you are concerned about (e.g., \"AMS to FRA\").\n2. **Target service classes** or **bandwidth demands** you are trying to accommodate.\n3. **Specific customers** whose services might be hitting capacity limits.\n\nOnce you provide a target, I can run `solver.sellable_bw` or `solver.paths` to pinpoint the exact limiting links.",
+      "at": 1786349723.7584674,
+      "agent_name": "compare",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What breaks if PAR-LIS fiber cuts?",
+      "at": 1786349747.5839193,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "## What breaks if PAR-LIS goes down for 4h?\n\n**No SLA breaches expected at 4h.** MRC at risk: \u20ac0.\n\n### Affected customers (worst-first)\n\n| Customer | Tier | Service | Class | MRC | MTTR | Breach? | Credit exposure | Contract |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |\n\n## Why (technical cascade)\nlink `PAR-LIS` \u2192 0 services \u2192 0 customers \u2192 0 SLA classes\n\n## Reroute survival\nn/a\n\n## Historical context\nno prior incidents",
+      "at": 1786349759.700238,
+      "agent_name": "mitigation",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What are the current faults in the network??",
+      "at": 1786349796.8871715,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "There are 50 recent routing events, all categorized as `ADJCHANGE_DETAIL`. While many are \"Up\" notifications, there are several active \"Down\" faults due to connection collisions.\n\n### Active Routing Faults (Down)\n| Device | Site | Neighbor IP | Severity | Message |\n| :--- | :--- | :--- | :--- | :--- |\n| SAO-VCPE-03 | SAO | 10.209.253.1 | warning | Connection collision |\n| BRU-SDWAN_HUB-01 | BRU | 10.249.127.1 | warning | Connection collision |\n| LIS-VCPE-03 | LIS | 10.183.232.1 | warning | Connection collision |\n| ROM-CE-01 | ROM | 10.125.144.1 | warning | Connection collision |\n| BJG-PE_INTERNET-03 | BJG | 10.144.216.1 | warning | Connection collision |\n| MAR-DDOS_SCRUB-01 | MAR | 10.100.14.1 | warning | Connection collision |\n| TOR-CE-09 | TOR | 10.27.75.1 | warning | Connection collision |\n| CHI-CE-11 | CHI | 10.129.64.1 | warning | Connection collision |\n| MIL-AGG_SW-04 | MIL | 10.64.93.1 | warning | Connection collision |\n| MAN-CE-06 | MAN | 10.82.80.1 | warning | Connection collision |\n| HAM-AGG_SW-02 | HAM | 10.67.165.1 | warning | Connection collision |\n| RUH-PE_INTERNET-01 | RUH | 10.106.176.1 | warning | Connection collision |\n\n**Summary:**\n- **Primary Issue:** Widespread routing adjacency flaps (`ADJCHANGE_DETAIL`).\n- **Top Affected Devices:** `CAI-CE-13` and `MAR-DDOS_SCRUB-01` (2 events each).\n- **Pattern:** Multiple sites reporting \"Connection collision\" errors.",
+      "at": 1786349832.6964338,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "There are 50 recent routing events, all categorized as `ADJCHANGE_DETAIL`. While many are \"Up\" notifications, there are several active \"Down\" faults due to connection collisions.\n\n### Active Routing Faults (Down)\n| Device | Site | Neighbor IP | Severity | Message |\n| :--- | :--- | :--- | :--- | :--- |\n| SAO-VCPE-03 | SAO | 10.209.253.1 | warning | Connection collision |\n| BRU-SDWAN_HUB-01 | BRU | 10.249.127.1 | warning | Connection collision |\n| LIS-VCPE-03 | LIS | 10.183.232.1 | warning | Connection collision |\n| ROM-CE-01 | ROM | 10.125.144.1 | warning | Connection collision |\n| BJG-PE_INTERNET-03 | BJG | 10.144.216.1 | warning | Connection collision |\n| MAR-DDOS_SCRUB-01 | MAR | 10.100.14.1 | warning | Connection collision |\n| TOR-CE-09 | TOR | 10.27.75.1 | warning | Connection collision |\n| CHI-CE-11 | CHI | 10.129.64.1 | warning | Connection collision |\n| MIL-AGG_SW-04 | MIL | 10.64.93.1 | warning | Connection collision |\n| MAN-CE-06 | MAN | 10.82.80.1 | warning | Connection collision |\n| HAM-AGG_SW-02 | HAM | 10.67.165.1 | warning | Connection collision |\n| RUH-PE_INTERNET-01 | RUH | 10.106.176.1 | warning | Connection collision |\n\n**Summary:**\n- **Primary Issue:** Widespread routing adjacency flaps (`ADJCHANGE_DETAIL`).\n- **Top Affected Devices:** `CAI-CE-13` and `MAR-DDOS_SCRUB-01` (2 events each).\n- **Pattern:** Multiple sites reporting \"Connection collision\" errors.",
+      "at": 1786349832.7301414,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What alarms are firing on the LON-FRA corridor right now?",
+      "at": 1786349868.085254,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "No active faults are firing on the LON-FRA corridor; only \"Up\" notifications are present.\n\n### Recent Events\n| Site | Device | Code | Severity | Message |\n| :--- | :--- | :--- | :--- | :--- |\n| LON | `LON-RR-02` | `ADJCHANGE_DETAIL` | notice | neighbor 10.152.243.1 Up |\n| LON | `LON-PE_VPN-05` | `ADJCHANGE_DETAIL` | notice | neighbor 10.60.150.1 Up |\n| LON | `LON-PE_INTERNET-02` | `ADJCHANGE_DETAIL` | notice | neighbor 10.138.100.1 Up |\n| FRA | n/a | n/a | n/a | No recent events |",
+      "at": 1786349882.3648582,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Compare PAR\u2192FRA vs PAR\u2192LON for 20G best_effort",
+      "at": 1786349955.3349786,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Comparison \u2014 corridor across 2 items\n\n_Comparing network performance and feasibility for a 20 Gbps best_effort service between Paris and Frankfurt versus Paris and London._\n\n| Dimension | PAR $\\rightarrow$ FRA | PAR $\\rightarrow$ LON | $\\Delta$ |\n| --- | --- | --- | --- |\n| Feasible? | Yes | Yes | \u2014 |\n| Latency p95 (ms) | 6.54 ms | 2.49 ms | \u2014 |\n| Bottleneck (Gbps) | 100.0 Gbps | 100.0 Gbps | \u2014 |\n| Hop count | 4 | 3 | \u2014 |\n| Max sellable (Gbps) | n/a | n/a | \u2014 |\n\n### Verdict\n**Winner: PAR $\\rightarrow$ LON** on the criteria that matter most, because it offers lower latency (2.49 ms) and a shorter path (3 hops).\nRunner-up: PAR $\\rightarrow$ FRA \u2014 fully feasible with ample bottleneck capacity, but higher latency (6.54 ms).\n\n### Tradeoffs to flag\n- **PAR $\\rightarrow$ LON** wins on latency and hop count.\n- **Max sellable bandwidth** was not fetched successfully (n/a) despite individual path feasibility being confirmed.",
+      "at": 1786349985.869706,
+      "agent_name": "compare",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Compare Auralis Bank vs EuroPharma",
+      "at": 1786350067.2268286,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "I was unable to find any records for **Auralis Bank** or **EuroPharma** in the customer database, and there are currently no active services tracked in the system to correlate with these names.\n\nPlease verify the customer IDs or provide the specific corridors/services associated with them so I can perform a detailed comparison.",
+      "at": 1786350072.8365555,
+      "agent_name": "compare",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can we sell 20G LON\u2192FRA to cust-005 with SRLG-disjoint backup, avoiding both Telia and Cogent?",
+      "at": 1786350161.545689,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 LON \u2192 FRA, 20 Gbps `standard` for EuroPharma Group (cust-005)\n\n_The CP-SAT solver checks whether 20 Gbps of `standard` traffic fits on any path from LON to FRA, respecting per-class link budgets, the 95 % global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | LON-PE_VPN-01 \u2192 LON-P-02 \u2192 MAN-PE_VPN-04 \u2192 AMS-P-01 \u2192 STO-PE_VPN-04 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 24.01 | 100.0 | `FRA-P-01--FRA-PE_VPN-01--metro--00749` | orange, sparkle | carrier:orange, carrier:sparkle |\n| 2 | LON-PE_VPN-01 \u2192 LON-P-01 \u2192 DUB-PE_VPN-05 \u2192 AMS-P-01 \u2192 STO-PE_VPN-04 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 27.49 | 100.0 | `FRA-P-01--FRA-PE_VPN-01--metro--00749` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia |\n| 3 | LON-PE_VPN-01 \u2192 LON-P-02 \u2192 PAR-P-01 \u2192 ZUR-PE_VPN-01 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 8.83 | 100.0 | `FRA-P-04--FRA-PE_VPN-01--metro--00750` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle |\n\n_The map button below opens a focused view of these candidate paths with the chosen one highlighted. Do NOT add per-row \"view\" links \u2014 the button is the only map entry point._\n\n### Schrems II compliance\n\n- Customer country: **CH**\n- Destination: **aws_eu_central_1** \u2192 **DE (EU)**\n- Verdict: **clear** \u2014 no Schrems II block\n\n### Carrier filter\n\n- Forbidden: `telia, cogent`\n- Required : `none`\n- Survivors: Paths 1, 3 out of 3\n\n### Sellable-bandwidth headroom\n\n- Max sellable on `standard`: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: {}\n\n### Diversity\n\n- Primary: _No feasible path under the requested constraints;_\n- Backup: _not requested_\n\n### Customer history (cust-005)\n\n- Past SLA credits on `LON-FRA`: **0.0 EUR**\n- Past incidents: **0**\n- Recommend SRLG-disjoint backup: **no** \u2014 no history of incidents on this corridor.\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac12,000/mo** (20 Gbps \u00d7 tariff)\n- Budget: **\u20ac0/mo** (_no budget provided_)\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- relax srlg_diverse\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\nThe request is infeasible due to aggregate_capacity_or_diversity constraints when requiring an SRLG-disjoint backup.\n\n_Watch-out:_ No SRLG-disjoint pairs were found between LON and FRA, meaning any backup path will share a common risk factor (SRLG) with the primary.",
+      "at": 1786350210.1590521,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Prospect asks about 5G Mumbai to Delhi, budget \u20ac8,000/mo, needs 99.99% SLA",
+      "at": 1786350281.015364,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 BOM \u2192 DEL, 10 Gbps `standard` for Prospect\n\n_The CP-SAT solver checks whether 10 Gbps of `standard` traffic fits on any path from BOM to DEL, respecting per-class link budgets, the 95 % global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | BOM-PE_VPN-01 \u2192 SIN-P-04 \u2192 DEL-PE_VPN-01 | 60.75 | 100.0 | `BOM-PE_VPN-01--SIN-P-04--metro--00609` | ntt | carrier:ntt |\n| 2 | BOM-PE_VPN-01 \u2192 HKG-P-06 \u2192 DEL-PE_VPN-02 \u2192 DEL-CE-03 \u2192 DEL-PE_VPN-01 | 61.03 | 10.0 | `BOM-PE_VPN-01--HKG-P-06--metro--00610` | ntt, tata | carrier:ntt, carrier:tata |\n| 3 | BOM-PE_VPN-01 \u2192 SIN-P-04 \u2192 DEL-PE_VPN-04 \u2192 DEL-CE-13 \u2192 DEL-PE_VPN-01 | 60.95 | 10.0 | `BOM-PE_VPN-01--SIN-P-04--metro--00609` | ntt, pccw_global | carrier:ntt, carrier:pccw_global |\n\n_The map button below opens a focused view of these candidate paths with the chosen one highlighted. Do NOT add per-row \"view\" links \u2014 the button is the only map entry point._\n\n### Schrems II compliance\n\n- Customer country: **IN**\n- Destination: **DEL** \u2192 **IN (non-EU)**\n- Verdict: **clear** \u2014 no Schrems II block\n\n### Carrier filter\n\n- Forbidden: `none`\n- Required : `none`\n- Survivors: Paths 1, 2, 3 out of 3\n\n### Sellable-bandwidth headroom\n\n- Max sellable on `standard`: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: {}\n\n### Diversity\n\n- Primary: _No feasible path under the requested constraints;_\n- Backup: _not requested_\n\n### Customer history (prospect)\n\n- Past SLA credits on `BOM-DEL`: **n/a EUR**\n- Past incidents: **n/a**\n- Recommend SRLG-disjoint backup: **no** \u2014 _Prospect \u2014 no SLA history._\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac6,000/mo** (10 Gbps \u00d7 tariff)\n- Budget: **\u20ac8,000/mo**\n- Status: **in-budget**\n\n### Relaxation suggestions\n\n- relax srlg_diverse\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\nThe request is infeasible due to binding constraint `link_capacity_class:BOM-CE-03--BOM-PE_VPN-01--aggregation--02569:standard`.\n\n_Watch-out:_ No SRLG-disjoint pairs were found between BOM and DEL, meaning any backup path will share a common risk factor (SRLG) with the primary.",
+      "at": 1786350353.395351,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 BOM \u2192 DEL, 10 Gbps `standard` for Prospect\n\n_The CP-SAT solver checks whether 10 Gbps of `standard` traffic fits on any path from BOM to DEL, respecting per-class link budgets, the 95 % global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | BOM-PE_VPN-01 \u2192 SIN-P-04 \u2192 DEL-PE_VPN-01 | 60.75 | 100.0 | `BOM-PE_VPN-01--SIN-P-04--metro--00609` | ntt | carrier:ntt |\n| 2 | BOM-PE_VPN-01 \u2192 HKG-P-06 \u2192 DEL-PE_VPN-02 \u2192 DEL-CE-03 \u2192 DEL-PE_VPN-01 | 61.03 | 10.0 | `BOM-PE_VPN-01--HKG-P-06--metro--00610` | ntt, tata | carrier:ntt, carrier:tata |\n| 3 | BOM-PE_VPN-01 \u2192 SIN-P-04 \u2192 DEL-PE_VPN-04 \u2192 DEL-CE-13 \u2192 DEL-PE_VPN-01 | 60.95 | 10.0 | `BOM-PE_VPN-01--SIN-P-04--metro--00609` | ntt, pccw_global | carrier:ntt, carrier:pccw_global |\n\n_The map button below opens a focused view of these candidate paths with the chosen one highlighted. Do NOT add per-row \"view\" links \u2014 the button is the only map entry point._\n\n### Schrems II compliance\n\n- Customer country: **IN**\n- Destination: **DEL** \u2192 **IN (non-EU)**\n- Verdict: **clear** \u2014 no Schrems II block\n\n### Carrier filter\n\n- Forbidden: `none`\n- Required : `none`\n- Survivors: Paths 1, 2, 3 out of 3\n\n### Sellable-bandwidth headroom\n\n- Max sellable on `standard`: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: {}\n\n### Diversity\n\n- Primary: _No feasible path under the requested constraints;_\n- Backup: _not requested_\n\n### Customer history (prospect)\n\n- Past SLA credits on `BOM-DEL`: **n/a EUR**\n- Past incidents: **n/a**\n- Recommend SRLG-disjoint backup: **no** \u2014 _Prospect \u2014 no SLA history._\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac6,000/mo** (10 Gbps \u00d7 tariff)\n- Budget: **\u20ac8,000/mo**\n- Status: **in-budget**\n\n### Relaxation suggestions\n\n- relax srlg_diverse\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\nThe request is infeasible due to binding constraint `link_capacity_class:BOM-CE-03--BOM-PE_VPN-01--aggregation--02569:standard`.\n\n_Watch-out:_ No SRLG-disjoint pairs were found between BOM and DEL, meaning any backup path will share a common risk factor (SRLG) with the primary.",
+      "at": 1786350353.434043,
+      "agent_name": "feasibility",
+      "trace_id": null
+    }
+  ]
+}

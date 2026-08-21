@@ -1,0 +1,652 @@
+0:00 - 1:00 | Meeting Kickoff & Agenda Alignment
+What Happened: Vignesh begins sharing his screen and outlines the meeting's primary objectives. The focus is set on smart cost management, bandwidth optimization, and automated planning.
+
+Transcript:
+
+Vignesh: "Let's go through the presentation first what's being shared with us so that we make sure that we align in terms of what our understanding is and then we can go into our solution approach and the demo whatever we just put in."
+
+Vincent: "okay okay no problem."
+
+Vignesh: "yeah so the goal here is to focus on these three areas Yes, the smart cost management whenever when it comes to how do we make make the maximum utilization of the existing network by doing efficient planning... and similarly on the bandwidth availability and what is the uh maximum bandwidth that you could sell at a particular pop location..."
+
+Scene Description: The presentation slide titled "Goal" is visible, highlighting three pillars: Smart Cost Management, Bandwidth Availability, and Upgrade Roadmaps.
+
+Screenshot Name: NetoAI_Demo_00_00.png
+
+1:00 - 2:00 | Integration Philosophy
+What Happened: Vignesh explains that Neto AI’s agentic framework does not replace the client's current setup but integrates to enhance it by generating network configurations automatically.
+
+Transcript:
+
+Vignesh: "...what is the exact set of configurations that has to be pushed onto the devices for you to plan this particular circuit. So that is also there as which is part planned as part of the demo..."
+
+Vignesh: "...we will be able to tap into your existing systems and then deliver the same experience that we will be demonstrating today. So uh it's not like this experience can only be laed with our stack. Right?... sit on top of your existing implementations and try to use the maximum of what is already there and then build the agentic AI on top of it..."
+
+Scene Description: Vignesh is detailing the non-disruptive integration strategy. The visual focuses on bridging their AI architecture with traditional networking stacks.
+
+Screenshot Name: NetoAI_Demo_01_00.png
+
+2:00 - 3:00 | Architecture & Digital Twin Intro
+What Happened: The concept of the "Network Digital Twin" and the AI agent sitting on top of it is introduced. Vignesh explains how the live demonstration will function using conversational prompts.
+
+Transcript:
+
+Vignesh: "So what we will do is uh so we have this architecture of ours where we will demonstrate digit twin and the agent sitting on wing right where where we will go on to digital twin and ask a few prompts towards all these different scenarios and look at how the agentic AI experience is giving you the right answers..."
+
+Scene Description: The presentation moves to a high-level architecture slide. Vignesh explains that after the main demo, the floor will be open for OBS to suggest unscripted prompts.
+
+Screenshot Name: NetoAI_Demo_02_00.png
+
+3:00 - 4:00 | Network Topology Overview
+What Happened: Vincent confirms OBS's alignment. Vignesh introduces the simulated network topology acting as the demo's foundation.
+
+Transcript:
+
+Vincent: "no, no, no, no. Seems in line with our your understanding is is in line with our expectation."
+
+Vignesh: "So what I have here is the sample topology that I have created on the table. So we have three core devices and then there's a aggregation layer and there's a distribution access and as well a h layer and all the different links between the devices are as well laid out here..."
+
+Scene Description: A detailed topology diagram is displayed, showing core, aggregation, distribution, and access layers intended to emulate a real-world service provider backbone.
+
+Screenshot Name: NetoAI_Demo_03_00.png
+
+4:00 - 5:00 | Navigating the Digital Twin UI
+What Happened: Vignesh transitions into the live platform, specifically the Network Digital Twin interface, preparing to run bottleneck analyses.
+
+Transcript:
+
+Vignesh: "...identify the backbone segments where there is a congestion how do you handle that congestion what is the alternate path that you could take all those can be conversationally handled in an natural language way... right so what you're now looking at is the network digital twin Yeah. So on the left we will be able to uh look at the entire topology look at the starts on the devices..."
+
+Scene Description: The Neto AI software dashboard is revealed. It features a hierarchical network tree on the left and a dynamic visual node graph in the center.
+
+Screenshot Name: NetoAI_Demo_04_00.png
+
+5:00 - 6:00 | Data Sourcing Clarification
+What Happened: Vincent asks how the Digital Twin is populated. Vignesh explains it uses an API to ingest live network data, not manual modeling.
+
+Transcript:
+
+Vincent: "and this kind of display is coming from the GG twin already or it's coming from network data you have from the topology class"
+
+Vignesh: "yeah this is coming from digitin where the data is actually populated from the network. So it is not like we create we want we have to create it manually. It is instead we pull the data out of the network using nappy and then publish it here in digital twin so that the graph gets updated..."
+
+Scene Description: Vignesh demonstrates how a user can drag and drop a cluster of network devices onto the canvas to instantly generate an interactive map for conversation.
+
+Screenshot Name: NetoAI_Demo_05_00.png
+
+6:00 - 7:00 | First Prompt Execution (Path Retrieval)
+What Happened: Vignesh sets the UI to full screen and submits the first natural language query to the AI to find paths between Paris and London.
+
+Transcript:
+
+Vignesh: "so what I'll do now is I'll just put this on full screen so it is better visible so We'll start with one question... for one of the pop device which is named as HP. We wanted to retrieve the paths between that and the core device which is the core on the London location and we want to do an analysis on the backbone segment on these parts and which segments are at a bottleneck or which is overprovisioned."
+
+Scene Description: The chat window interface is maximized. Vignesh pastes a complex query regarding device pathing, bottlenecks, and overprovisioning into the prompt bar.
+
+Screenshot Name: NetoAI_Demo_06_00.png
+
+7:00 - 8:00 | Analyzing Path Constraints
+What Happened: Vincent asks if this assumes a normal state. The AI returns five routing paths, complete with capacity and downtime history.
+
+Transcript:
+
+Vincent: "and and this question is asked for the nominal situation not simulating some failure case or whatever you are not"
+
+Vignesh: "yes so we will do all those like there are multiple prompts that I have... right so what it is now doing is the moment I uh passed on the end of those two devices it is now focusing on all the backbone segments and it has retrieved all the parts like path one... and the capacity downtime over a period of time is also captured for you bottleneck status is also given to you."
+
+Scene Description: The chat interface populates with a structured table listing multiple routing paths, min available capacity, and downtime metrics.
+
+Screenshot Name: NetoAI_Demo_07_00.png
+
+8:00 - 9:00 | AI Upgrade Recommendations
+What Happened: Vignesh reviews the AI's automated suggestions for fixing identified bottlenecks.
+
+Transcript:
+
+Vignesh: "...the recommendations is talking about How do you address the bottleneck?... suggesting you to upgrade this to 100 Gbps and monitor uh the those links and then optimize the overprovision link... asking or suggesting you to repurpose the excess capacity on these particular links right and also consider redundancy for this particular link as it is observed that this particular link has more downtime..."
+
+Scene Description: The AI's textual output provides explicit bullet points outlining short-term and long-term actions to improve circuit reliability.
+
+Screenshot Name: NetoAI_Demo_08_00.png
+
+9:00 - 10:00 | Calculating Sellable Bandwidth
+What Happened: Vignesh issues a follow-up query asking how much bandwidth OBS can safely sell on a specific edge point without spending money on upgrades.
+
+Transcript:
+
+Vignesh: "...we can now go and ask what is it that I can sell on my pop which is this H bar edge in a in Paris without requiring a network upgrade and also ensuring full redundancy... it is going to look at all those different combinations and say what exactly will you be able to sell with full redundancy..."
+
+Scene Description: A new prompt is submitted to the AI agent focusing strictly on commercial monetization (sellable bandwidth) based on physical constraints.
+
+Screenshot Name: NetoAI_Demo_09_00.png
+
+10:00 - 11:00 | Unpacking the LLM's 'Intelligence'
+What Happened: Vincent questions if the LLM acts as an intense simulator. Vignesh clarifies that the LLM acts more like an architect reasoning over the Knowledge Graph.
+
+Transcript:
+
+Vincent: "and so this is LM having the intelligence of this resolution right... is it going to ask hundreds or millions of times the the digital twin to simulate the network in different behavior different failure scenario"
+
+Vignesh: "correct correct so it is all coming out of the LLM where the LLM is cap you know absorbing the data from the knowledge graph which is there on the digital twin... you can assume the LLM here to be like a network architect where you ask the architect hey tell me what I can sell..."
+
+Scene Description: Dialogue-heavy phase discussing the underlying mechanics of how the LLM interacts with the Digital Twin's data.
+
+Screenshot Name: NetoAI_Demo_10_00.png
+
+11:00 - 12:00 | Overlapping Constraints
+What Happened: The AI displays the mathematical reasoning behind why certain paths cannot be used as redundant backups for each other.
+
+Transcript:
+
+Vignesh: "...It is trying to determine the redundancy constraints right... saying that if path one fails traffic can be delivered on path two if path three then path four can be used. However, all paths share a common bottleneck where all multiple paths are using these particular legs of the network... this is now becoming a limiting factor..."
+
+Scene Description: The chat interface explains "overlapping constraints," showing that a single physical leg failure would take down multiple logical paths.
+
+Screenshot Name: NetoAI_Demo_11_00.png
+
+12:00 - 13:00 | Final Bandwidth Verdict
+What Happened: The AI concludes that only 10 Gbps can be sold.
+
+Transcript:
+
+Vignesh: "...the conclusion is here where the maximum syllable bandwidth at this particular where we want it is without doing any upgrade is just 10 Gbps. It is again because of this overlap which happens where these legs only have 10 GBs between them... and here is an recommendation that you could do you can sell up to this and then utilize and then go about upgrading the bottlenecks to 100 Gbps..."
+
+Scene Description: The AI provides a final "Verdict" section, clearly isolating the exact commercial limit before capital expenditure is required.
+
+Screenshot Name: NetoAI_Demo_12_00.png
+
+13:00 - 14:00 | Latency Considerations
+What Happened: Vincent queries whether latency was factored into the AI's route selection. Vignesh notes that it can be, via natural language.
+
+Transcript:
+
+Vincent: "Yeah, here the the consideration is only the capacity or it also looks at the latency when it looks at uh you know the alternate um parts."
+
+Vignesh: "Right now it is just looking at capacity and as well the uh downtime... But if you have latency as well captured then you can pass in an intent... comma with a latency requirement of 10 millisecond... Then it would go into those parts where it only where the paths only can which only can serve 10 millisecond latency..."
+
+Scene Description: A technical discussion on extending the AI's parameters simply by modifying the conversational intent.
+
+Screenshot Name: NetoAI_Demo_13_00.png
+
+14:00 - 15:00 | Sourcing Telemetry Data
+What Happened: Vincent asks how historical network downtime data is captured.
+
+Transcript:
+
+Vincent: "now from where you pull out this uh uh data from the router logs from sis logs from where from where you get this data of downtime"
+
+Vignesh: "this is coming in from the router lens as well. We we also look at the network events which is coming out of your enemy CMS or we even we could do trapping into your SNMP traps to figure out network events."
+
+Scene Description: Explaining the back-end telemetry pipelines that feed the Digital Twin environment.
+
+Screenshot Name: NetoAI_Demo_14_00.png
+
+15:00 - 16:00 | Port-Level Downtime Logic
+What Happened: Vignesh explains the exact chronological aggregation of port failures to evaluate entire paths.
+
+Transcript:
+
+Vignesh: "So all the ports are monitored wherever whenever we see a port going down that would trigger a process towards computing the or calculating the downtime on that particular port or interface... So all those ports which is involved on those physical connections as we have computed or calculated the downtime... it would pick the highest down time on this entire path and have that as your reference point here."
+
+Scene Description: Continuation of data ingestion logic, explaining how "weakest link" principles apply to downtime metrics.
+
+Screenshot Name: NetoAI_Demo_15_00.png
+
+16:00 - 17:00 | Simulating a New 50 Gbps Service
+What Happened: Moving to a new scenario, Vignesh drafts a prompt to simulate provisioning a high-capacity 50 Gbps service.
+
+Transcript:
+
+Vignesh: "...we will do an simulation on the uh impact of what would happen if we add a particular service... edge device in Paris and we wanted to figure out the connectivity between that and uh the other device that we have and then simulate the impact of new 50 Gbps service getting added in this particular link."
+
+Scene Description: A new conversation window is opened. Vignesh types the prompt to test how the network topology will handle a massive new data load.
+
+Screenshot Name: NetoAI_Demo_16_00.png
+
+17:00 - 18:00 | LLM Error Handling & Typos
+What Happened: Vignesh purposefully (or accidentally) mistypes a device name, highlighting the AI's ability to self-correct and guide the user.
+
+Transcript:
+
+Vignesh: "Uh, one minute I think I I typed the name wrong. Here it is. HF. Yeah, it's not F. So there's a device from Paris to Frankfurt which is FR. Right. So again one one thing that you could see here is even when you uh give a wrong name the model tries to suggest you that are you really sure that you have picked the right device or something of that sort..."
+
+Scene Description: The AI detects a topology mismatch and asks for user clarification rather than crashing or throwing generic errors.
+
+Screenshot Name: NetoAI_Demo_17_00.png
+
+18:00 - 19:00 | Clarifying Routing Paths
+What Happened: Clarification on prompt phrasing regarding finding the best paths to route a customer service.
+
+Transcript:
+
+Vincent: "Sorry. What do you mean by the first five pass between two hes?"
+
+Vignesh: "Yeah. So see what we what I'm trying to do here is I want to find the different ways these two devices are connected so that I can uh... try to figure out uh what are all the different links which is there... and then which link to use for the customer uh service right to deliver that customer service"
+
+Scene Description: Brief dialogue clearing up terminology ("paths" vs "pass") to ensure alignment on the simulation goal.
+
+Screenshot Name: NetoAI_Demo_18_00.png
+
+19:00 - 20:00 | AI Path Resolution
+What Happened: The AI calculates and displays the shortest, most viable paths for the 50Gbps circuit.
+
+Transcript:
+
+Vincent: "And so here the LM is computing by itself the the shortest pass for the five, right?"
+
+Vignesh: "Yeah. So the LLM would compute the paths on its own... the data is coming out of digit win where once the data is presented to the LLM, the LLM tries to figure out out of all these data that is there, which is the shortest path, what is the best path to take..."
+
+Scene Description: The screen displays a ranked list of the best paths available between Paris and Frankfurt.
+
+Screenshot Name: NetoAI_Demo_19_00.png
+
+20:00 - 21:00 | Addressing "Hallucinations"
+What Happened: As Vignesh simulates the "what-if" impact analysis, Vincent questions how Neto AI prevents standard LLM hallucinations.
+
+Transcript:
+
+Vignesh: "...it simulates the data points towards what would happen if I try to add a 50Gbps circuit... Which path could cause me a bottleneck..."
+
+Vincent: "How do you know if there are any alination [hallucination] or misleading answer from the LM on different question you ask?"
+
+Scene Description: The AI processes the complex what-if routing request while Vincent raises concerns about enterprise AI reliability.
+
+Screenshot Name: NetoAI_Demo_20_00.png
+
+21:00 - 22:00 | The Telecom-Specific 'T-SLAM' Model
+What Happened: Vignesh details their rigorous, telecom-exclusive training methodology.
+
+Transcript:
+
+Vignesh: "Yeah. So we have uh trained the model very specifically a lot towards handling network planning as a scenario... over a period of last two years and we have m created multiple models... released six different models... enterprise variant that we have which comes with the reasoning capability. So the training focus completely on telecom specific use cases and that's how we ensure that it is not going to hallucinate..."
+
+Scene Description: A pivotal explanation of their proprietary LLM advantage, assuring OBS that the model sticks strictly to physical network math and topology.
+
+Screenshot Name: NetoAI_Demo_21_00.png
+
+22:00 - 23:00 | Comprehensive Impact Results
+What Happened: The AI outputs the detailed impact analysis of pushing 50 Gbps through the network.
+
+Transcript:
+
+Vignesh: "...it is now trying to do a comprehensive impact analysis of adding 50 Gbps between these two devices right and on every path it is now talking about what are the connections and what is the key finding there... this particular path has no bottleneck uh bottlenecks and this is suggested to be the best path..."
+
+Scene Description: A detailed breakdown of 5 distinct paths is shown, highlighting exactly which 10Gbps legs will bottleneck a 50Gbps request.
+
+Screenshot Name: NetoAI_Demo_22_00.png
+
+23:00 - 24:00 | Current vs. Empty Network Load
+What Happened: Vincent asks if the simulation assumes an empty network or factors in current live traffic.
+
+Transcript:
+
+Vincent: "is this the example taking into account some sort of a nominal load on those links or this is so far without uh I mean without considering any load whatsoever...?"
+
+Vignesh: "Yeah. So there we we are considering current traffic as well which is the current utilization would come into play where we have certain services associated with these devices..."
+
+Scene Description: Clarification that current live traffic stats are feeding the analysis, making it realistic.
+
+Screenshot Name: NetoAI_Demo_23_00.png
+
+24:00 - 25:00 | Prompting for Network Degradation
+What Happened: Vignesh initiates a prompt to test a failure scenario: applying a 10% capacity degradation factor.
+
+Transcript:
+
+Vignesh: "what I haven't done in this is assuming the worst case scenarios where you have a failure or where you have a link degradation for 10% 20% that's not considered right now but you can very well go in and say that uh... consider uh degradation the case% capacity..."
+
+Scene Description: Vignesh is typing a complex natural language prompt into the chat window to simulate physical layer degradation.
+
+Screenshot Name: NetoAI_Demo_24_00.png
+
+25:00 - 26:00 | Natural Language Ease of Use
+What Happened: Vignesh finishes typing the degradation prompt and hits enter, highlighting that users don't need strict syntax.
+
+Transcript:
+
+Vignesh: "...now with this tell me uh which parts can I use as primary and backup for delivering this service of HGPS right so here I'm introducing the capacity or the failure scenarios where again it is all natural language you don't have to be very specific about what you want to type as well you can be very open towards as if you are talking to an actual network SMA..."
+
+Scene Description: The prompt is submitted to assess failover routing under 10% impaired conditions.
+
+Screenshot Name: NetoAI_Demo_25_00.png
+
+26:00 - 27:00 | Vincent's ISIS Protocol Question
+What Happened: Vincent asks an advanced routing question about simulating impact if the network relies on standard ISIS metric routing rather than an imposed path.
+
+Transcript:
+
+Vincent: "...is there a way for you to simulate what will happen if you are not imposing a pass by SRT channel whatever the this new connection of 50 gig will be rooted taking into account the ISIS metric and the shortest pass so can you can you simulate what what kind of impact effect this 50 gig connection could have on the existing links."
+
+Vignesh: "Yeah. Yeah. Absolutely. Yes. So, uh maybe I'll just walk you through this and then we can ask that as a follow-up question."
+
+Scene Description: Vignesh agrees to demonstrate the ISIS impact scenario right after finishing the current degradation analysis.
+
+Screenshot Name: NetoAI_Demo_26_00.png
+
+27:00 - 28:00 | Degradation Simulation Results
+What Happened: The AI displays which paths hold up as primary vs backup after a 10% degradation penalty is applied.
+
+Transcript:
+
+Vignesh: "...now going to uh say even with path degradation which is your uh primary path or which could be your secondary path right so this path one is suggested to be the primary right and all the other paths based on their impact with the degradation applied it is now suggesting what to do and what not to do..."
+
+Scene Description: Summary tables appear showing revised path capabilities, explicitly stating what paths to pick and what to avoid to mitigate risk.
+
+Screenshot Name: NetoAI_Demo_27_00.png
+
+28:00 - 29:00 | Assessing Impact on Live Customers
+What Happened: Vignesh prompts the system to evaluate how putting 50 Gbps on "Path 1" will specifically harm existing services and customers already using that path.
+
+Transcript:
+
+Vignesh: "I'll say uh to a follow-up to this comp uh yeah let's say assume we are delivering this 50 Gbps service on path one would be the impact on existing services customers capacity fault reliability and I can even say assume worst case uh scenarios for fault reliability and analysis based on standard assumptions."
+
+Scene Description: Vignesh types a highly detailed prompt targeting SLA violations, capacity limits, and real customer downtime.
+
+Screenshot Name: NetoAI_Demo_28_00.png
+
+29:00 - 30:00 | Executing the Customer Impact Query
+What Happened: The AI begins processing the deep-dive impact query.
+
+Transcript:
+
+Vignesh: "Right now this should do an analysis on uh the existing impacts but I'm I'm not sure on whether there is a service existing or not but if it says there is no service on this I'll run the same query on another leg that I have other path that I have where there's a service associated with it."
+
+Scene Description: A brief waiting period as the LLM orchestrates the API calls to the Digital Twin to pull live service records attached to Path 1.
+
+Screenshot Name: NetoAI_Demo_29_00.png
+
+30:00 - 31:00 | Live Service Identification
+What Happened: The AI successfully finds active services and calculates exact post-deployment utilization.
+
+Transcript:
+
+Vignesh: "Yeah. So here is the comprehensive worst case impact assessment which is done for you covering all the services, customers and everything. Right... existing services okay there seems to be a service two services content flex CDN and then there's also an O2 telephonica link between Frankfurt uh and this particular link..."
+
+Scene Description: The AI outputs the exact current utilization (e.g., 30 Gbps used) and shows the mathematical jump to 80% if the 50 Gbps service goes live.
+
+Screenshot Name: NetoAI_Demo_30_00.png
+
+31:00 - 32:00 | Differentiating Service Impacts (CDN vs 5G)
+What Happened: The AI explains that different services suffer differently: Video buffering vs dropped 5G calls.
+
+Transcript:
+
+Vignesh: "...suggested here is uh CDN traffic may experience latency spike during the peak hours because of this new introduction and the risk is moderate because you we are still not exceeding 80% capacity... and on the O2 telephonica service the impact is 5G traffic requires low latency... This could lead to potential dropped connection or reduced throughput for mobile users. Right?"
+
+Scene Description: The AI demonstrates deep networking logic, proving it understands the difference in QoS requirements between a CDN and mobile backhaul.
+
+Screenshot Name: NetoAI_Demo_31_00.png
+
+32:00 - 33:00 | Traffic Engineering & Load Balancing
+What Happened: The AI provides intelligent mitigation strategies to save the 5G service.
+
+Transcript:
+
+Vignesh: "...giving you recommended strategies mitigation strategies towards how you can better offload or better prioritize your different traffic during the peak cars and it is also suggesting you alternate path like for load balancing you can use path three during peak cars so that your non-critical uh CDN traffics can be routed towards it..."
+
+Scene Description: Highlighting the system's ability to act as a Traffic Engineer, actively suggesting route shifts for non-critical packets.
+
+Screenshot Name: NetoAI_Demo_32_00.png
+
+33:00 - 34:00 | Reroute Feasibility & Failover Times
+What Happened: Analyzing what happens when the primary link physically fails.
+
+Transcript:
+
+Vignesh: "...if this particular link fails, we are going to lose a lot of uh bandwidth and then we must reroute if this link fails... talking about what is the reroute feasibility like what are all the alternates that I have... there's a there could be a service service interruption of five to 10 minutes during the failover because you are now switching from this path to this path right..."
+
+Scene Description: The AI calculates expected failover downtime (5-10 minutes) and evaluates the backup path's capability to absorb the massive sudden load.
+
+Screenshot Name: NetoAI_Demo_33_00.png
+
+34:00 - 35:00 | Worst-Case Customer Impact Summary
+What Happened: Reviewing the final severity ratings for specific customers if things go wrong.
+
+Transcript:
+
+Vignesh: "...the customer impact where this is talking about all the different customers that you have. These two are the existing customers and this is the five 50GB new service... worst case it is expecting that there might be dropped calls on the 5G side... severity of the impact is high for the CDN network... for the new service there could be a potential packet loss if the utilization exceeds over 90%."
+
+Scene Description: The screen displays a risk assessment table categorizing the severity (High, Medium) for each isolated service.
+
+Screenshot Name: NetoAI_Demo_34_00.png
+
+35:00 - 36:00 | SLA Renegotiation and Upgrades
+What Happened: The AI suggests business-level actions alongside technical networking fixes.
+
+Transcript:
+
+Vignesh: "...from a long-term perspective. This is one link which you have to absolutely upgrade to 200 Gbps to reduce the congestion of it and also dedicate par 3 as an hot standby... also there is an uh problem with complying with your existing SLAs's because these services might require strict SLA constraints. So assuming the worst case it is also suggesting that you go and renegotiate your SLA part..."
+
+Scene Description: Vignesh emphasizes that the AI bridges technical telemetry with commercial realities (SLA contracts).
+
+Screenshot Name: NetoAI_Demo_35_00.png
+
+36:00 - 37:00 | The Verbosity of Prompts
+What Happened: Vincent questions whether OBS users will always have to type such long, specific prompts, asking if there's a way to get a global snapshot easily.
+
+Transcript:
+
+Vincent: "it's that's pretty impressive but I see it's a very you have to prompt very specifically for a specific case and then the response is very uh is very long actually. Is there a way to have to ask a global status of the network indicating what are the the link that would need some upgrade on different ports and why and how much we need to upgrade. Is there can we ask a high level question like this and get this?"
+
+Scene Description: Vincent raises a practical user-experience concern regarding the verbosity of the tool in daily operations.
+
+Screenshot Name: NetoAI_Demo_36_00.png
+
+37:00 - 38:00 | Explainable AI & Automation
+What Happened: Vignesh explains that long responses are generated on purpose for "Explainable AI" compliance, but the agents are designed to run automated in the background.
+
+Transcript:
+
+Vignesh: "Yeah, that that is all possible... we wanted to have agents to do end to-end automations... It is going to do it continuously and then keep updating a dashboard that you have or some stats... it can throw the stats and events to your network teams at regular intervals... The model is not just recommending you something and leaving you without information on why... this is what we call as an explainable AI..."
+
+Scene Description: Vignesh justifies the lengthy output as necessary for auditing and trust, explaining that engineers don't have to manually prompt this every day.
+
+Screenshot Name: NetoAI_Demo_37_00.png
+
+38:00 - 39:00 | Presenter Drops Off
+What Happened: Vignesh suffers a network disruption and is kicked off the call. Ravi steps in to maintain the flow.
+
+Transcript:
+
+Ravi: "we lost you vign... you there. Uh oh I just lost Vignel. Let's give a couple of seconds for him to dial."
+
+Vincent: "Yes. Yeah sure. Sure. Of course."
+
+Scene Description: Silence and a transition period as the primary presenter reconnects.
+
+Screenshot Name: NetoAI_Demo_38_00.png
+
+39:00 - 40:00 | Model Selection for Output Control
+What Happened: Ravi expands on Vignesh's previous point, explaining that OBS can choose different AI models depending on if they want a short answer or a full Standard Operating Procedure (SOP).
+
+Transcript:
+
+Ravi: "...if you don't want any reasoning or explanability part of it which vignesh mentioned then we can use a slightly a smaller model which will give you straight away answer that path fun this is what you should and that's about it right... but if you want that hey I wanted to hand over this entire response to my field engineers going forward you can convert this into a SOP or MOP um on the back of it then it requires the full information..."
+
+Scene Description: Ravi continues answering Vincent's UX concern, introducing the flexibility of swapping LLM models under the hood.
+
+Screenshot Name: NetoAI_Demo_39_00.png
+
+40:00 - 41:00 | Testing Scalability Limits
+What Happened: Vincent asks a crucial question about scaling. The demo used roughly a dozen nodes, but OBS has massive network architecture.
+
+Transcript:
+
+Vincent: "...the network for the demo is is pretty simple, right? We are speaking about the dozen of nodes or something like this if I understand. Well, how would the would this LLM react if we are trying a network with 500 nodes and at least yeah 500 nodes and maybe thousand links or what you think that that can scale up?"
+
+Scene Description: Vincent focuses on enterprise viability, contrasting the small demo topology with massive real-world deployment.
+
+Screenshot Name: NetoAI_Demo_40_00.png
+
+41:00 - 42:00 | Filtering & Vignesh Reconnects
+What Happened: Ravi answers the scaling question by mentioning scope filters. Vignesh reconnects and apologizes.
+
+Transcript:
+
+Ravi: "Yeah, it can pretty much scale up... you have this filter condition where you can say hey I wanted to pick five device or if you want to pick up 50 sites. So yeah pretty much uh do any of that."
+
+Vignesh: "sorry yeah sorry I I didn't realize that I got disconnected I was talking for a long time without realizing I got disconnected. Sorry."
+
+Scene Description: Ravi explains how to boundary conversations. Vignesh logs back in to resume his technical points.
+
+Screenshot Name: NetoAI_Demo_41_00.png
+
+42:00 - 43:00 | Graph Database Scaling
+What Happened: Vignesh provides a technical answer to Vincent's scale question, pointing to their Graph Database backend.
+
+Transcript:
+
+Vignesh: "So Vincent just to answer that part right from a scale perspective so we have a graph DB which enables us to capture up to millions of nodes where there's no restriction towards the sizing of your network. We can capture the entirety of it... retrieval of the data data which which is out of the DB is very optimized where we get responses in a matter of milliseconds out of the DB right so from a scale perspective that's not a huge concern..."
+
+Scene Description: Vignesh reassures OBS that handling 500+ nodes and thousands of links is trivial for their graph database infrastructure.
+
+Screenshot Name: NetoAI_Demo_42_00.png
+
+43:00 - 44:00 | Multi-Agentic Workflow
+What Happened: Vincent asks how many individual AI agents were working behind the scenes during the demo. Vignesh details the orchestrator model.
+
+Transcript:
+
+Vincent: "And maybe another quick question, how many agent are you running in the back for emulating this demo? Is it?"
+
+Vignesh: "this particular demo has around uh 12 different agents... it's an uh multi-agentic workflow where there's an orchestrating agent which takes the input and tries to figure out is this question related to performing what if analysis then it passes on to what analysis agent... planning agent... pathway... service..."
+
+Scene Description: An architectural breakdown of how Neto AI routes tasks. The orchestrator delegates math, planning, and service analysis to specialized sub-agents.
+
+Screenshot Name: NetoAI_Demo_43_00.png
+
+44:00 - 45:00 | Pre-Built vs. Custom Agents
+What Happened: Vincent asks if OBS has to build these agents from scratch. Vignesh assures him they provide a 70-80% out-of-the-box solution.
+
+Transcript:
+
+Vincent: "...those agents so they are specific specific to your environment and they will have to be redo by if we want to to buy this kind of solution within orange we will have to redo our own agent or can you can we import some of the of yours?"
+
+Vignesh: "...we already have a lot of different agents which is pre-built created by us. These agents has the intelligence towards how to do all these scenarios... you will now be starting at 50 70 to 80% where agent has all the intelligence... The only remaining 30% of development that you have to do is only to do with integration with your systems..."
+
+Scene Description: Commercial/implementation discussion focusing on deployment time and effort.
+
+Screenshot Name: NetoAI_Demo_44_00.png
+
+45:00 - 46:00 | App Disco Engine
+What Happened: Ravi highlights a proprietary feature ("App Disco") that makes the remaining 30% of API integration incredibly fast.
+
+Transcript:
+
+Ravi: "And also Vigneshia just to clarify that integrating with your applications also we have built a geni capability based app disco engine... in a matter of 15 minutes it can actually integrate with any of your applications and pull all the APIs maybe vign you can just cover that just to complete that uh"
+
+Scene Description: Ravi sets Vignesh up to demonstrate the backend developer portal where integrations happen.
+
+Screenshot Name: NetoAI_Demo_45_00.png
+
+46:00 - 47:00 | The Agent Platform UI
+What Happened: Vignesh shows the admin dashboard where managers can view AI metrics and integrate internal client APIs (Swagger/JSON).
+
+Transcript:
+
+Vignesh: "...this is our agent platform where we'll be able to create, maintain and monitor AI agents, right?... capture the stats towards how the uh AI system is being utilized... integrating an existing app is very simple. You just have to go into this screen provide the name of the app the URL... and if that application has a swagger URL... you can pass that API doc here. If not, you can also create a JSON..."
+
+Scene Description: Vignesh navigates through a dark-themed portal showing charts (CSAT, latency, usage) and an "Add Application" screen.
+
+Screenshot Name: NetoAI_Demo_46_00.png
+
+47:00 - 48:00 | No-Code Agent Creation
+What Happened: Demonstrating how easy it is to spin up a new AI agent and bind it to specific network APIs without coding.
+
+Transcript:
+
+Vignesh: "...there are two ways to create agent one is this no code interface where you can just come here enter the prompt of this agent name to the agent and you can uh integrate the agent with the set of documents which you have already have uploaded... you can select your applications like which is the tools that you want this agent to be associated with..."
+
+Scene Description: A form is displayed where users link internal documents and specific API endpoints to a newly created agent profile.
+
+Screenshot Name: NetoAI_Demo_47_00.png
+
+48:00 - 49:00 | Refocusing on the Digital Twin's Role
+What Happened: Vincent interrupts the agent builder demo due to time constraints to ask a pointed question about the Network Simulator's actual involvement in the AI's logic.
+
+Transcript:
+
+Vincent: "...sorry I think the time is running fast and there are maybe other questions so maybe not to focus too much on the agent and thank you for showing that... concerning the the digit twin utilization so where do you really involve digit twin in your resolution of the use cases can you tell us a bit more on this the the simulation of the network"
+
+Scene Description: Vincent pivots the conversation back to core networking functionality, wanting to understand the boundary between AI logic and simulator algorithms.
+
+Screenshot Name: NetoAI_Demo_48_00.png
+
+49:00 - 50:00 | The Orchestrating API Workflow
+What Happened: Vignesh explains how the UI sends API requests to the Orchestrator, which decides which specific tool or sub-agent to query.
+
+Transcript:
+
+Vignesh: "...the moment you enter something here and hit enter or send it's going to make that API call to the agent which is running here to this URL right and then the orchestrating agent picks it up then looks at what to do with that particular intent then looks at out of all the agents and tools that I have which agent would satisfy this... it's a multi- aentic workflow where the agents would talk to each other..."
+
+Scene Description: Detailing the software architecture from a front-end user hitting "Enter" to the back-end multi-agent resolution.
+
+Screenshot Name: NetoAI_Demo_49_00.png
+
+50:00 - 51:00 | Clarifying LLM vs Simulator Boundaries
+What Happened: Vincent pushes further. He wants to know if the LLM calculates network math independently or relies on the simulator.
+
+Transcript:
+
+Ravi: "...agent is now integrated with digital Digital twin app because Vignesh has selected digital twin and and all the APIs associated with that. So depending on the prompt it knows what APIs to call..."
+
+Vincent: "Yeah, that was not exactly my question... when for example you are asking uh what is the the bandwidth available in a pop... is is it the resolution of this question is it done entirely by the LLM or is it also done partially by the LM and by the digit twin..."
+
+Scene Description: Vincent specifically wants to isolate the "brain" doing the math: Is the LLM hallucinating math, or is a deterministic simulator doing the calculation?
+
+Screenshot Name: NetoAI_Demo_50_00.png
+
+51:00 - 52:00 | Digital Twin as a "Data Layer"
+What Happened: Vignesh confirms the LLM handles the intent and logic, while the Digital Twin provides the deterministic data and ML predictions.
+
+Transcript:
+
+Vignesh: "...most part of it is done by the LLM... the agent is required to fetch certain informations from the network right where it has to go and uh take the information towards the bandwidth utilized the link capacity... you can assume that digital twin is more like a data layer with an LLM intelligence that we have and also a bit of machine learning intelligence towards computing the next fault timing..."
+
+Scene Description: Defining the architecture: LLM = Brain/Reasoning. Digital Twin = State Data + Machine Learning fault prediction.
+
+Screenshot Name: NetoAI_Demo_51_00.png
+
+52:00 - 53:00 | T-SLAM Telecom Training
+What Happened: Vincent asks about the training corpus. Vignesh confirms they use a proprietary telecom-trained model called T-SLAM.
+
+Transcript:
+
+Vincent: "Okay. Which is trained with network data only, right? with a with a nappy data I mean most of the LLM of short LM is is is trained by a network data am I correct"
+
+Vignesh: "correct correct so this this LLM that you're talking about is called as T slam it is 100% with the entirety of telecom network informations"
+
+Vincent: "so this is statistics of network of link utilization graph for the network topologies maybe traffic matrices..."
+
+Vignesh: "correct correct"
+
+Scene Description: A crucial technical verification point where OBS ensures the AI is deeply grounded in telecommunications data.
+
+Screenshot Name: NetoAI_Demo_52_00.png
+
+53:00 - 54:00 | Overcoming LLM Math Limitations
+What Happened: Vincent praises the system but questions how LLMs, notoriously bad at math, calculate perfect shortest paths.
+
+Transcript:
+
+Vincent: "And and stupid question but I know LLM are not good in maths. So how I'm really really interesting to understand how they can resolve those... how this miracle happened. I mean I'm still surprised."
+
+Vignesh: "Yeah. So Vincent that's that's where our training came into play where we we rigorously tested trained and again it's some iterative process right. We didn't come up with a proper model on day one. It took us a long time, one and a half years now and here we are with a good model which can handle the production level scenarios..."
+
+Scene Description: Vignesh credits a brutal 1.5-year iterative training process to essentially "teach" their proprietary LLM how to reliably perform network mathematics.
+
+Screenshot Name: NetoAI_Demo_53_00.png
+
+54:00 - 55:00 | Wrap-up & Transition to Commercials
+What Happened: Vincent acknowledges the impressive live demo, states he has to drop for another meeting, and initiates a pivot to pricing and next steps.
+
+Transcript:
+
+Vignesh: "And that's the reason why I don't show an video demo. It is all live demos where whatever you say I just type in and then you get the responses out of it. Right?"
+
+Vincent: "thank thanks a lot for this demo because I see that we we are on time and and and I have some other constraints so I will have to drop to to other meeting now but uh it was really interesting... depending the the the cost aspect to be honest I would like to understand exactly uh what it means what is your your your your cost model and and"
+
+Scene Description: The technical demonstration concludes successfully with Vignesh boasting about doing it live, and Vincent transitions to commercial inquiries.
+
+Screenshot Name: NetoAI_Demo_54_00.png

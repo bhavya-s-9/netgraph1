@@ -1,0 +1,86 @@
+# Orange Business SLA tier table.
+#
+# Numbers MARKED TBC pending 0.4.1 tariff research validation against
+# orange-business.com service descriptions + MSA template. Industry-standard
+# values shown as placeholders.
+#
+# MRC = Monthly Recurring Charge. BH = Business Hours. NBD = Next Business Day.
+
+tiers:
+  - id: premium
+    label: Premium
+    availability_pct_monthly: 99.99
+    mttr_business_hours: 4
+    latency_ms_p95_intracontinental: 30  # TBC
+    latency_ms_p95_intercontinental: 100 # TBC
+    packet_loss_pct_monthly_max: 0.1
+    jitter_ms_max: 5
+    delivery_credit_pct_per_breach: 5.0
+    service_credit_cap_pct_monthly: 30.0
+    service_credit_cap_pct_annual: 50.0
+    first_hour_rate_multiplier: 3.0
+    subsequent_hour_rate_multiplier: 1.0
+
+  - id: business
+    label: Business
+    availability_pct_monthly: 99.95
+    mttr_business_hours: 8
+    latency_ms_p95_intracontinental: 50  # TBC
+    latency_ms_p95_intercontinental: 150 # TBC
+    packet_loss_pct_monthly_max: 0.3
+    jitter_ms_max: 15
+    delivery_credit_pct_per_breach: 3.0
+    service_credit_cap_pct_monthly: 25.0
+    service_credit_cap_pct_annual: 40.0
+    first_hour_rate_multiplier: 2.5
+    subsequent_hour_rate_multiplier: 1.0
+
+  - id: standard
+    label: Standard
+    availability_pct_monthly: 99.5
+    mttr_business_hours: 24
+    latency_ms_p95_intracontinental: 100 # TBC
+    latency_ms_p95_intercontinental: 300 # TBC
+    packet_loss_pct_monthly_max: 1.0
+    jitter_ms_max: null
+    delivery_credit_pct_per_breach: 1.0
+    service_credit_cap_pct_monthly: 15.0
+    service_credit_cap_pct_annual: 25.0
+    first_hour_rate_multiplier: 2.0
+    subsequent_hour_rate_multiplier: 1.0
+
+  - id: best_effort
+    label: Best Effort
+    availability_pct_monthly: null
+    mttr_business_hours: null  # next business day
+    latency_ms_p95_intracontinental: null
+    latency_ms_p95_intercontinental: null
+    packet_loss_pct_monthly_max: null
+    jitter_ms_max: null
+    delivery_credit_pct_per_breach: 0.0
+    service_credit_cap_pct_monthly: 0.0
+    service_credit_cap_pct_annual: 0.0
+    first_hour_rate_multiplier: 0.0
+    subsequent_hour_rate_multiplier: 0.0
+
+# Class credit weighting — Real Time costs more per credit-pct than Best Effort.
+class_credit_weights:
+  real_time: 1.2
+  critical_data: 1.0
+  standard: 0.8
+  best_effort: 0.0
+
+# Standard exclusions — credit does NOT apply under these.
+standard_exclusions:
+  - maintenance_window
+  - force_majeure
+  - customer_caused
+  - planned_work
+  - third_party_cable_cut
+  - configuration_error_pending_correction
+
+# Re-credit window — same root-cause within 24h is one incident.
+re_credit_window_hours: 24
+
+# Customer must claim credit within this window after incident.
+default_dispute_window_days: 30

@@ -1,0 +1,80 @@
+{
+  "id": "301ef2d25f49",
+  "title": "What if the FRA POP drops for 8 hours? Which anchor customer",
+  "created_at": 1786422197.4330785,
+  "updated_at": 1786423567.0937204,
+  "pinned_agent": null,
+  "turn_count": 10,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "What if the FRA POP drops for 8 hours? Which anchor customers get hit hardest?",
+      "at": 1786422199.621766,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "An 8-hour outage of the FRA POP would result in **59 SLA breaches** across 27 anchor customers, with a total credit exposure of **\u20ac161,295**.\n\n### Hardest Hit Anchor Customers\nThe most impacted customers are those with a 4-hour contracted MTTR, as an 8-hour outage exceeds their limit.\n\n| Customer | Tier | Max Service Credit | Reroute Viable? |\n| :--- | :--- | :--- | :--- |\n| **BioTech Innova** | Premium | \u20ac8,400 | Yes |\n| **BankCard Processing** | Premium | \u20ac8,400 | Yes |\n| **HealthFirst Network** | Premium | \u20ac8,400 | **No** |\n| **EU Public Health Agency** | Premium | \u20ac6,600 | Yes |\n| **EuroPharma Group** | Premium | \u20ac6,600 | Yes |\n\n### Key Risk Summary\n*   **Critical Exposure:** **HealthFirst Network** is particularly vulnerable as their services (e.g., `svc-000138`, `svc-000140`) are not reroute-viable under current constraints.\n*   **Financial Impact:** Total MRC at risk is **\u20ac767,360**.\n*   **Churn Risk:** 13 customers are up for renewal within the next 6 months.",
+      "at": 1786422227.9920976,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "what are the reroutes avaialbe? give for these hardest hit one",
+      "at": 1786422254.5970447,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "To provide the available reroutes, I need to know the **source and destination POPs** for the services used by those customers. \n\nThe previous analysis identified the impact of a **FRA POP outage**, but it didn't list the specific endpoints for the affected services (e.g., `svc-000138` for HealthFirst Network).\n\nCould you please provide the **service IDs** or the **source/destination POPs** for the customers you want me to check?",
+      "at": 1786422262.0267262,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "what are the constraints for HealthFirst Network?",
+      "at": 1786422483.1781318,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "HealthFirst Network (**cust-018**) is a **Premium** tier healthcare customer based in **Portugal (PT)** with their headquarters POP in **LIS**.\n\nTheir network constraints are defined by several anchor services originating from **LIS** to various European POPs, with a mix of `standard` and `critical_data` service classes:\n\n### Service Constraints\n| Service ID | Destination | Class | Bandwidth | Status |\n| :--- | :--- | :--- | :--- | :--- |\n| `svc-000138` | **DUB** | standard | 10.0 Gbps | Anchor |\n| `svc-000140` | **AMS** | critical_data | 10.0 Gbps | Anchor |\n| `svc-000135` | **STO** | standard | 1.0 Gbps | Anchor |\n| `svc-000134` | **MUN** | critical_data | 0.1 Gbps | Anchor |\n| `svc-000137` | **ZUR** | standard | 0.1 Gbps | Anchor |\n| `svc-000144` | **VIE** | standard | 0.1 Gbps | Anchor |\n\n### Key Technical Summary\n*   **Criticality:** High. They have multiple anchor services, including high-bandwidth (10.0 Gbps) paths to Dublin and Amsterdam.\n*   **Service Classes:** They utilize `critical_data` for their AMS and MUN paths, implying stricter latency or availability requirements than their `standard` paths.\n*   **Regional Footprint:** Heavily centered on **LIS** as the primary hub for their European connectivity.",
+      "at": 1786422499.6620126,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What if the FRA POP drops for 8 hours? Which anchor customers get hit hardest?",
+      "at": 1786423481.4156172,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "_Agent abstained: time_budget_exceeded_",
+      "at": 1786423515.4694252,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What if the FRA POP drops for 8 hours? Which anchor customers get hit hardest?",
+      "at": 1786423529.77736,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "An 8-hour outage of the **FRA POP** would result in **59 SLA breaches** across 27 anchor customers, with a total credit exposure of **\u20ac161,295**.\n\n### Hardest Hit Anchor Customers\nThe most critical impact is seen with customers who have **no viable reroute options** and high-bandwidth services.\n\n| Customer | Tier | Critical Services (No Reroute) | SLA Status | Est. Credit (per svc) |\n| :--- | :--- | :--- | :--- | :--- |\n| **HealthFirst Network** | Premium | `svc-000138`, `svc-000140`, `svc-000135`, `svc-000137`, `svc-000144`, `svc-000134` | **Breach** | \u20ac8,400 / \u20ac1,920 / \u20ac630 / \u20ac435 / \u20ac216 |\n| **ParisLuxury Holdings** | Premium | `svc-000161` (10.0 Gbps) | **Breach** | \u20ac8,400 |\n| **GlobalShipping Lines** | Business | `svc-000073` (10.0 Gbps) | No Breach* | \u20ac0 |\n| **ViennaCity Public Works**| Business | `svc-000167`, `svc-000168`, `svc-000165` | No Breach* | \u20ac0 |\n\n*\\*Business tier customers have a contracted MTTR of 8h, so they do not breach at exactly 8 hours.*\n\n### Summary of Impact\n*   **Total Services Affected:** 100\n*   **Total MRC at Risk:** \u20ac767,360\n*   **Critical Risk:** **HealthFirst Network** is the most severely impacted anchor customer, losing multiple services (including `critical_data` paths) with no viable reroute options.\n*   **Financial Exposure:** \u20ac161,295 in estimated credits.",
+      "at": 1786423567.0937204,
+      "agent_name": "generalist",
+      "trace_id": null
+    }
+  ]
+}

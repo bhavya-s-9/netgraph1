@@ -1,0 +1,41 @@
+# Declarative topology overrides.
+#
+# The builder is procedural by default — it picks counts via PRNG within
+# the role-policy ranges. This file lets editors override the resulting
+# device count or pin specific extra inter-site links without changing code.
+#
+# Empty sections are honoured as "no override" — pure procedural.
+#
+# Status (Phase 0): device_count_overrides and link_maintenance_hints are
+# wired but unused. extra_backbone_pairs IS in active use to backstop the
+# cable seed list. Intentionally minimal — adding overrides here is the
+# escape hatch when a future change needs to pin a specific layout without
+# touching the builder's randomisation. Don't pre-populate "just in case".
+
+# Per-site device count overrides. Keys: site_id, role → fixed count.
+# Use sparingly (procedural generation is the norm).
+device_count_overrides: {}
+  # example:
+  # PAR:
+  #   P: 6
+  #   RR: 3
+
+# Extra inter-site link assertions on top of cable-driven backbone.
+# Each entry forces a backbone link between (site_a, site_b) — useful for
+# wiring POPs the cable seed list doesn't cover.
+extra_backbone_pairs:
+  # Guarantee continental NA mesh (LAX↔HKG sat-cable-style backstop).
+  - { a: LAX, b: HKG, carrier_hint: lumen,    cable_hint: fa_1 }
+  - { a: LAX, b: TYO, carrier_hint: ntt,      cable_hint: pc_1 }
+  # SFO↔HKG explicit (Asia-America Gateway already lists endpoints; pin it).
+  - { a: SFO, b: HKG, carrier_hint: pccw_global, cable_hint: asia_america_gateway }
+  # São Paulo South Atlantic backstop.
+  - { a: SAO, b: MAD, carrier_hint: telxius, cable_hint: null }
+  # APAC interior — Sydney needs to reach Singapore explicitly.
+  - { a: SYD, b: SIN, carrier_hint: tata,    cable_hint: terrestrial_apac_core }
+  - { a: SYD, b: TYO, carrier_hint: ntt,     cable_hint: terrestrial_apac_core }
+
+# Optional per-link maintenance schedule pinning. Empty by default — windows
+# come from maintenance_seed_v2.yaml. This is for builder-time pre-marking
+# (e.g. annotating a link as already-scheduled-for-rebuild).
+link_maintenance_hints: {}

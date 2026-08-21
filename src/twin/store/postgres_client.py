@@ -1,216 +1,187 @@
-"""Async Postgres helper for Twin reads.
+"""Postgres client skeleton — Phase 0 in-memory + JSON-on-disk backing,
+Phase 1 swap to real psycopg + pgvector.
 
-Customers, services, tickets, BSS data live in Postgres (per
-`04-data_model.md`). This module gives Twin a small async query helper
-so the TMF-638/629 endpoints don't drag in the full SQLAlchemy stack.
+Tables modelled:
+- customers, services, history (counters), audit_chain, workspaces.
 
-Uses `psycopg` v3 async; one connection pool per process.
+This module exposes a `PostgresClient` Protocol-compatible class. v3 only
+needs to swap the implementation, not the call sites.
 """
 
 from __future__ import annotations
 
-import contextlib
-from collections.abc import AsyncIterator
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, fields
+from datetime import date
+from pathlib import Path
 from typing import Any
 
-import psycopg
-import psycopg_pool
+from src.sim.bss.models import (
+    CarrierConstraint,
+    ContractedSLA,
+    Customer,
+    PathSegment,
+    Service,
+)
 
-from src.common.config import settings
-
-
-def _async_dsn() -> str:
-    """Strip SQLAlchemy `+psycopg` driver prefix if present."""
-    dsn = settings.postgres_dsn
-    if dsn.startswith("postgresql+psycopg://"):
-        return dsn.replace("postgresql+psycopg://", "postgresql://", 1)
-    return dsn
-
-
-@dataclass(slots=True)
-class PgHealth:
-    reachable: bool
-    error: str | None = None
+ROOT = Path(__file__).resolve().parents[3]
+PG_DATA_DIR = ROOT / "data" / "manifest" / "postgres"
+MANIFEST_DIR = ROOT / "data" / "manifest"
 
 
-class PostgresStore:
-    """Per-process async connection pool."""
+def _known(cls) -> set[str]:
+    return {f.name for f in fields(cls)}
+
+
+def _customer_from_dict(d: dict[str, Any]) -> Customer:
+    known = _known(Customer)
+    payload = {k: v for k, v in d.items() if k in known}
+    if "secondary_pops" in payload and payload["secondary_pops"] is not None:
+        payload["secondary_pops"] = tuple(payload["secondary_pops"])
+    return Customer(**payload)
+
+
+def _service_from_dict(d: dict[str, Any]) -> Service:
+    known = _known(Service)
+    payload = {k: v for k, v in d.items() if k in known}
+    # Nested dataclasses + tuple fields.
+    if "contracted_sla" in payload and isinstance(payload["contracted_sla"], dict):
+        sla_payload = {
+            k: v for k, v in payload["contracted_sla"].items() if k in _known(ContractedSLA)
+        }
+        if "excluded_event_types" in sla_payload:
+            sla_payload["excluded_event_types"] = tuple(sla_payload["excluded_event_types"] or ())
+        payload["contracted_sla"] = ContractedSLA(**sla_payload)
+    if "carrier_constraints" in payload and isinstance(payload["carrier_constraints"], dict):
+        cc_payload = {
+            k: v for k, v in payload["carrier_constraints"].items() if k in _known(CarrierConstraint)
+        }
+        for tup_field in ("must_use", "must_avoid"):
+            if tup_field in cc_payload:
+                cc_payload[tup_field] = tuple(cc_payload[tup_field] or ())
+        payload["carrier_constraints"] = CarrierConstraint(**cc_payload)
+    if "path_segments" in payload and payload["path_segments"]:
+        payload["path_segments"] = tuple(
+            PathSegment(**{k: v for k, v in seg.items() if k in _known(PathSegment)})
+            for seg in payload["path_segments"]
+        )
+    if "service_path" in payload and payload["service_path"]:
+        payload["service_path"] = tuple(tuple(hop) for hop in payload["service_path"])
+    # `default=str` during asdict serialises date -> isoformat string.
+    for date_field in ("activation_date", "contract_end_date"):
+        v = payload.get(date_field)
+        if isinstance(v, str):
+            payload[date_field] = date.fromisoformat(v)
+    return Service(**payload)
+
+
+class PostgresClient:
+    """In-memory + JSONL-on-disk backing. Phase 1 → real psycopg."""
 
     def __init__(self) -> None:
-        self._pool: psycopg_pool.AsyncConnectionPool | None = None
+        self._customers: dict[str, Customer] = {}
+        self._services: dict[str, Service] = {}
 
-    async def connect(self) -> None:
-        if self._pool is not None:
-            return
-        self._pool = psycopg_pool.AsyncConnectionPool(
-            conninfo=_async_dsn(),
-            min_size=1,
-            max_size=8,
-            open=False,
+    # ── Customers ──
+    def upsert_customers(self, customers: list[Customer]) -> int:
+        for c in customers:
+            self._customers[c.id] = c
+        PG_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        (PG_DATA_DIR / "customers.jsonl").write_text(
+            "\n".join(json.dumps(asdict(c), default=str) for c in customers),
+            encoding="utf-8",
         )
-        await self._pool.open(wait=True)
+        return len(customers)
 
-    async def aclose(self) -> None:
-        if self._pool is not None:
-            with contextlib.suppress(Exception):
-                await self._pool.close()
-        self._pool = None
+    def get_customer(self, customer_id: str) -> Customer | None:
+        return self._customers.get(customer_id)
 
-    async def health(self) -> PgHealth:
-        try:
-            if self._pool is None:
-                await self.connect()
-            assert self._pool is not None
-            async with self._pool.connection() as conn, conn.cursor() as cur:
-                await cur.execute("SELECT 1")
-                row = await cur.fetchone()
-                if row and row[0] == 1:
-                    return PgHealth(reachable=True)
-                return PgHealth(reachable=False, error="unexpected_response")
-        except Exception as e:
-            return PgHealth(reachable=False, error=str(e))
+    def list_customers(self, limit: int = 100, offset: int = 0) -> list[Customer]:
+        items = list(self._customers.values())
+        return items[offset:offset + limit]
 
-    @contextlib.asynccontextmanager
-    async def conn(self) -> AsyncIterator[psycopg.AsyncConnection]:
-        if self._pool is None:
-            await self.connect()
-        assert self._pool is not None
-        async with self._pool.connection() as c:
-            yield c
+    # ── Services ──
+    def upsert_services(self, services: list[Service]) -> int:
+        for s in services:
+            self._services[s.id] = s
+        PG_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        (PG_DATA_DIR / "services.jsonl").write_text(
+            "\n".join(json.dumps(asdict(s), default=str) for s in services),
+            encoding="utf-8",
+        )
+        return len(services)
 
-    # ---- customer/service reads ------------------------------------
+    def get_service(self, service_id: str) -> Service | None:
+        return self._services.get(service_id)
 
-    async def list_customers(
-        self, *, limit: int = 1000, tenant_id: str | None = None,
-    ) -> list[dict[str, Any]]:
-        tid = tenant_id or settings.default_tenant_id
-        async with self.conn() as c, c.cursor() as cur:
-            await cur.execute(
-                """
-                SELECT id, name, region, country, language, sla_tier,
-                       contact_methods, contract_state, current_nps,
-                       contract_monthly_eur, metadata
-                FROM customers
-                WHERE COALESCE(tenant_id::text, %s) = %s
-                LIMIT %s
-                """,
-                (tid, tid, limit),
-            )
-            cols = [d.name for d in (cur.description or [])]
-            return [
-                dict(zip(cols, row, strict=False))
-                async for row in cur
-            ]
+    def list_services_for_customer(self, customer_id: str) -> list[Service]:
+        return [s for s in self._services.values() if s.customer_id == customer_id]
 
-    async def get_customer(
-        self, customer_id: str, *, tenant_id: str | None = None,
-    ) -> dict[str, Any] | None:
-        async with self.conn() as c, c.cursor() as cur:
-            await cur.execute(
-                """
-                SELECT id, name, region, country, language, sla_tier,
-                       contact_methods, contract_state, current_nps,
-                       contract_monthly_eur, metadata
-                FROM customers WHERE id = %s
-                """,
-                (customer_id,),
-            )
-            row = await cur.fetchone()
-            if row is None:
-                return None
-            cols = [d.name for d in (cur.description or [])]
-            return dict(zip(cols, row, strict=False))
+    def services_traversing_device(self, hostname: str) -> list[Service]:
+        return [
+            s for s in self._services.values()
+            if any(hop[0] == hostname for hop in s.service_path)
+        ]
 
-    async def get_customers_by_ids(
-        self, customer_ids: list[str], *, tenant_id: str | None = None,
-    ) -> dict[str, dict[str, Any]]:
-        if not customer_ids:
-            return {}
-        async with self.conn() as c, c.cursor() as cur:
-            await cur.execute(
-                """
-                SELECT id, name, region, country, language, sla_tier,
-                       contact_methods, contract_state, current_nps,
-                       contract_monthly_eur, metadata
-                FROM customers WHERE id = ANY(%s)
-                """,
-                (customer_ids,),
-            )
-            cols = [d.name for d in (cur.description or [])]
-            return {
-                row[0]: dict(zip(cols, row, strict=False))
-                async for row in cur
-            }
+    def services_traversing_link(self, device_a: str, device_b: str) -> list[Service]:
+        out: list[Service] = []
+        for s in self._services.values():
+            hosts = [hop[0] for hop in s.service_path]
+            for i in range(len(hosts) - 1):
+                if {hosts[i], hosts[i + 1]} == {device_a, device_b}:
+                    out.append(s)
+                    break
+        return out
 
-    async def list_services(
-        self,
-        *,
-        customer_id: str | None = None,
-        device: str | None = None,
-        limit: int = 1000,
-    ) -> list[dict[str, Any]]:
-        clauses: list[str] = []
-        params: list[Any] = []
-        if customer_id is not None:
-            clauses.append("customer_id = %s")
-            params.append(customer_id)
-        if device is not None:
-            clauses.append("(%s = ANY(primary_path) OR %s = ANY(backup_path))")
-            params.extend([device, device])
-        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
-        params.append(limit)
-        async with self.conn() as c, c.cursor() as cur:
-            await cur.execute(
-                f"""
-                SELECT id, customer_id, service_type, primary_path, backup_path,
-                       sla_target_avail, sla_target_latency_ms, current_sla_state,
-                       bandwidth_gbps, ingress_device, egress_device, metadata
-                FROM services
-                {where}
-                LIMIT %s
-                """,
-                params,
-            )
-            cols = [d.name for d in (cur.description or [])]
-            return [
-                dict(zip(cols, row, strict=False))
-                async for row in cur
-            ]
+    # ── Health check ──
+    def ping(self) -> bool:
+        return True
 
-    async def get_service(self, service_id: str) -> dict[str, Any] | None:
-        async with self.conn() as c, c.cursor() as cur:
-            await cur.execute(
-                """
-                SELECT id, customer_id, service_type, primary_path, backup_path,
-                       sla_target_avail, sla_target_latency_ms, current_sla_state,
-                       bandwidth_gbps, ingress_device, egress_device, metadata
-                FROM services WHERE id = %s
-                """,
-                (service_id,),
-            )
-            row = await cur.fetchone()
-            if row is None:
-                return None
-            cols = [d.name for d in (cur.description or [])]
-            return dict(zip(cols, row, strict=False))
+    # ── Bootstrap-on-startup loader ──
+    def load_from_manifest(self, manifest_dir: Path = MANIFEST_DIR) -> tuple[int, int]:
+        """Load customers + services from the bootstrap-produced JSONs.
+
+        Returns (customer_count, service_count). Used by Twin's app lifespan
+        so a fresh process picks up the BSS data the agents need.
+        """
+        customers_path = manifest_dir / "customers.json"
+        services_path = manifest_dir / "services.json"
+        c_count = s_count = 0
+        if customers_path.exists():
+            try:
+                rows = json.loads(customers_path.read_text(encoding="utf-8"))
+                customers = [_customer_from_dict(r) for r in rows]
+                for c in customers:
+                    self._customers[c.id] = c
+                c_count = len(customers)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                pass
+        if services_path.exists():
+            try:
+                rows = json.loads(services_path.read_text(encoding="utf-8"))
+                services = [_service_from_dict(r) for r in rows]
+                for s in services:
+                    self._services[s.id] = s
+                s_count = len(services)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                pass
+        return c_count, s_count
 
 
-_PG: PostgresStore | None = None
+_GLOBAL: PostgresClient | None = None
 
 
-def get_pg() -> PostgresStore:
-    global _PG
-    if _PG is None:
-        _PG = PostgresStore()
-    return _PG
+def client() -> PostgresClient:
+    global _GLOBAL
+    if _GLOBAL is None:
+        _GLOBAL = PostgresClient()
+    return _GLOBAL
 
 
-async def reset_pg() -> None:
-    global _PG
-    if _PG is not None:
-        await _PG.aclose()
-    _PG = None
+def reset_client() -> None:
+    """For tests only — drops in-memory state."""
+    global _GLOBAL
+    _GLOBAL = None
 
 
-__all__ = ["PgHealth", "PostgresStore", "get_pg", "reset_pg"]
+__all__ = ["PG_DATA_DIR", "PostgresClient", "client", "reset_client"]

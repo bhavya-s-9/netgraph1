@@ -1,0 +1,14 @@
+# Static FX snapshot for v2 quote display. Real daily updates deferred to v3.
+# Base = EUR. All rates expressed as "1 EUR = X target".
+# Snapshot 2026-06-09.
+
+base: EUR
+snapshot_date: 2026-06-09
+rates:
+  EUR: 1.0
+  USD: 1.085
+  GBP: 0.852
+  CHF: 0.962
+  SGD: 1.456
+  JPY: 168.5
+  AUD: 1.642

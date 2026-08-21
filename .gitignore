@@ -40,6 +40,10 @@ data/snapshots/
 data/operators.json
 telemetry.db
 
+# v2 runtime artifacts
+data/quotes/*.pdf
+data/quotes/*.html
+
 # Wiki (operator git submodule; tracked separately)
 wiki/
 # Bare wiki backing repo — runtime artifact, do NOT commit (git-inside-git)
@@ -66,3 +70,18 @@ docs_netgraph/Neto*Demo/
 **/Neto*Demo/
 **/netoai*
 **/NetoAI*
+
+# Legacy Ng-v1 (excluded from public snapshot)
+Ng-v1/
+
+# Local working artifacts
+.pptx_extract/
+.run-pids.json
+*.pptx
+Netgraph_EP_Console.pptx
+
+# Any stray env files in nested dirs
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template

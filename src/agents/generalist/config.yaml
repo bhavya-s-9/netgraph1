@@ -1,0 +1,36 @@
+name: generalist
+description: |
+  On-call NOC for the EP team. Answers any read-only question about the
+  network: live alarms (syslog / SNMP / ITSI), top-N paths, sellable
+  bandwidth with redundancy, feasibility, blast radius, maintenance windows,
+  customer impact, upgrade roadmap. Falls back here when no specialist
+  matches or when a prompt spans multiple specialists.
+intent_keywords:
+  - network
+  - alarm
+  - alarms
+  - event
+  - events
+  - syslog
+  - status
+  - health
+  - noc
+  - bandwidth
+  - capacity
+  # Live-fault queries — added 2026-08-10 after "what are the current faults"
+  # was misrouted to feasibility+mitigation (neither can list faults; only
+  # Generalist has twin.events.recent registered).
+  - fault
+  - faults
+  - broken
+  - broke
+  - happening
+  - wrong
+  - problem
+  - problems
+  - issue
+  - issues
+  - firing
+  - active
+tool_cap: 25
+abstain_floor: 1

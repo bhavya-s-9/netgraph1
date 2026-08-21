@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Netgraph — Demo Deck</title>
+<meta name="hz:slide-selector" content=".slide">
+<meta name="hz:canvas-width" content="1920">
+<meta name="hz:canvas-height" content="1080">
+<link rel="stylesheet" href="https://use.typekit.net/srq4vns.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#e8e8e8; font-family:"source-sans-3",sans-serif; }
+
+  .slide {
+    position:relative;
+    width:1920px;
+    height:1080px;
+    background:#ffffff;
+    overflow:hidden;
+    margin:24px auto;
+    color:#1a1a1a;
+    font-family:"source-sans-3",sans-serif;
+  }
+
+  .brand-bar {
+    position:absolute; top:0; left:0;
+    width:12px; height:1080px;
+    background:#FF7900;
+  }
+  .footer {
+    position:absolute; bottom:36px; left:80px; right:80px;
+    display:flex; justify-content:space-between;
+    font-family:"source-sans-3",sans-serif; font-weight:400;
+    font-size:18px; color:#8a8a8a; letter-spacing:0.5px;
+  }
+  .footer .brand { color:#FF7900; font-weight:700; letter-spacing:2px; }
+
+  .eyebrow {
+    font-family:"source-sans-3",sans-serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:4px;
+    color:#FF7900;
+    text-transform:uppercase;
+  }
+
+  /* ================ SLIDE 1 — TITLE ================ */
+  .s1-bg {
+    position:absolute; inset:0;
+    background:linear-gradient(135deg, #ffffff 0%, #ffffff 55%, #fff2e6 100%);
+  }
+  .s1-mark {
+    position:absolute; top:80px; left:80px;
+    font-family:"acumin-pro",sans-serif; font-weight:700;
+    font-size:24px; letter-spacing:6px; color:#FF7900;
+  }
+  .s1-title {
+    position:absolute; left:80px; top:320px;
+    font-family:"acumin-pro",sans-serif;
+    font-weight:700; font-size:220px; line-height:0.95;
+    color:#111111; letter-spacing:-6px;
+  }
+  .s1-sub {
+    position:absolute; left:84px; top:610px;
+    font-family:"source-sans-3",sans-serif;
+    font-weight:400; font-size:42px;
+    color:#333333; max-width:1500px; line-height:1.35;
+  }
+  .s1-tag {
+    position:absolute; left:84px; top:820px;
+    font-family:"source-sans-3",sans-serif;
+    font-weight:700; font-size:22px; letter-spacing:4px;
+    color:#FF7900; text-transform:uppercase;
+  }
+  .s1-tag::before {
+    content:""; display:inline-block;
+    width:60px; height:3px; background:#FF7900;
+    vertical-align:middle; margin-right:20px;
+  }
+
+  /* ================ SLIDE 2 — WHAT IS NETGRAPH + THE IDEA ================ */
+  .s2-headline {
+    position:absolute; top:190px; left:80px; right:80px;
+    font-family:"acumin-pro",sans-serif; font-weight:700;
+    font-size:88px; line-height:1.05; color:#111111; letter-spacing:-2px;
+  }
+  .s2-desc {
+    position:absolute; top:490px; left:80px; right:820px;
+    font-size:28px; line-height:1.55; color:#333333;
+  }
+  .s2-desc strong { color:#111111; font-weight:700; }
+  .s2-visual {
+    position:absolute; top:230px; right:80px;
+    width:700px; height:700px;
+    background:#111111; color:#ffffff;
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    padding:60px;
+  }
+  .s2-visual .halo {
+    width:340px; height:340px; border-radius:50%;
+    background:radial-gradient(circle at center, #FF7900 0%, rgba(255,121,0,0.15) 60%, rgba(255,121,0,0) 75%);
+    display:flex; justify-content:center; align-items:center;
+    margin-bottom:30px;
+  }
+  .s2-visual .core {
+    width:170px; height:170px; border-radius:50%;
+    background:#FF7900;
+    display:flex; justify-content:center; align-items:center;
+    color:#ffffff; font-family:"acumin-pro",sans-serif; font-weight:700;
+    font-size:24px; letter-spacing:3px;
+  }
+  .s2-visual .cap {
+    font-family:"acumin-pro",sans-serif; font-weight:700;
+    font-size:34px; color:#ffffff; margin-top:16px; text-align:center;
+  }
+  .s2-visual .cap span { color:#FF7900; }
+  .s2-visual .sub {
+    font-size:20px; color:#cccccc; margin-top:16px; text-align:center; max-width:520px; line-height:1.5;
+  }
+
+  /* ================ SLIDE 3 — HOW IT WORKS + AUTONOMY ================ */
+  .s3-headline {
+    position:absolute; top:150px; left:80px;
+    font-family:"acumin-pro",sans-serif; font-weight:700;
+    font-size:80px; line-height:1.05; color:#111111; letter-spacing:-1.5px;
+  }
+  .s3-sub {
+    position:absolute; top:290px; left:80px; right:80px;
+    font-size:26px; color:#666666; max-width:1550px; line-height:1.4;
+  }
+  .s3-flow {
+    position:absolute; top:430px; left:80px; right:80px;
+    display:grid; grid-template-columns: repeat(4, 1fr); gap:22px;
+  }
+  .s3-step {
+    padding:36px 30px; background:#fafafa;
+    min-height:340px;
+  }
+  .s3-step .num {
+    width:56px; height:56px; border-radius:50%;
+    background:#FF7900; color:#ffffff;
+    display:flex; justify-content:center; align-items:center;
+    font-family:"acumin-pro",sans-serif; font-weight:700; font-size:26px;
+    margin-bottom:24px;
+  }
+  .s3-step .t { font-family:"acumin-pro",sans-serif; font-weight:700; font-size:28px; color:#111111; line-height:1.15; }
+  .s3-step .d { font-size:20px; color:#444444; margin-top:14px; line-height:1.5; }
+  .s3-note {
+    position:absolute; bottom:120px; left:80px; right:80px;
+    padding:26px 36px; background:#fff2e6; border-left:6px solid #FF7900;
+    font-size:24px; color:#111111; line-height:1.5;
+  }
+  .s3-note strong { font-family:"acumin-pro",sans-serif; font-weight:700; }
+
+  /* ================ SLIDE 4 — THREE JOBS + GOALS ================ */
+  .s4-headline {
+    position:absolute; top:150px; left:80px;
+    font-family:"acumin-pro",sans-serif; font-weight:700;
+    font-size:80px; color:#111111; letter-spacing:-1.5px;
+  }
+  .s4-sub {
+    position:absolute; top:280px; left:80px; right:80px;
+    font-size:26px; color:#666666;
+  }
+  .s4-cards {
+    position:absolute; top:380px; left:80px; right:80px;
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:32px;
+  }
+  .s4-card {
+    padding:44px; background:#ffffff;
+    border:1px solid #eeeeee; border-top:8px solid #FF7900;
+    height:560px; display:flex; flex-direction:column;
+  }
+  .s4-card .step { font-family:"acumin-pro",sans-serif; font-weight:700; font-size:19px; color:#FF7900; letter-spacing:3px; text-transform:uppercase; }
+  .s4-card .title { font-family:"acumin-pro",sans-serif; font-weight:700; font-size:40px; color:#111111; margin-top:16px; line-height:1.1; }
+  .s4-card .q { font-size:22px; color:#666666; margin-top:22px; font-style:italic; line-height:1.4; }
+  .s4-card .body { font-size:21px; color:#333333; margin-top:26px; line-height:1.55; }
+  .s4-card .val { margin-top:auto; font-family:"acumin-pro",sans-serif; font-weight:700; font-size:20px; color:#111111; padding-top:24px; border-top:2px solid #FF7900; }
+
+  /* ================ SLIDE 5 — BUSINESS VALUE ================ */
+  .s5-headline {
+    position:absolute; top:130px; left:80px;
+    font-family:"acumin-pro",sans-serif; font-weight:700;
+    font-size:80px; color:#111111; letter-spacing:-1.5px;
+  }
+  .s5-sub {
+    position:absolute; top:270px; left:80px; right:80px;
+    font-size:26px; color:#666666;
+  }
+  .s5-metrics {
+    position:absolute; top:380px; left:80px; right:80px;
+    display:grid; grid-template-columns: repeat(4, 1fr); gap:24px;
+  }
+  .s5-metric {
+    padding:38px 30px; background:#111111; color:#ffffff; min-height:290px;
+    display:flex; flex-direction:column;
+  }
+  .s5-metric .k { font-family:"acumin-pro",sans-serif; font-weight:700; font-size:80px; color:#FF7900; line-height:1; }
+  .s5-metric .t { font-family:"acumin-pro",sans-serif; font-weight:700; font-size:24px; margin-top:24px; line-height:1.2; }
+  .s5-metric .d { font-size:18px; color:#cccccc; margin-top:14px; line-height:1.5; }
+
+  .s5-band {
+    position:absolute; bottom:130px; left:80px; right:80px;
+    padding:36px 46px; background:#FF7900; color:#ffffff;
+    display:flex; align-items:center; gap:40px;
+  }
+  .s5-band .l { font-family:"acumin-pro",sans-serif; font-weight:700; font-size:24px; letter-spacing:3px; text-transform:uppercase; }
+  .s5-band .r { font-family:"acumin-pro",sans-serif; font-weight:700; font-size:30px; line-height:1.3; flex:1; }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDE 1 — TITLE ==================== -->
+<div class="slide s1" data-canvas-width="1920" data-canvas-height="1080">
+  <div class="s1-bg"></div>
+  <div class="brand-bar"></div>
+  <div class="s1-mark">ORANGE BUSINESS</div>
+  <div class="s1-title">Netgraph.</div>
+  <div class="s1-sub">A living, thinking model of our network — so our teams can sell smarter, plan faster, and protect what we've promised.</div>
+  <div class="s1-tag">Internal demo · Evolution Platform</div>
+  <div class="footer">
+    <span class="brand">NETGRAPH</span>
+    <span>01 / 05</span>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 2 — WHAT IS NETGRAPH + THE IDEA ==================== -->
+<div class="slide s2" data-canvas-width="1920" data-canvas-height="1080">
+  <div class="brand-bar"></div>
+  <div class="eyebrow" style="position:absolute; top:100px; left:80px;">What is Netgraph</div>
+  <div class="s2-headline">A digital twin of our network<br>that thinks for itself.</div>
+  <div class="s2-desc">
+    A <strong>perfect virtual copy</strong> of every site, every link, and every service we run for customers — always up to date, always awake.<br><br>
+    Ask it a question in plain language. It reads the live network, does the math, and answers with the reasoning to back it up.<br><br>
+    <strong>One brain</strong> that serves sales, planning, and operations — one source of truth for the whole team.
+  </div>
+  <div class="s2-visual">
+    <div class="halo"><div class="core">TWIN</div></div>
+    <div class="cap">One brain,<br>every <span>device</span>.</div>
+    <div class="sub">The twin knows each site, each connection, each customer service — and how they all depend on one another.</div>
+  </div>
+  <div class="footer"><span class="brand">NETGRAPH</span><span>02 / 05</span></div>
+</div>
+
+<!-- ==================== SLIDE 3 — HOW IT WORKS + AUTONOMY ==================== -->
+<div class="slide s3" data-canvas-width="1920" data-canvas-height="1080">
+  <div class="brand-bar"></div>
+  <div class="eyebrow" style="position:absolute; top:100px; left:80px;">How it works</div>
+  <div class="s3-headline">The twin takes each device<br>under its wing — on its own.</div>
+  <div class="s3-sub">No manual set-up per site. The twin discovers, understands, and follows every device across the network by itself — and grows as the network grows.</div>
+  <div class="s3-flow">
+    <div class="s3-step">
+      <div class="num">1</div>
+      <div class="t">Discovers</div>
+      <div class="d">Finds every site and connection on its own — no lists to maintain by hand.</div>
+    </div>
+    <div class="s3-step">
+      <div class="num">2</div>
+      <div class="t">Understands</div>
+      <div class="d">Figures out what each device does, who it serves, and how it depends on the others.</div>
+    </div>
+    <div class="s3-step">
+      <div class="num">3</div>
+      <div class="t">Watches</div>
+      <div class="d">Follows the live behaviour of every device continuously — traffic, health, changes.</div>
+    </div>
+    <div class="s3-step">
+      <div class="num">4</div>
+      <div class="t">Reasons</div>
+      <div class="d">Answers questions about any device, any customer, any moment — with evidence.</div>
+    </div>
+  </div>
+  <div class="s3-note">
+    <strong>The important part:</strong> the twin adopts new devices automatically. When the network grows, the twin grows with it — nobody has to teach it.
+  </div>
+  <div class="footer"><span class="brand">NETGRAPH</span><span>03 / 05</span></div>
+</div>
+
+<!-- ==================== SLIDE 4 — WHAT NETGRAPH DOES (3 JOBS) ==================== -->
+<div class="slide s4" data-canvas-width="1920" data-canvas-height="1080">
+  <div class="brand-bar"></div>
+  <div class="eyebrow" style="position:absolute; top:100px; left:80px;">What Netgraph does</div>
+  <div class="s4-headline">Three jobs, one platform.</div>
+  <div class="s4-sub">The same brain serves the whole customer lifecycle — before the sale, during planning, after something breaks.</div>
+  <div class="s4-cards">
+    <div class="s4-card">
+      <div class="step">Before the sale</div>
+      <div class="title">Can we sell this?</div>
+      <div class="q">"A retail chain wants secure links to 200 stores by December."</div>
+      <div class="body">Netgraph reads the ask in plain language, checks the network, and answers in minutes: yes, no, or yes if we relax one thing — with the reasoning.</div>
+      <div class="val">Faster, more confident quotes.</div>
+    </div>
+    <div class="s4-card">
+      <div class="step">Planning ahead</div>
+      <div class="title">What if we do X?</div>
+      <div class="q">"If I win this deal, where does the network hurt? What should I upgrade next?"</div>
+      <div class="body">Netgraph simulates the change against the twin, shows the impact, and suggests the smallest investment that unlocks the most revenue.</div>
+      <div class="val">Smarter capacity decisions.</div>
+    </div>
+    <div class="s4-card">
+      <div class="step">After the break</div>
+      <div class="title">Something's broken. Now what?</div>
+      <div class="q">"An alarm just fired. Which customers are hurting? What's the safest fix?"</div>
+      <div class="body">Netgraph identifies the affected customers, ranks recovery options, and hands the engineer a ready-to-approve action plan.</div>
+      <div class="val">Contain problems before customers feel them.</div>
+    </div>
+  </div>
+  <div class="footer"><span class="brand">NETGRAPH</span><span>04 / 05</span></div>
+</div>
+
+<!-- ==================== SLIDE 5 — BUSINESS VALUE ==================== -->
+<div class="slide s5" data-canvas-width="1920" data-canvas-height="1080">
+  <div class="brand-bar"></div>
+  <div class="eyebrow" style="position:absolute; top:100px; left:80px;">What we want to achieve · Business value</div>
+  <div class="s5-headline">Turn hours into minutes.<br>Turn opinion into evidence.</div>
+  <div class="s5-sub">Four places Netgraph moves the numbers that matter to the business.</div>
+  <div class="s5-metrics">
+    <div class="s5-metric">
+      <div class="k">↑</div>
+      <div class="t">Revenue<br>capture</div>
+      <div class="d">Win more deals by answering feasibility faster, and by offering options where today we say no.</div>
+    </div>
+    <div class="s5-metric">
+      <div class="k">↓</div>
+      <div class="t">Service credits<br>&amp; churn</div>
+      <div class="d">Fewer service-level breaches, fewer credits paid, more customers renewing.</div>
+    </div>
+    <div class="s5-metric">
+      <div class="k">↓</div>
+      <div class="t">Time spent<br>per question</div>
+      <div class="d">Days of investigation collapse into minutes of guided conversation.</div>
+    </div>
+    <div class="s5-metric">
+      <div class="k">↑</div>
+      <div class="t">Return on<br>network spend</div>
+      <div class="d">Upgrade decisions grounded in evidence — invest where the money is, not where the noise is.</div>
+    </div>
+  </div>
+  <div class="s5-band">
+    <div class="l">Bottom line</div>
+    <div class="r">Faster answers, safer decisions, happier customers — from the same network we already run.</div>
+  </div>
+  <div class="footer"><span class="brand">NETGRAPH</span><span>05 / 05</span></div>
+</div>
+
+</body>
+</html>

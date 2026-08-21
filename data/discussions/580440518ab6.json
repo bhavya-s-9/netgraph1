@@ -1,0 +1,73 @@
+{
+  "id": "580440518ab6",
+  "title": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+  "created_at": 1786420663.5223424,
+  "updated_at": 1786421096.679025,
+  "pinned_agent": null,
+  "turn_count": 9,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1786420667.724156,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 LON \u2192 FRA, 40.0 Gbps `critical_data` for Auralis Bank\n\n_The CP-SAT solver checks whether 40.0 Gbps of `critical_data` traffic fits on any path from LON to FRA, respecting per-class link budgets, the 95.0% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n_No feasible path under the requested constraints \u2014 see 'What can unblock this' below._\n\n### Schrems II compliance\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **DE (EU)**\n- Verdict: **clear** \u2014 no Schrems II block\n\n### Carrier filter\n\n- Forbidden: `telia`\n- Required : `none`\n- Survivors: Paths 0 out of 0\n\n### Sellable-bandwidth headroom\n\n- Max sellable on `critical_data`: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: `n/a`\n\n### Diversity\n\n- Primary path: _none selected_\n- Backup path: _not requested_\n\n### Customer history (cust-001)\n\n- Past SLA credits on `LON-FRA`: **0.0 EUR**\n- Past incidents: **0**\n- Recommend SRLG-disjoint backup: **no** \u2014 n/a\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac48,000/mo** (40.0 Gbps \u00d7 tariff)\n- Budget: **_no budget provided_**\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\nCritical Data (transactions/financial) capacity budget is exhausted on `AMS-P-01 \u2194 WAW-PE_VPN-02` (metro aggregation).\n\n_Watch-out:_ n/a\n\n### What can unblock this\n\n- **What's wrong:** Critical Data (transactions/financial) capacity budget is exhausted on `AMS-P-01 \u2194 WAW-PE_VPN-02` (metro aggregation)\n- **Where:** Amsterdam \u2194 Warsaw, metro aggregation layer\n- **Why:** This link's per-class budget for **Critical Data (transactions/financial)** traffic is full. The path can carry the raw physical bandwidth, but each service class has its own budget (a fair-share ceiling) so no one class can starve the others. Right now this class has zero headroom left on this link.\n\n**Options to unblock:**\n- Offer a stricter class (e.g. `critical_data` or `real_time`) \u2014 those usually have more headroom than `critical_data`\n- Split the demand into two smaller services routed via different paths\n- Raise a capacity-upgrade ticket for the metro aggregation link (transport engineering)\n- Offer phased delivery \u2014 start smaller now, upgrade when the ticket lands\n\n11 other constraints also bind \u2014 see audit trail.",
+      "at": 1786420708.349064,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 LON \u2192 FRA, 40.0 Gbps `critical_data` for Auralis Bank\n\n_The CP-SAT solver checks whether 40.0 Gbps of `critical_data` traffic fits on any path from LON to FRA, respecting per-class link budgets, the 95.0% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n_No feasible path under the requested constraints \u2014 see 'What can unblock this' below._\n\n### Schrems II compliance\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **DE (EU)**\n- Verdict: **clear** \u2014 no Schrems II block\n\n### Carrier filter\n\n- Forbidden: `telia`\n- Required : `none`\n- Survivors: Paths 0 out of 0\n\n### Sellable-bandwidth headroom\n\n- Max sellable on `critical_data`: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: `n/a`\n\n### Diversity\n\n- Primary path: _none selected_\n- Backup path: _not requested_\n\n### Customer history (cust-001)\n\n- Past SLA credits on `LON-FRA`: **0.0 EUR**\n- Past incidents: **0**\n- Recommend SRLG-disjoint backup: **no** \u2014 n/a\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac48,000/mo** (40.0 Gbps \u00d7 tariff)\n- Budget: **_no budget provided_**\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\nCritical Data (transactions/financial) capacity budget is exhausted on `AMS-P-01 \u2194 WAW-PE_VPN-02` (metro aggregation).\n\n_Watch-out:_ n/a\n\n### What can unblock this\n\n- **What's wrong:** Critical Data (transactions/financial) capacity budget is exhausted on `AMS-P-01 \u2194 WAW-PE_VPN-02` (metro aggregation)\n- **Where:** Amsterdam \u2194 Warsaw, metro aggregation layer\n- **Why:** This link's per-class budget for **Critical Data (transactions/financial)** traffic is full. The path can carry the raw physical bandwidth, but each service class has its own budget (a fair-share ceiling) so no one class can starve the others. Right now this class has zero headroom left on this link.\n\n**Options to unblock:**\n- Offer a stricter class (e.g. `critical_data` or `real_time`) \u2014 those usually have more headroom than `critical_data`\n- Split the demand into two smaller services routed via different paths\n- Raise a capacity-upgrade ticket for the metro aggregation link (transport engineering)\n- Offer phased delivery \u2014 start smaller now, upgrade when the ticket lands\n\n11 other constraints also bind \u2014 see audit trail.",
+      "at": 1786420708.3515759,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "what are the current faults in network?",
+      "at": 1786420740.593522,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "There are currently 50 recent events, primarily driven by routing instability and hardware warnings.\n\n### Summary of Faults\n| Category | Count | Top Codes |\n| :--- | :--- | :--- |\n| **Routing** | 28 | `ADJCHANGE_DETAIL` |\n| **Optical** | 11 | `HIGH_TEMP` |\n| **Hardware** | 11 | `CPU_HIGH` |\n\n### Critical/Warning Highlights\n*   **Routing Collisions (Down):**\n    *   `SFO-P-02`: Neighbor 10.88.247.1 Down\n    *   `MIL-VCPE-07`: Neighbor 10.181.120.1 Down\n    *   `BJG-AGG_SW-01`: Neighbor 10.225.142.1 Down\n    *   `STO-CE-03`: Neighbor 10.252.14.1 Down\n    *   `LIS-SDWAN_HUB-01`: Neighbor 10.38.99.1 Down\n    *   `HKG-PE_INTERNET-01`: Neighbor 10.59.191.1 Down\n*   **Hardware/Environmental:**\n    *   **High Temp:** Multiple modules reporting thresholds (e.g., `MEX-CE-05` at 83C, `MAD-RR-01` at 81C, `VIE-MGMT_SW-02` at 82C).\n    *   **High CPU:** `HAM-CE-04` (87.0%), `MTL-AGG_SW-05` (82.0%), `TLV-PE_VPN-04` (82.0%).",
+      "at": 1786420769.636771,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Which links need upgrading across the network?",
+      "at": 1786421081.5392346,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "I apologize, but I encountered a technical error while attempting to scan the network for upgrade candidates. I am unable to retrieve the list of over-utilised links at this time. Please try again in a few moments or contact the system administrator.",
+      "at": 1786421087.4918656,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Which links need upgrading across the network?",
+      "at": 1786421093.4983835,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "I encountered a technical error while scanning the network for upgrade candidates. I am unable to retrieve the list of over-utilised links at this time. Please try again in a few moments or contact the system administrator.",
+      "at": 1786421096.679025,
+      "agent_name": "feasibility",
+      "trace_id": null
+    }
+  ]
+}

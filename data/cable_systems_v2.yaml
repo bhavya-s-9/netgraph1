@@ -1,0 +1,147 @@
+# Subsea + terrestrial cable systems carrying OBS backbone capacity.
+#
+# Real OBS doesn't pick "carriers" between cities — it picks lambdas on
+# specific cable systems. Each link in the topology can be attributed to a
+# real cable. Used by Mitigation Agent for cable-cut blast-radius analysis.
+#
+# `endpoints` is the canonical pair (or chain) of landing points / Tier-1 POPs.
+# `carriers` lists which wholesale carriers lit lambdas on this cable.
+# `intermediate_pops` lists POPs the cable transits or lands at.
+
+cables:
+  # ─── Transatlantic ───
+  - id: marea
+    name: MAREA
+    endpoints: [NYC, MAD]
+    intermediate_pops: []
+    carriers: [orange, telia, lumen]
+    capacity_tbps: 200
+
+  - id: dunant
+    name: Dunant
+    endpoints: [NYC, PAR]
+    intermediate_pops: []
+    carriers: [orange]
+    capacity_tbps: 250
+
+  - id: tat_14
+    name: TAT-14
+    endpoints: [NYC, LON]
+    intermediate_pops: [PAR, AMS]
+    carriers: [orange, telia, lumen]
+    capacity_tbps: 80
+
+  - id: fastnet
+    name: FastNet
+    endpoints: [NYC, LON]
+    intermediate_pops: [PAR]
+    carriers: [telia, sparkle]
+    capacity_tbps: 100
+
+  # ─── Mediterranean / EMEA-Africa / EMEA-APAC ───
+  - id: sea_me_we_4
+    name: SEA-ME-WE-4
+    endpoints: [MAR, SIN]
+    intermediate_pops: [CMN, DXB, BOM, BKK]
+    carriers: [orange, tata, telxius]
+    capacity_tbps: 6
+
+  - id: sea_me_we_5
+    name: SEA-ME-WE-5
+    endpoints: [MAR, SIN]
+    intermediate_pops: [DXB, BOM, BKK]
+    carriers: [orange, tata, sparkle]
+    capacity_tbps: 24
+
+  - id: sea_me_we_6
+    name: SEA-ME-WE-6
+    endpoints: [MAR, SIN]
+    intermediate_pops: [DXB, BOM]
+    carriers: [orange, tata, telxius]
+    capacity_tbps: 120
+
+  - id: imewe
+    name: IMEWE
+    endpoints: [MAR, BOM]
+    intermediate_pops: [CMN, DXB]
+    carriers: [orange, tata]
+    capacity_tbps: 3.84
+
+  - id: aae_1
+    name: AAE-1
+    endpoints: [MAR, HKG]
+    intermediate_pops: [DXB, BOM, BKK, SIN]
+    carriers: [orange, tata, pccw_global, hgc]
+    capacity_tbps: 40
+
+  - id: peace
+    name: PEACE
+    endpoints: [MAR, SIN]
+    intermediate_pops: [CMN, NBO]
+    carriers: [orange, hgc]
+    capacity_tbps: 96
+
+  - id: med_net
+    name: MedNet
+    endpoints: [MAR, CAI]
+    intermediate_pops: [BAR, ROM]
+    carriers: [orange, sparkle, telxius]
+    capacity_tbps: 30
+
+  # ─── Trans-Pacific ───
+  - id: japan_us
+    name: Japan-US Cable Network
+    endpoints: [TYO, SFO]
+    intermediate_pops: [LAX]
+    carriers: [ntt, lumen]
+    capacity_tbps: 7
+
+  - id: pc_1
+    name: Pacific Crossing 1
+    endpoints: [TYO, LAX]
+    intermediate_pops: []
+    carriers: [ntt, lumen]
+    capacity_tbps: 21
+
+  - id: fa_1
+    name: Faster
+    endpoints: [TYO, LAX]
+    intermediate_pops: [HKG]
+    carriers: [ntt, tata]
+    capacity_tbps: 60
+
+  - id: asia_america_gateway
+    name: Asia-America Gateway
+    endpoints: [HKG, SFO]
+    intermediate_pops: [LAX]
+    carriers: [pccw_global, ntt, telia]
+    capacity_tbps: 2.88
+
+  # ─── Terrestrial backbones (long-haul fibre on land) ───
+  - id: terrestrial_eu_core_north
+    name: EU Core Terrestrial North Ring
+    endpoints: [PAR, BRU, AMS, HAM, FRA, MUN, VIE, WAW]
+    intermediate_pops: [LON, DUB, MAN]
+    carriers: [orange, telia, sparkle]
+    capacity_tbps: 100
+
+  - id: terrestrial_eu_core_south
+    name: EU Core Terrestrial South Ring
+    endpoints: [PAR, LYS, MAR, BAR, MAD, LIS, ROM, MIL]
+    intermediate_pops: [ZUR]
+    carriers: [orange, telxius, sparkle]
+    capacity_tbps: 100
+
+  - id: terrestrial_na_core
+    name: North America Backbone
+    endpoints: [NYC, CHI, ATL, MIA, LAX, SFO, TOR]
+    intermediate_pops: [MTL]
+    carriers: [lumen, zayo, cogent, verizon_partner_solutions]
+    capacity_tbps: 100
+
+  - id: terrestrial_apac_core
+    name: APAC Backbone
+    endpoints: [TYO, HKG, SIN, SYD, OSA, SEL, SHA, BJG]
+    intermediate_pops: [BKK, BOM, DEL, BLR, MEL]
+    carriers: [ntt, tata, pccw_global, hgc]
+    capacity_tbps: 80

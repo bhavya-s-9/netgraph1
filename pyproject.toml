@@ -1,7 +1,7 @@
 [project]
 name = "netgraph"
-version = "0.0.1"
-description = "Autonomous network operations platform with simulator-backed digital twin"
+version = "0.2.0"
+description = "EP-team brain — feasibility, what-if, planning, mitigation. Adapter-only intake, solver-owned math, LLM-driven reasoning."
 requires-python = ">=3.11,<3.13"
 readme = "README.md"
 
@@ -15,6 +15,7 @@ dependencies = [
   "pydantic-settings>=2.5.0",
   # Databases
   "psycopg[binary]>=3.2.0",
+  "psycopg-pool>=3.3.1",
   "sqlalchemy>=2.0.30",
   "alembic>=1.13.0",
   "neo4j>=5.23.0",
@@ -22,25 +23,26 @@ dependencies = [
   # LLM + embeddings
   "litellm>=1.50.0",
   "sentence-transformers>=3.0.0",
-  # Graph + reasoning
-  "langgraph>=0.2.0",
+  # Solver + graph
+  "ortools>=9.10.4067",
   "networkx>=3.3",
-  # Telemetry
-  "pysnmp>=6.2.0",
-  "pygnmi>=0.8.14",
+  "scipy>=1.14.0",
+  "numpy>=2.0.0",
+  # Templating (vendor renderers)
+  "jinja2>=3.1.4",
+  # Telemetry / probing (kept lean — no SNMP/gNMI in v2)
+  "pysnmp>=6.2.0",  # kept for v3 NAPI-Read real-driver swap
   # Observability
   "loguru>=0.7.2",
   "prometheus-client>=0.20.0",
   # Utilities
+  "pyyaml>=6.0.2",
   "tenacity>=9.0.0",
-  "circuitbreaker>=2.0.0",
   "python-dotenv>=1.0.0",
   "typer>=0.12.0",
   "rich>=13.7.0",
   "psutil>=6.0.0",
-  "argon2-cffi>=23.1.0",
   "tzfpy>=0.16.0",
-  "psycopg-pool>=3.3.1",
   "bcrypt>=5.0.0",
 ]
 
@@ -70,33 +72,11 @@ extend-exclude = ["migrations/postgres/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N", "SIM", "RET", "PL"]
-# PLR0913 too-many-args, PLR2004 magic-value, PLC0415 import-not-top-level
-# (intentional deferred imports for orchestration / migration runners),
-# PLW0603 global-statement (process-singleton getters), N818 (we name
-# exceptions by domain, not by Error suffix — see docs).
 ignore = ["PLR0913", "PLR2004", "PLC0415", "PLW0603", "N818"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["PLR0915", "PLR2004", "PLC0415", "E501"]
-"start.py" = ["PLR0915", "B007", "E402"]
-"src/common/errors.py" = ["N818"]
 "scripts/**/*.py" = ["PLC0415", "E402"]
-"migrations/**/*.py" = ["PLC0415", "PLR0915", "E402"]
-# Catalogue files carry long syslog template strings verbatim from vendor docs.
-"src/sim/scenarios/catalogue_*.py" = ["E501"]
-"src/sim/scenarios/primacy.py" = ["E501"]
-"src/sim/topology/cities.py" = ["E501"]
-"src/sim/path_engine.py" = ["E741"]
-"src/sim/topology/ip_plan.py" = ["E741", "E501"]
-"src/sim/topology/persist.py" = ["E741", "PLR0915"]
-"src/sim/routes/topology.py" = ["E741"]
-"src/sim/scenarios/cascade_resolver.py" = ["PLR0911", "PLR0912", "PLR0915"]
-"src/sim/topology/interfaces.py" = ["PLR0911"]
-"src/sim/routes/scenarios.py" = ["E501"]
-"src/sim/topology/builder.py" = ["E741", "PLR0912", "PLR0915", "PLC0206"]
-"src/sim/scenarios/engine.py" = ["PLR0912", "SLF001"]
-"src/sim/telemetry/emitter.py" = ["SIM105"]
-"src/sim/bss/generator.py" = ["PLC0206"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -112,10 +92,9 @@ exclude = ["migrations/postgres/versions", "tests/"]
 
 [[tool.mypy.overrides]]
 module = [
-  "circuitbreaker.*",
   "litellm.*",
   "networkx.*",
-  "pygnmi.*",
+  "ortools.*",
   "pysnmp.*",
   "sentence_transformers.*",
   "tzfpy.*",
@@ -128,7 +107,7 @@ markers = [
   "fast: quick unit tests run on pre-commit",
   "integration: cross-process tests requiring db",
   "e2e: full-stack tests requiring all six processes",
-  "perf: slow scale + latency-SLO benchmarks (not in default lane)",
+  "perf: scale + latency benchmarks (not in default lane)",
 ]
 testpaths = ["tests"]
 filterwarnings = ["error::DeprecationWarning"]

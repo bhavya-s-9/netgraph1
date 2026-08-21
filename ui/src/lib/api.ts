@@ -1,576 +1,735 @@
-// Backend base URLs per docs_netgraph/09-api_reference.md.
+// Thin client around Twin / Sim / Splunk / NAPI-Read / NAPI-Write / Agents.
 
-import type {
-  AgentTile,
-  ApprovalRequest,
-  ApprovalResponse,
-  AuditEvent,
-  CapacityForecast,
-  ChainVerificationResult,
-  Customer,
-  CustomerService,
-  Device,
-  ImpactReport,
-  Link,
-  MutationRequest,
-  Site,
-  Situation,
-  SituationFilters,
-} from "./types";
-import type {
-  ChatAssistantPayload,
-  ChatRequest,
-  StreamEvent,
-} from "../types/chat";
+const TWIN = '/twin';
+const SIM = '/sim';
+const SPLUNK = '/splunk';
+const NAPI_READ = '/napi/read';
+const NAPI_WRITE = '/napi/write';
+const AGENTS = '/agents';
 
-// Raw shape returned by src/agents/routes/chat.py:ChatResponse — kept
-// local so callers continue to deal in the UI-side ChatAssistantPayload.
-interface ChatBackendResponse {
-  response_markdown: string;
-  session_id: string;
-  intent: string;
-  specialist: string;
-  confidence: string;
-  trace_id: string;
-  markdown_passes?: boolean | null;
-  summary?: Record<string, unknown>;
-  structured_output?: Record<string, unknown>;
+export async function getJson<T>(path: string): Promise<T> {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.json() as Promise<T>;
 }
 
-function adaptChatResponse(body: ChatBackendResponse): ChatAssistantPayload {
-  const out = body.structured_output ?? {};
-  // Backend intent strings (per nl_router) map onto UI's narrow union.
-  // Anything unrecognised falls through as plain Markdown so the chat
-  // pane always renders something instead of crashing.
-  const intent: ChatAssistantPayload["intent"] =
-    body.intent === "whatif_narration" ||
-    body.intent === "sellable_bandwidth" ||
-    body.intent === "customer_impact"
-      ? body.intent
-      : "markdown";
-  return {
-    intent,
-    markdown_response: body.response_markdown ?? "",
-    whatif: (out.whatif as ChatAssistantPayload["whatif"]) ?? undefined,
-    sellable_bandwidth:
-      (out.sellable_bandwidth as ChatAssistantPayload["sellable_bandwidth"]) ??
-      undefined,
-    customer_impact:
-      (out.customer_impact as ChatAssistantPayload["customer_impact"]) ??
-      undefined,
-  };
-}
-
-// Agents + Verdict shifted +100 — see docs_netgraph/adr/0016-windows-port-shift.md.
-export const BASE = {
-  sim: "http://127.0.0.1:8001",
-  ingest: "http://127.0.0.1:8002",
-  twin: "http://127.0.0.1:8003",
-  napi: "http://127.0.0.1:8004",
-  agents: "http://127.0.0.1:8105",
-  verdict: "http://127.0.0.1:8106",
-} as const;
-
-export const TENANT_HEADER = "X-Tenant-Id";
-export const INTER_SERVICE_HEADER = "X-Inter-Service-Key";
-
-const DEFAULT_TENANT =
-  (import.meta.env.VITE_TENANT_ID as string | undefined) ??
-  "00000000-0000-0000-0000-000000000001";
-
-export async function getHealth(svc: keyof typeof BASE): Promise<{
-  status: string;
-  process: string;
-}> {
-  const r = await fetch(`${BASE[svc]}/health`);
-  if (!r.ok) throw new Error(`${svc} unhealthy`);
-  return r.json();
-}
-
-export function authedFetch(
-  url: string,
-  init: RequestInit = {},
-): Promise<Response> {
-  const headers = new Headers(init.headers);
-  headers.set(TENANT_HEADER, DEFAULT_TENANT);
-  // Production path: UI uses cookie auth (set by Iter 8 login flow).
-  // Dev path: there's no login UI yet, so send the inter-service key
-  // directly when running under `vite dev`. The key comes from
-  // `VITE_INTER_SERVICE_KEY` in `ui/.env.development` (falls back to
-  // the local-dev default so first-run works without extra setup).
-  if (import.meta.env.DEV) {
-    const devKey =
-      (import.meta.env.VITE_INTER_SERVICE_KEY as string | undefined) ??
-      "local-dev-shared-key";
-    headers.set(INTER_SERVICE_HEADER, devKey);
-  }
-  return fetch(url, {
-    ...init,
-    headers,
-    // `credentials: "include"` lets the browser send the netgraph_session
-    // cookie cross-origin once a login flow lands.
-    credentials: init.credentials ?? "include",
+export async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   });
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.json() as Promise<T>;
 }
 
-// ---------------------------------------------------------------------------
-// Ingest — situations (Iter 3 backend; see src/ingest/routes/situations.py)
-// ---------------------------------------------------------------------------
+// ───────────────────────────── tile types ─────────────────────────────
 
-interface RawSituation {
+export interface TileMetric {
+  label: string;
+  value: number | string;
+  sub_label?: string | null;
+  severity?: 'neutral' | 'good' | 'warn' | 'critical';
+}
+
+export interface TileItem {
+  primary: string;
+  secondary?: string | null;
+  badge?: string | null;
+  severity?: 'neutral' | 'good' | 'warn' | 'critical';
+  href?: string | null;
+}
+
+export interface Tile {
   id: string;
-  status: Situation["status"];
-  severity: Situation["severity"];
-  headline_alarm: string;
-  primary_device: string;
-  primary_interface: string | null;
-  alarm_count: number;
-  affected_layer: string | null;
-  detected_at: string;
-  promoted_at: string | null;
-  closed_at: string | null;
-  confidence: Situation["confidence"];
-  verdict: Situation["verdict"];
-  metadata: Record<string, unknown>;
+  title: string;
+  subtitle: string;
+  metrics: TileMetric[];
+  items: TileItem[];
 }
 
-function mapSituation(raw: RawSituation): Situation {
-  return {
-    id: raw.id,
-    status: raw.status,
-    severity: raw.severity,
-    headlineAlarm: raw.headline_alarm,
-    primaryDevice: raw.primary_device,
-    primaryInterface: raw.primary_interface,
-    alarmCount: raw.alarm_count,
-    affectedLayer: raw.affected_layer,
-    detectedAt: raw.detected_at,
-    promotedAt: raw.promoted_at,
-    closedAt: raw.closed_at,
-    confidence: raw.confidence,
-    verdict: raw.verdict,
-    metadata: raw.metadata ?? {},
-  };
+export interface DashboardPayload {
+  tiles: Tile[];
 }
 
-export const ingestAPI = {
-  async listSituations(filters: SituationFilters = {}): Promise<Situation[]> {
-    const params = new URLSearchParams();
-    (filters.statuses ?? []).forEach((s) => params.append("status", s));
-    if (filters.limit) params.set("limit", String(filters.limit));
-    const url = `${BASE.ingest}/situations${
-      params.toString() ? `?${params}` : ""
-    }`;
-    const r = await authedFetch(url);
-    if (!r.ok) throw new Error(`/situations ${r.status}`);
-    const body = (await r.json()) as { count: number; items: RawSituation[] };
-    return body.items.map(mapSituation);
-  },
-};
+// ───────────────────────────── POP graph ─────────────────────────────
 
-// ---------------------------------------------------------------------------
-// Twin — topology + impact (Iter 4 backend; src/twin/routes/topology.py)
-// ---------------------------------------------------------------------------
+export interface PopNode {
+  id: string;
+  city: string;
+  country: string | null;
+  region: string | null;
+  lat: number | null;
+  lon: number | null;
+  tier: number | null;
+  device_count: number;
+  service_count: number;
+  customer_count: number;
+  total_bandwidth_gbps: number;
+  max_link_utilisation_pct: number;
+  blast_radius_score: number;
+  severity: 'good' | 'warn' | 'critical';
+}
 
-interface RawDevice {
+export interface PopEdge {
+  a: string;
+  b: string;
+  link_count: number;
+  total_capacity_gbps: number;
+  max_utilisation_pct: number;
+  carriers: string[];
+  link_types: string[];
+  severity: 'good' | 'warn' | 'critical';
+}
+
+export interface PopGraphPayload {
+  pops: PopNode[];
+  edges: PopEdge[];
+}
+
+export interface PopDetailDevice {
   hostname: string;
-  site?: string | null;
-  region?: string | null;
-  vendor?: string | null;
-  role?: string | null;
-  oper_status?: string | null;
-  admin_status?: string | null;
-  os_version?: string | null;
-  management_ip?: string | null;
-  loopback_ip?: string | null;
+  role: string;
+  vendor: string;
+  site_id: string;
 }
 
-interface RawSite {
+export interface PopDetailLink {
+  link_id: string;
+  a: string;
+  b: string;
+  link_type: string;
+  link_role: string;
+  capacity_gbps: number;
+  utilisation_pct: number;
+  carrier_id: string | null;
+  severity: 'good' | 'warn' | 'critical';
+}
+
+export interface PopDetailCustomer {
   id: string;
-  city?: string | null;
-  country?: string | null;
-  region?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
+  name: string;
+  tier: string;
+  service_count: number;
+  total_bandwidth_gbps: number;
+  total_monthly_eur: number;
 }
 
-interface RawLinkRel {
-  peer: string;
-  source: string;
-  link_type?: string | null;
-  bandwidth_gbps?: number | null;
-  local_interface?: string | null;
-  remote_interface?: string | null;
-  oper_status?: string | null;
-  isis_metric?: number | null;
-  ospf_cost?: number | null;
+export interface PopDetailService {
+  id: string;
+  customer_id: string;
+  customer_name: string;
+  service_class: string;
+  bandwidth_gbps: number;
+  endpoint_a_pop: string;
+  endpoint_b_pop: string;
+  monthly_recurring_charge_eur: number;
 }
 
-function mapDevice(raw: RawDevice): Device {
-  return {
-    hostname: raw.hostname,
-    site: raw.site ?? null,
-    region: raw.region ?? null,
-    vendor: (raw.vendor ?? "unknown").toLowerCase(),
-    role: raw.role ?? "unknown",
-    oper_status: (raw.oper_status ?? "UP") as Device["oper_status"],
-    admin_status: (raw.admin_status ?? "UP") as Device["admin_status"],
-    os_version: raw.os_version ?? null,
-    management_ip: raw.management_ip ?? null,
-    loopback_ip: raw.loopback_ip ?? null,
+// ───────────────────────────── Pre-Sales quote ─────────────────────────────
+
+export interface QuotePathRow {
+  rank: number;
+  nodes: string[];
+  hop_count: number;
+  total_latency_ms: number;
+  bottleneck_gbps: number;
+  bottleneck_link_id: string | null;
+  total_metric: number;
+  carriers: string[];
+  srlgs: string[];
+  passes_demand: boolean;
+  violates_carrier_filter: boolean;
+  meets_required_carriers: boolean;
+  violates_latency_bound: boolean;
+}
+export interface QuoteCustomer {
+  id: string; name: string; tier: string;
+  industry: string; region: string;
+  is_anchor: boolean; headquarters_pop: string;
+  contract_years: number; churn_risk: string;
+  expansion_signals: string;
+}
+export interface QuoteServiceOnCorridor {
+  service_id: string; customer_id: string; customer_name: string;
+  customer_tier: string; is_anchor: boolean;
+  service_class: string; bandwidth_gbps: number;
+  monthly_recurring_charge_eur: number;
+}
+export interface QuotePreview {
+  request: Record<string, unknown>;
+  src_resolved: string;
+  dst_resolved: string;
+  corridor: string;
+  customer: QuoteCustomer | null;
+  paths: QuotePathRow[];
+  feasibility: {
+    feasible: boolean;
+    binding_constraints: string[];
+    relaxation_suggestions: string[];
+    n_chosen_paths: number;
+    chosen_bottleneck_gbps: number[];
+  };
+  sellable_bandwidth: {
+    redundancy_mode: string;
+    max_gbps: number;
+    limiting_link_id: string | null;
+    per_class: Record<string, number>;
+  };
+  diversity: {
+    srlg_disjoint: boolean;
+    edge_disjoint: boolean;
+    shared_srlgs: string[];
+    primary_bottleneck_gbps: number;
+    primary_latency_ms: number | null;
+    primary_nodes: string[];
+    backup_bottleneck_gbps: number;
+    backup_latency_ms: number | null;
+    backup_nodes: string[];
+  } | null;
+  services_on_corridor: {
+    n_services: number;
+    anchor_count: number;
+    customer_count: number;
+    total_committed_gbps: number;
+    total_monthly_eur: number;
+    services: QuoteServiceOnCorridor[];
+  };
+  schrems: {
+    evaluated: boolean;
+    customer_country: string | null;
+    cloud_zone_id: string | null;
+    cloud_zone_country: string | null;
+    is_eu_customer: boolean;
+    blocks: boolean;
+    implicit_jurisdictions?: string[];
+    reason: string;
+  };
+  history: {
+    customer_id: string | null;
+    corridor: string;
+    credits_eur: number;
+    incident_count: number;
+    recommend_srlg_disjoint: boolean;
+  };
+  price: {
+    per_gbps_rate_eur: number;
+    estimated_mrc_eur: number;
+    budget_eur: number;
+    fits: boolean;
+    discount_required_pct: number;
+    bundle_eligible: boolean;
+    term_months: number;
+    tcv_eur: number;
+  };
+  risks: Array<{ sev: 'critical' | 'warn' | 'info'; msg: string }>;
+  verdict: {
+    label: 'SELL' | 'HOLD' | 'BLOCK';
+    sev: 'ok' | 'warn' | 'critical';
+    rationale: string;
   };
 }
 
-function mapSite(raw: RawSite): Site {
-  return {
-    id: raw.id,
-    city: raw.city ?? raw.id,
-    country: raw.country ?? "",
-    region: raw.region ?? "",
-    lat: Number(raw.latitude ?? 0),
-    lon: Number(raw.longitude ?? 0),
+export interface PopDetailPayload {
+  pop: {
+    id: string;
+    city: string;
+    country: string;
+    region: string;
+    lat: number;
+    lon: number;
+    tier: number;
+    timezone: string;
   };
+  device_count: number;
+  devices: PopDetailDevice[];
+  internal_links: PopDetailLink[];
+  external_links: PopDetailLink[];
+  customers: PopDetailCustomer[];
+  services: PopDetailService[];
+  service_count: number;
 }
 
-function mapLink(host: string, rel: RawLinkRel): Link {
-  // `source` is the rel's startNode (directed edge); pair as (a,b) = (source, peer).
-  const a = rel.source ?? host;
-  const b = rel.peer;
-  return {
-    device_a: a,
-    device_b: b,
-    link_type: rel.link_type ?? "backbone",
-    bandwidth_gbps: Number(rel.bandwidth_gbps ?? 0),
-    local_interface: rel.local_interface ?? null,
-    remote_interface: rel.remote_interface ?? null,
-    oper_status: (rel.oper_status ?? null) as Link["oper_status"],
-    isis_metric: rel.isis_metric ?? null,
-    ospf_cost: rel.ospf_cost ?? null,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Agents — HITL approval + audit (Iter 6 LIVE for /approval/grant + /deny;
-// /agents/audit/* lands Iter 7, callers fall back to a fixture).
-// ---------------------------------------------------------------------------
-
-async function postApproval(
-  path: "grant" | "deny",
-  req: ApprovalRequest,
-): Promise<ApprovalResponse> {
-  const r = await authedFetch(`${BASE.agents}/approval/${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(req),
-  });
-  if (!r.ok) {
-    const detail = await r.text().catch(() => "");
-    throw new Error(`/approval/${path} ${r.status} ${detail.slice(0, 200)}`);
-  }
-  return r.json() as Promise<ApprovalResponse>;
-}
-
-export const agentsAPI = {
-  grantApproval: (req: ApprovalRequest) => postApproval("grant", req),
-  denyApproval: (req: ApprovalRequest) => postApproval("deny", req),
-
-  async listAuditEvents(params: {
-    situation_id?: string;
-    limit?: number;
-  } = {}): Promise<AuditEvent[]> {
-    const qs = new URLSearchParams();
-    if (params.situation_id) qs.set("situation_id", params.situation_id);
-    if (params.limit) qs.set("limit", String(params.limit));
-    const url = `${BASE.agents}/agents/audit/events${
-      qs.toString() ? `?${qs}` : ""
-    }`;
-    const r = await authedFetch(url);
-    if (!r.ok) throw new Error(`/agents/audit/events ${r.status}`);
-    const body = (await r.json()) as { items: AuditEvent[] };
-    return body.items;
-  },
-
-  async verifyAuditChain(): Promise<ChainVerificationResult> {
-    // Backend is GET per src/agents/runs/routes.py:audit_verify.
-    const r = await authedFetch(`${BASE.agents}/agents/audit/verify`);
-    if (!r.ok) throw new Error(`/agents/audit/verify ${r.status}`);
-    return r.json() as Promise<ChainVerificationResult>;
-  },
-
-  // LIVE — POST /wiki/retrieve (Iter 7.5). Used by Diagnostics' Wiki panel.
-  async wikiRetrieve(
-    body: { query: string; k?: number; page_kinds?: string[] },
-  ): Promise<{ count: number; items: unknown[] }> {
-    const r = await authedFetch(`${BASE.agents}/wiki/retrieve`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!r.ok) {
-      throw new Error(`/wiki/retrieve ${r.status}`);
-    }
-    return r.json() as Promise<{ count: number; items: unknown[] }>;
-  },
-
-  // LIVE — POST /rag/retrieve (Iter 7.5). Optional surface for chat pane.
-  async ragRetrieve(
-    body: { query: string; k?: number; source_types?: string[] },
-  ): Promise<{ count: number; items: unknown[] }> {
-    const r = await authedFetch(`${BASE.agents}/rag/retrieve`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!r.ok) {
-      throw new Error(`/rag/retrieve ${r.status}`);
-    }
-    return r.json() as Promise<{ count: number; items: unknown[] }>;
-  },
-
-  // LIVE — `GET /agents/health` returns `{ agents: [name, ...] }`.
-  async listAgents(): Promise<string[]> {
-    const r = await authedFetch(`${BASE.agents}/agents/health`);
-    if (!r.ok) throw new Error(`/agents/health ${r.status}`);
-    const body = (await r.json()) as { agents: string[] };
-    return body.agents;
-  },
-
-  // Iter 7.8 endpoint — lookup last runs per agent. Until it ships,
-  // callers expect 404 and fall back to a fixture.
-  async listAgentRuns(agent?: string): Promise<AgentTile[]> {
-    const qs = agent ? `?agent=${encodeURIComponent(agent)}` : "";
-    const r = await authedFetch(`${BASE.agents}/agents/runs${qs}`);
-    if (!r.ok) throw new Error(`/agents/runs ${r.status}`);
-    const body = (await r.json()) as { items: AgentTile[] };
-    return body.items;
-  },
-
-  // Chat surface. Always hits the live `/agents/chat` endpoint
-  // (Iter 12 D1 NL-intent router → specialist agent → LLM). The
-  // backend's `ChatResponse` field names differ from the UI's
-  // `ChatAssistantPayload` (response_markdown vs markdown_response,
-  // structured_output vs typed sub-objects) — map here so each side
-  // keeps its own ergonomic shape.
-  async chat(req: ChatRequest): Promise<ChatAssistantPayload> {
-    const r = await authedFetch(`${BASE.agents}/agents/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(req),
-    });
-    if (!r.ok) throw new Error(`/agents/chat ${r.status}`);
-    const body = (await r.json()) as ChatBackendResponse;
-    return adaptChatResponse(body);
-  },
-
-  // Streaming variant — NDJSON line-by-line from `/agents/chat/stream`.
-  // Falls back to the non-streaming `/agents/chat` endpoint when the
-  // stream route 404s (Iter 12 currently only ships /agents/chat).
-  async *chatStream(req: ChatRequest): AsyncGenerator<StreamEvent, void, void> {
-    let r: Response;
-    try {
-      r = await authedFetch(`${BASE.agents}/agents/chat/stream`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(req),
-      });
-    } catch (e) {
-      // Network / CORS error → degrade to non-streaming.
-      const payload = await this.chat(req);
-      yield { type: "payload", payload } as StreamEvent;
-      yield { type: "done" } as StreamEvent;
-      return;
-    }
-    if (r.status === 404 || r.status === 405) {
-      // Endpoint not implemented yet — single-shot fallback so the UI
-      // still renders the answer end-to-end instead of erroring.
-      const payload = await this.chat(req);
-      yield { type: "payload", payload } as StreamEvent;
-      yield { type: "done" } as StreamEvent;
-      return;
-    }
-    if (!r.ok || !r.body) {
-      throw new Error(`/agents/chat/stream ${r.status}`);
-    }
-    const reader = r.body.getReader();
-    const decoder = new TextDecoder();
-    let buf = "";
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      let nl = buf.indexOf("\n");
-      while (nl !== -1) {
-        const line = buf.slice(0, nl).trim();
-        buf = buf.slice(nl + 1);
-        nl = buf.indexOf("\n");
-        if (!line) continue;
-        try {
-          yield JSON.parse(line) as StreamEvent;
-        } catch {
-          // Skip malformed lines — server may emit keep-alives.
-        }
-      }
-    }
-  },
-};
-
-// ---------------------------------------------------------------------------
-// Twin — capacity forecasting + what-if (Iter 4 LIVE)
-// ---------------------------------------------------------------------------
-
-function tmfCharacteristic<T>(
-  list: Array<{ name?: string; value?: unknown }> | undefined,
-  key: string,
-): T | null {
-  if (!list) return null;
-  const hit = list.find((c) => c?.name === key);
-  if (!hit) return null;
-  return hit.value as T;
-}
-
-function tmf629ToCustomer(raw: Record<string, unknown>): Customer {
-  const characteristic = (raw.characteristic ?? {}) as Record<string, unknown>;
-  return {
-    id: String(raw.id ?? ""),
-    name: String(raw.name ?? raw.id ?? ""),
-    status: String(raw.status ?? ""),
-    sla_tier:
-      (characteristic.sla_tier as string | null | undefined) ?? null,
-    region: (characteristic.region as string | null | undefined) ?? null,
-    country: (characteristic.country as string | null | undefined) ?? null,
-    language: (characteristic.language as string | null | undefined) ?? null,
-    current_nps:
-      (characteristic.current_nps as number | null | undefined) ?? null,
-    contract_monthly_eur:
-      (characteristic.contract_monthly_eur as number | null | undefined) ?? null,
-  };
-}
-
-function tmf638ToService(raw: Record<string, unknown>): CustomerService {
-  const sc = raw.serviceCharacteristic as
-    | Array<{ name?: string; value?: unknown }>
-    | undefined;
-  const parties = (raw.relatedParty ?? []) as Array<{
-    id?: string;
-    "@referredType"?: string;
-    role?: string;
-  }>;
-  const customer = parties.find(
-    (p) => p?.role === "customer" || p?.["@referredType"] === "Customer",
-  );
-  return {
-    id: String(raw.id ?? ""),
-    name: String(raw.name ?? raw.id ?? ""),
-    service_type: String(raw.serviceType ?? ""),
-    state: String(raw.state ?? ""),
-    bandwidth_gbps: tmfCharacteristic<number>(sc, "bandwidth_gbps"),
-    sla_target_avail: tmfCharacteristic<number>(sc, "sla_target_avail"),
-    sla_target_latency_ms: tmfCharacteristic<number>(sc, "sla_target_latency_ms"),
-    primary_path: tmfCharacteristic<string>(sc, "primary_path"),
-    backup_path: tmfCharacteristic<string>(sc, "backup_path"),
-    ingress_device: tmfCharacteristic<string>(sc, "ingress_device"),
-    egress_device: tmfCharacteristic<string>(sc, "egress_device"),
-    customer_id: customer?.id ?? null,
-  };
-}
+// ───────────────────────────── twin ─────────────────────────────
 
 export const twinAPI = {
-  async listDevices(limit = 1000, signal?: AbortSignal): Promise<Device[]> {
-    const r = await authedFetch(`${BASE.twin}/topology/devices?limit=${limit}`, { signal });
-    if (!r.ok) throw new Error(`/topology/devices ${r.status}`);
-    const body = (await r.json()) as { count: number; items: RawDevice[] };
-    return body.items.map(mapDevice);
+  listDevices: () => getJson<any[]>(`${TWIN}/topology/devices`),
+  listLinks: () => getJson<any[]>(`${TWIN}/topology/links`),
+  listLinkViews: () => getJson<any[]>(`${TWIN}/topology/link-views`),
+  popGraph: () => getJson<PopGraphPayload>(`${TWIN}/topology/pop-graph`),
+  popDetail: (popId: string) =>
+    getJson<PopDetailPayload>(`${TWIN}/topology/pop/${encodeURIComponent(popId)}/detail`),
+  quotePreview: (body: Record<string, unknown>) =>
+    postJson<QuotePreview>(`${TWIN}/quote/preview`, body),
+  listProducts: () => getJson<any[]>(`${TWIN}/catalog/products`),
+  listPops: () => getJson<any[]>(`${TWIN}/catalog/pops`),
+  listCarriers: () => getJson<any[]>(`${TWIN}/catalog/carriers`),
+  listBundles: () => getJson<any[]>(`${TWIN}/catalog/bundles`),
+  listJurisdictions: () => getJson<any[]>(`${TWIN}/catalog/jurisdictions`),
+  listCustomers: (limit = 100, offset = 0) =>
+    getJson<any[]>(`${TWIN}/customers?limit=${limit}&offset=${offset}`),
+  getCustomer: (id: string) => getJson<any>(`${TWIN}/customers/${id}`),
+  customerServices: (id: string) => getJson<any[]>(`${TWIN}/customers/${id}/services`),
+  listServices: (filters: { q?: string; customer_id?: string; limit?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set('q', filters.q);
+    if (filters.customer_id) params.set('customer_id', filters.customer_id);
+    if (filters.limit) params.set('limit', String(filters.limit));
+    const qs = params.toString();
+    return getJson<any[]>(`${TWIN}/services${qs ? `?${qs}` : ''}`);
   },
+  getServiceDetail: (id: string) => getJson<any>(`${TWIN}/services/${encodeURIComponent(id)}`),
+  activeMaintenance: () => getJson<any[]>(`${TWIN}/maintenance/active`),
+  upcomingMaintenance: () => getJson<any[]>(`${TWIN}/maintenance/upcoming`),
+  health: () => getJson<{ status: string }>(`${TWIN}/health`),
 
-  async listSites(signal?: AbortSignal): Promise<Site[]> {
-    const r = await authedFetch(`${BASE.twin}/topology/sites`, { signal });
-    if (!r.ok) throw new Error(`/topology/sites ${r.status}`);
-    const body = (await r.json()) as { count: number; items: RawSite[] };
-    return body.items.map(mapSite);
+  // dashboards
+  presalesDashboard: () => getJson<DashboardPayload>(`${TWIN}/dashboard/presales`),
+  whatifDashboard: () => getJson<DashboardPayload>(`${TWIN}/dashboard/whatif`),
+  postsalesDashboard: () => getJson<DashboardPayload>(`${TWIN}/dashboard/postsales`),
+  dashboardCadences: () => getJson<Record<string, number>>(`${TWIN}/dashboard/cadences`),
+
+  // audit
+  auditVerify: () => getJson<{ ok: boolean; checked: number; head_hash: string; reason: string | null }>(`/audit/verify`),
+  auditHead: () => getJson<{ head_hash: string; record_count: number }>(`/audit/head`),
+  trustPanel: () => getJson<TrustPanelPayload>(`/audit/trust-panel`),
+};
+
+export interface TrustPanelPayload {
+  model_card: Record<string, string | number | boolean>;
+  audit_chain: {
+    head_hash: string;
+    ok: boolean;
+    checked_records: number;
+    first_bad_seq: number | null;
+    reason: string | null;
+  };
+  solver_vs_reality: {
+    sample_count: number;
+    mean_agreement: number;
+    median_agreement: number;
+    min_agreement?: number;
+    max_agreement?: number;
+  };
+  override_count_30d: number;
+  fail_accumulator: {
+    total: number;
+    by_reason: Record<string, number>;
+    by_agent: Record<string, number>;
+  };
+}
+
+export const simAPI = {
+  health: () => getJson<{ status: string }>(`${SIM}/health`),
+};
+
+// ───────────────────────────── Splunk Adapter ─────────────────────────────
+
+export interface SplunkEventRow {
+  trace_id?: string;
+  tenant_id?: string;
+  device?: string;
+  hostname?: string;
+  site?: string;
+  code?: string;
+  category?: string;
+  severity?: string;
+  sourcetype?: string;
+  message?: string;
+  msg?: string;
+  timestamp?: string | number;
+  [k: string]: unknown;
+}
+
+export interface SplunkStats {
+  auth_mode: string;
+  queue: { capacity: number; size: number; enqueued: number; processed: number; overflow: number; failed: number };
+  dedup: { accepted: number; dropped_port: number; dropped_device: number; dropped_site: number };
+  bus: { size: number; hot_size: number; published: number; is_healthy: boolean };
+  [k: string]: unknown;
+}
+
+export const splunkAPI = {
+  recent: (limit = 100, tenantId?: string) => {
+    const q = new URLSearchParams({ limit: String(limit) });
+    if (tenantId) q.set('tenant_id', tenantId);
+    return getJson<SplunkEventRow[]>(`${SPLUNK}/recent?${q}`);
   },
+  stats: () => getJson<SplunkStats>(`${SPLUNK}/stats`),
+  sourcetypes: () => getJson<{ known: string[] }>(`${SPLUNK}/sourcetypes`),
+};
 
-  // Per-device fan-out for links — twin has no aggregate `/topology/links`
-  // endpoint today. Caller dedupes across (a,b) pairs.
-  // TODO(iter-10): replace with backend aggregate once exposed.
-  async deviceLinks(hostname: string, signal?: AbortSignal): Promise<Link[]> {
-    const r = await authedFetch(
-      `${BASE.twin}/topology/device/${encodeURIComponent(hostname)}`,
-      { signal },
-    );
-    if (!r.ok) throw new Error(`/topology/device ${r.status}`);
-    const body = (await r.json()) as { links?: RawLinkRel[] };
-    return (body.links ?? []).map((l) => mapLink(hostname, l));
+// ───────────────────────────── NAPI-Read ─────────────────────────────
+
+export const napiReadAPI = {
+  health: () => getJson<{ status: string }>(`${NAPI_READ}/health`),
+};
+
+// ───────────────────────────── NAPI-Write ─────────────────────────────
+
+export interface IssueTokenRequest {
+  operator: string;
+  role: string;
+  scope: string;
+  emergency?: boolean;
+}
+
+export interface IssuedToken {
+  token_id: string;
+  raw_token: string;
+  role: string;
+  scope: string;
+  expires_at: string;
+}
+
+export interface ValidateIntentResponse {
+  ok: boolean;
+  errors: string[];
+}
+
+export interface ExecuteIntentRequest {
+  intent: unknown;
+  rollback_intent?: unknown;
+  change_id: string;
+  operator: string;
+  approval_token_id: string;
+  approval_raw_token: string;
+  services_to_watch: string[];
+  touches_backbone?: boolean;
+  network_team_approval_id?: string | null;
+  nso_sync_state?: Record<string, string> | null;
+  overrides?: Record<string, string> | null;
+  verification_window_seconds?: number;
+  probe_interval_seconds?: number;
+  degraded_threshold_seconds?: number;
+  degraded_services_threshold?: number;
+}
+
+export interface ExecuteIntentResponse {
+  push_id: string;
+  state: string;
+  rollback_push_id: string | null;
+  gates: Array<{ name: string; status: string; detail: string; override_reason: string | null }>;
+  record: any;
+}
+
+export const napiWriteAPI = {
+  health: () => getJson<{ status: string }>(`${NAPI_WRITE}/health`),
+  validateIntent: (intent: unknown) =>
+    postJson<ValidateIntentResponse>(`${NAPI_WRITE}/intents/validate`, { intent }),
+  executeIntent: (req: ExecuteIntentRequest) =>
+    postJson<ExecuteIntentResponse>(`${NAPI_WRITE}/intents/execute`, req),
+  issueToken: (req: IssueTokenRequest) =>
+    postJson<IssuedToken>(`${NAPI_WRITE}/approval/issue`, req),
+  listChanges: (filters: { change_id?: string; state?: string } = {}) => {
+    const q = new URLSearchParams();
+    if (filters.change_id) q.set('change_id', filters.change_id);
+    if (filters.state) q.set('state', filters.state);
+    return getJson<{ count: number; records: any[] }>(`${NAPI_WRITE}/changes?${q.toString()}`);
   },
+  getChange: (pushId: string) =>
+    getJson<any>(`${NAPI_WRITE}/changes/${encodeURIComponent(pushId)}`),
+  intentKinds: () => getJson<any>(`${NAPI_WRITE}/intent-kinds`),
+};
 
-  // LIVE — `GET /forecast/capacity?metric=&threshold=&top=`. The route
-  // is mounted on the twin process (no `/twin` prefix on the router).
-  async forecastCapacity(params: {
-    metric?: string;
-    threshold?: number;
-    top?: number;
-  } = {}): Promise<CapacityForecast[]> {
-    const qs = new URLSearchParams();
-    if (params.metric) qs.set("metric", params.metric);
-    if (params.threshold !== undefined)
-      qs.set("threshold", String(params.threshold));
-    if (params.top !== undefined) qs.set("top", String(params.top));
-    const url = `${BASE.twin}/forecast/capacity${
-      qs.toString() ? `?${qs}` : ""
-    }`;
-    const r = await authedFetch(url);
-    if (!r.ok) throw new Error(`/forecast/capacity ${r.status}`);
-    const body = (await r.json()) as { items: CapacityForecast[] };
-    return body.items;
-  },
+// ───────────────────────────── Agents ─────────────────────────────
 
-  // LIVE — `POST /twin/what-if` returns an ImpactReport.
-  async whatIf(mutations: MutationRequest[]): Promise<ImpactReport> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60_000);
-    try {
-      const r = await authedFetch(`${BASE.twin}/twin/what-if`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mutations }),
-        signal: controller.signal,
-      });
-      if (!r.ok) {
-        const detail = await r.text().catch(() => "");
-        throw new Error(`/twin/what-if ${r.status} ${detail.slice(0, 200)}`);
-      }
-      return r.json() as Promise<ImpactReport>;
-    } finally {
-      clearTimeout(timer);
-    }
-  },
+export interface AgentRunRequest {
+  prompt: string;
+  context?: Record<string, unknown>;
+  model?: string;   // optional per-request LLM override
+}
 
-  // LIVE — TMF-629 customer list (sits on the twin process, no /twin
-  // prefix on the router).
-  async listCustomers(limit = 100): Promise<Customer[]> {
-    const r = await authedFetch(
-      `${BASE.twin}/tmf629/customerManagement/v4/customer?limit=${limit}`,
-    );
-    if (!r.ok) throw new Error(`/tmf629 customer ${r.status}`);
-    const body = (await r.json()) as Record<string, unknown>[];
-    return body.map(tmf629ToCustomer);
-  },
+export interface AgentMentions {
+  pops: string[];
+  devices: string[];
+  link_ids: string[];
+  service_ids: string[];
+  customer_ids: string[];
+}
 
-  // LIVE — TMF-638 service list, optional `?customer_id=` filter.
-  async listServices(params: {
-    customer_id?: string;
-    device?: string;
-    limit?: number;
-  } = {}): Promise<CustomerService[]> {
-    const qs = new URLSearchParams();
-    if (params.customer_id) qs.set("customer_id", params.customer_id);
-    if (params.device) qs.set("device", params.device);
-    if (params.limit !== undefined) qs.set("limit", String(params.limit));
-    const url = `${BASE.twin}/tmf638/serviceInventoryManagement/v4/service${
-      qs.toString() ? `?${qs}` : ""
-    }`;
-    const r = await authedFetch(url);
-    if (!r.ok) throw new Error(`/tmf638 service ${r.status}`);
-    const body = (await r.json()) as Record<string, unknown>[];
-    return body.map(tmf638ToService);
+export interface PathOption {
+  label: string;
+  nodes: string[];
+  pops: string[];
+  link_ids: string[];
+  total_latency_ms: number | null;
+  bottleneck_gbps: number | null;
+  hop_count: number;
+  feasible: boolean | null;
+  chosen: boolean;
+  carriers: string[];
+}
+
+export interface AgentRunResponse {
+  agent_name: string;
+  response_id: string;
+  trace_id?: string | null;
+  markdown: string;
+  abstain: boolean;
+  abstain_reason?: string | null;
+  duration_ms?: number;
+  tool_calls?: Array<{ tool: string; arguments: unknown; result_keys: string[] }>;
+  intent_matched_keywords?: string[];
+  mentions?: AgentMentions;
+  path_options?: PathOption[];
+  model?: string | null;
+}
+
+export interface ModelSpec {
+  name: string;
+  model_id: string;
+  api_base: string | null;
+  has_key: boolean;
+}
+
+export interface ModelsListResponse {
+  default: string | null;
+  models: ModelSpec[];
+}
+
+// ─────────────────────────── Dashboard ───────────────────────────
+
+export type Severity = 'good' | 'warn' | 'critical';
+
+export interface DashboardSummary {
+  as_of: string;
+  severity: Severity;
+  network: {
+    pops: number;
+    customers: number;
+    anchor_customers: number;
+    services: number;
+  };
+  devices: {
+    online: number;
+    offline: number;
+    total: number;
+  };
+  active_faults: {
+    n_cuts: number;
+    n_services_at_risk: number;
+    n_breaches_pending: number;
+    credit_exposure_eur: number;
+  };
+  snow: {
+    open_incidents: number;
+    engineers_dispatched: number;
+    change_tickets_total: number;
+    change_draft: number;
+    change_scheduled: number;
+    change_in_progress: number;
+    change_completed: number;
+  };
+  events_last_24h: {
+    n_events: number;
+    by_severity: Record<string, number>;
+    top_codes: Record<string, number>;
+    top_sites: Record<string, number>;
+    oldest_at: string | null;
+    newest_at: string | null;
+  };
+}
+
+export interface TimelineBucket {
+  hour_offset: number;
+  hour_start: string;
+  error: number;
+  warning: number;
+  notice: number;
+  info: number;
+  other: number;
+  total: number;
+}
+
+export interface DashboardTimeline {
+  as_of: string;
+  hours: number;
+  buckets: TimelineBucket[];
+  peak_total: number;
+}
+
+export interface SnowIncident {
+  inc_id: string;
+  state: string;
+  affected_link_ids: string[];
+  affected_device_hostnames: string[];
+  field_engineer_dispatched: boolean;
+  opened_at: string;
+  age_minutes: number;
+  short_description: string;
+}
+
+export interface SnowChangeTicket {
+  change_id: string;
+  service_id: string;
+  customer_id: string;
+  state: string;
+  summary: string;
+  requires_two_person_approval: boolean;
+  approvers: string[];
+  requested_window_start: string | null;
+  requested_window_end: string | null;
+  affected_link_ids: string[];
+}
+
+export interface MaintWindow {
+  id: string;
+  starts_at: string;
+  ends_at: string;
+  n_devices: number;
+  n_links: number;
+  affected_devices: string[];
+  affected_links: string[];
+}
+
+export interface DashboardIncidents {
+  as_of: string;
+  open_incidents: SnowIncident[];
+  change_tickets: {
+    active: SnowChangeTicket[];
+    recently_completed: SnowChangeTicket[];
+  };
+  upcoming_maintenance: MaintWindow[];
+}
+
+export interface DowntimeRow {
+  link_id: string;
+  a: string | null;
+  b: string | null;
+  started_at: string | null;
+  heals_at: string | null;
+  remaining_hours: number;
+  n_alternate_paths: number;
+  alt_latencies_ms: number[];
+  isolated: boolean;
+}
+
+export interface DashboardDowntime {
+  as_of: string;
+  n_active_cuts: number;
+  total_alternate_paths: number;
+  cuts_with_no_alternate: number;
+  per_cut: DowntimeRow[];
+}
+
+export interface RecentEvent {
+  // Real events from the Splunk adapter carry `occurred_at` + `received_at`.
+  // `timestamp` is kept for cross-version compat with any older callers.
+  occurred_at?: string;
+  received_at?: string;
+  timestamp?: string;
+  device?: string;
+  site?: string;
+  code?: string;
+  severity?: string;
+  message?: string;
+  link_id?: string;
+}
+
+export interface FaultTicketAffectedRow {
+  customer_name?: string;
+  customer_tier?: string;
+  service_class?: string;
+  monthly_charge_eur?: number;
+  would_breach_sla?: boolean;
+  estimated_credit_eur?: number;
+}
+
+export interface FaultTicket {
+  link_id: string;
+  a: string | null;
+  b: string | null;
+  started_at: string | null;
+  heals_at: string | null;
+  remaining_hours: number;
+  n_services: number;
+  n_customers: number;
+  n_breaches: number;
+  credit_eur: number;
+  anchor_customers_hit: number;
+  top_affected: FaultTicketAffectedRow[];
+}
+
+export interface DashboardFaultsResponse {
+  as_of: string;
+  n_tickets: number;
+  total_credit_exposure_eur: number;
+  total_services_at_risk: number;
+  tickets: FaultTicket[];
+}
+
+export const dashboardAPI = {
+  summary: () => getJson<DashboardSummary>('/dashboard/summary'),
+  faults: () => getJson<DashboardFaultsResponse>('/dashboard/faults'),
+  timeline: (hours = 24) => getJson<DashboardTimeline>(`/dashboard/timeline?hours=${hours}`),
+  incidents: () => getJson<DashboardIncidents>('/dashboard/incidents'),
+  downtime: () => getJson<DashboardDowntime>('/dashboard/downtime'),
+  recentEvents: (limit = 30) => getJson<RecentEvent[]>(`${SPLUNK}/recent?limit=${limit}`),
+};
+
+// ─────────────────────────── Entity drawer ───────────────────────────
+
+export const entityAPI = {
+  get: (kind: string, id: string) =>
+    getJson<Record<string, unknown>>(
+      `/entity/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`,
+    ),
+};
+
+// All orchestrator routes are mounted under `/agents/*` so the vite proxy
+// (which forwards `/agents/*` → :8006) can reach them.
+export const agentsAPI = {
+  list: () => getJson<{ agents: Array<{ name: string; description: string }> }>(
+    `${AGENTS}/list`,
+  ),
+  models: () => getJson<ModelsListResponse>(`${AGENTS}/models`),
+  run: (name: string, req: AgentRunRequest & { model?: string }) =>
+    postJson<AgentRunResponse>(`${AGENTS}/${encodeURIComponent(name)}/run`, req),
+  orchestrate: (req: AgentRunRequest & { model?: string }) =>
+    postJson<OrchestrateResponse>(`${AGENTS}/orchestrate`, req),
+};
+
+// ─── Persistent discussions ────────────────────────────────────────
+const DISCUSSIONS = '/discussions';
+
+export interface DiscussionSummary {
+  id: string;
+  title: string;
+  created_at: number;
+  updated_at: number;
+  pinned_agent: string | null;
+  turn_count: number;
+}
+export interface DiscussionTurn {
+  role: 'user' | 'agent';
+  markdown: string;
+  at: number;
+  agent_name?: string | null;
+  trace_id?: string | null;
+}
+export interface Discussion extends DiscussionSummary {
+  turns: DiscussionTurn[];
+}
+
+export const discussionsAPI = {
+  list: () => getJson<{ discussions: DiscussionSummary[] }>(DISCUSSIONS),
+  create: (body: { pinned_agent?: string | null; title?: string | null }) =>
+    postJson<Discussion>(DISCUSSIONS, body),
+  get: (id: string) => getJson<Discussion>(`${DISCUSSIONS}/${encodeURIComponent(id)}`),
+  appendTurn: (id: string, body: DiscussionTurn) =>
+    postJson<Discussion>(`${DISCUSSIONS}/${encodeURIComponent(id)}/turns`, body),
+  delete: async (id: string) => {
+    const r = await fetch(`${DISCUSSIONS}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!r.ok) throw new Error(`delete ${id}: ${r.status}`);
+    return r.json();
   },
 };
+
+export interface OrchestrateResponse {
+  needs_clarification: boolean;
+  question: string | null;
+  intents: Array<{ agent_name: string; score: number; matched_keywords: string[] }>;
+  responses: AgentRunResponse[];
+  explanation?: string;
+}

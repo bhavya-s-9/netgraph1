@@ -1,0 +1,112 @@
+# Per-service-class impact rules.
+# Round-5 critical: rule engine fires per-class — CDN tolerates 30ms, 5G backhaul
+# hits HIGH at 15ms. Vincent's demo example.
+
+classes:
+  real_time:
+    latency_ms:
+      warn: 15
+      breach: 20
+    loss_pct:
+      warn: 0.1
+      breach: 0.5
+    jitter_ms:
+      warn: 2
+      breach: 5
+  business_talk_voice:
+    latency_ms:
+      warn: 20
+      breach: 30
+    loss_pct:
+      warn: 0.5
+      breach: 1.0
+    jitter_ms:
+      warn: 5
+      breach: 10
+  critical_data:
+    latency_ms:
+      warn: 30
+      breach: 40
+    loss_pct:
+      warn: 0.5
+      breach: 1.0
+    jitter_ms:
+      warn: 10
+      breach: 20
+  cloud_connect_premium:
+    latency_ms:
+      warn: 40
+      breach: 50
+    loss_pct:
+      warn: 0.5
+      breach: 1.5
+    jitter_ms:
+      warn: 10
+      breach: 20
+  business_data:
+    latency_ms:
+      warn: 60
+      breach: 100
+    loss_pct:
+      warn: 1.0
+      breach: 2.0
+    jitter_ms:
+      warn: 15
+      breach: 30
+  regulatory_sovereign:
+    latency_ms:
+      warn: 50
+      breach: 80
+    loss_pct:
+      warn: 0.5
+      breach: 1.0
+    jitter_ms:
+      warn: 10
+      breach: 20
+  iot_telemetry:
+    latency_ms:
+      warn: 200
+      breach: 500
+    loss_pct:
+      warn: 2.0
+      breach: 5.0
+    jitter_ms:
+      warn: 50
+      breach: 100
+  standard:
+    latency_ms:
+      warn: 100
+      breach: 200
+    loss_pct:
+      warn: 2.0
+      breach: 5.0
+    jitter_ms:
+      warn: 30
+      breach: 60
+  best_effort:
+    latency_ms:
+      warn: 300
+      breach: 600
+    loss_pct:
+      warn: 5.0
+      breach: 10.0
+    jitter_ms:
+      warn: 100
+      breach: 200
+
+# SLA monthly availability targets (used by SLA-budget-burn engine).
+# Minutes/month allowance computed at runtime: (1 - target) * 43200 min/month.
+availability_targets:
+  premium: 0.9999     # ~4.3 min/month
+  enterprise: 0.999   # ~43 min/month
+  standard: 0.99      # ~7.2 hr/month
+
+# Customer-specific rider overlay — anchors with stricter tolerances.
+# Riders apply *on top of* the class table; the engine takes the min.
+sla_riders:
+  cust-001:
+    latency_ms_multiplier: 0.8     # 20% tighter
+    credit_multiplier: 2.0
+  cust-002:
+    latency_ms_multiplier: 0.85
+    credit_multiplier: 1.5

@@ -1,5 +1,0 @@
-<189>2026-03-05T14:32:11.123Z PE-AMS-04 rpd[1453]: RPD_BGP_NEIGHBOR_STATE_CHANGED: BGP peer 10.0.2.5 (External AS 65010) changed state from Established to Idle (event HoldTime)
-<189>2026-03-05T14:32:13.501Z PE-AMS-04 mib2d[1101]: SNMP_TRAP_LINK_DOWN: ifIndex 521, ifAdminStatus up(1), ifOperStatus down(2), ifName xe-0/0/1
-<188>2026-03-05T14:32:18.220Z P-AMS-01 rpd[1453]: RPD_OSPF_NBRDOWN: OSPF neighbor 10.0.4.7 (realm ospf-v2 xe-0/0/3 area 0.0.0.0) state changed from Full to Down due to KillNbr
-<187>2026-03-05T14:32:22.005Z P-AMS-01 rpd[1453]: RPD_ISIS_ADJDOWN: IS-IS lost L2 adjacency to PE-LON-02 on xe-0/0/3
-<186>2026-03-05T14:32:30.800Z P-AMS-01 chassisd[1788]: CHASSISD_FRU_OFFLINE_NOTICE: Taking FPC 5 offline - over-temperature reading 78C

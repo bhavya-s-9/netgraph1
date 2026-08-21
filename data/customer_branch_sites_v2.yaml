@@ -1,0 +1,94 @@
+# Per-anchor branch site list. Each branch site gets a BRANCH_CE device
+# (off-POP, lives at customer location). Service paths originate from the
+# branch CE, through local incumbent last-mile, to the nearest Orange POP.
+
+# Format: customer_id → list of [pop_anchor_country, count, city_hint].
+# pop_anchor_country is used to pick the local incumbent for last-mile.
+
+branches:
+  cust-001:   # Auralis Bank — 14 EU + 3 US sites
+    - { country: FR, count: 4, nearest_pop: PAR }
+    - { country: DE, count: 3, nearest_pop: FRA }
+    - { country: UK, count: 3, nearest_pop: LON }
+    - { country: IT, count: 2, nearest_pop: MIL }
+    - { country: NL, count: 2, nearest_pop: AMS }
+    - { country: US, count: 3, nearest_pop: NYC }
+  cust-002:   # MetroCart Retail — 80 EU sites
+    - { country: ES, count: 30, nearest_pop: MAD }
+    - { country: FR, count: 20, nearest_pop: PAR }
+    - { country: IT, count: 15, nearest_pop: MIL }
+    - { country: DE, count: 15, nearest_pop: FRA }
+  cust-003:   # ContentFlux Media — 6 hub sites
+    - { country: NL, count: 2, nearest_pop: AMS }
+    - { country: UK, count: 1, nearest_pop: LON }
+    - { country: FR, count: 1, nearest_pop: PAR }
+    - { country: DE, count: 1, nearest_pop: FRA }
+    - { country: US, count: 1, nearest_pop: NYC }
+  cust-005:   # EuroPharma Group — 22 EU + 4 APAC
+    - { country: CH, count: 4, nearest_pop: ZUR }
+    - { country: DE, count: 6, nearest_pop: FRA }
+    - { country: FR, count: 4, nearest_pop: PAR }
+    - { country: IT, count: 3, nearest_pop: MIL }
+    - { country: NL, count: 2, nearest_pop: AMS }
+    - { country: UK, count: 3, nearest_pop: LON }
+    - { country: SG, count: 1, nearest_pop: SIN }
+    - { country: JP, count: 1, nearest_pop: TYO }
+    - { country: IN, count: 2, nearest_pop: BOM }
+  cust-006:   # Nordic AutoMakers
+    - { country: SE, count: 3, nearest_pop: STO }
+    - { country: DE, count: 2, nearest_pop: MUN }
+    - { country: CN, count: 2, nearest_pop: SHA }
+    - { country: IN, count: 2, nearest_pop: BLR }
+  cust-007:   # Praxis Legal LLP — 4 EU + 1 US
+    - { country: UK, count: 1, nearest_pop: LON }
+    - { country: FR, count: 1, nearest_pop: PAR }
+    - { country: DE, count: 1, nearest_pop: FRA }
+    - { country: NL, count: 1, nearest_pop: AMS }
+    - { country: US, count: 1, nearest_pop: NYC }
+  cust-009:   # EU Public Health Agency — 28 EU sites
+    - { country: BE, count: 4, nearest_pop: BRU }
+    - { country: FR, count: 5, nearest_pop: PAR }
+    - { country: DE, count: 5, nearest_pop: FRA }
+    - { country: ES, count: 4, nearest_pop: MAD }
+    - { country: IT, count: 3, nearest_pop: ROM }
+    - { country: NL, count: 3, nearest_pop: AMS }
+    - { country: SE, count: 2, nearest_pop: STO }
+    - { country: PL, count: 2, nearest_pop: WAW }
+  cust-010:   # GlobalShipping Lines — 12 ports
+    - { country: NL, count: 1, nearest_pop: AMS }
+    - { country: DE, count: 2, nearest_pop: HAM }
+    - { country: IT, count: 2, nearest_pop: MIL }
+    - { country: ES, count: 1, nearest_pop: BAR }
+    - { country: SG, count: 1, nearest_pop: SIN }
+    - { country: HK, count: 1, nearest_pop: HKG }
+    - { country: AE, count: 1, nearest_pop: DXB }
+    - { country: ZA, count: 1, nearest_pop: JNB }
+    - { country: BR, count: 1, nearest_pop: SAO }
+    - { country: US, count: 1, nearest_pop: MIA }
+  cust-012:   # BioTech Innova — 3 EU R&D + 1 NA
+    - { country: DE, count: 2, nearest_pop: MUN }
+    - { country: CH, count: 1, nearest_pop: ZUR }
+    - { country: US, count: 1, nearest_pop: SFO }
+  cust-015:   # BankCard Processing — dual EU + DR
+    - { country: DE, count: 2, nearest_pop: FRA }
+    - { country: FR, count: 1, nearest_pop: PAR }
+  cust-019:   # AutoForge Manufacturing
+    - { country: DE, count: 3, nearest_pop: MUN }
+    - { country: AT, count: 1, nearest_pop: VIE }
+    - { country: CN, count: 2, nearest_pop: SHA }
+  cust-026:   # AmericasBank International — major US bank
+    - { country: US, count: 5, nearest_pop: NYC }
+    - { country: US, count: 3, nearest_pop: SFO }
+    - { country: US, count: 2, nearest_pop: CHI }
+    - { country: UK, count: 1, nearest_pop: LON }
+  cust-031:   # TokyoFin Markets
+    - { country: JP, count: 5, nearest_pop: TYO }
+    - { country: HK, count: 1, nearest_pop: HKG }
+    - { country: SG, count: 1, nearest_pop: SIN }
+  cust-037:   # BeijingPublic Sector
+    - { country: CN, count: 6, nearest_pop: BJG }
+    - { country: CN, count: 4, nearest_pop: SHA }
+  cust-039:   # DubaiLuxury Hospitality
+    - { country: AE, count: 3, nearest_pop: DXB }
+    - { country: SA, count: 1, nearest_pop: RUH }
+    - { country: QA, count: 1, nearest_pop: DOH }

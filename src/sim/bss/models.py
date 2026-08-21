@@ -1,85 +1,138 @@
-"""Customer + Service dataclasses for the BSS simulator.
-
-Field shapes follow `docs_netgraph/01-bss_generator.md` Customer record
-schema + service distribution tables. Pydantic envelopes for TMF-629 /
-TMF-638 responses land in Iter 4 (Twin) — these are the runtime in-memory
-shapes used by the simulator.
-"""
+"""Customer + Service frozen models."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Literal
 
-SlaTier = Literal["gold", "silver", "bronze"]
-ContractState = Literal["active", "suspended", "trial", "churned"]
+CustomerTier = Literal["premium", "business", "standard"]
+ChurnRisk = Literal["Low", "Medium", "High"]
+PaymentStatus = Literal["current", "30d_overdue", "60d_overdue", "dispute"]
+Currency = Literal["EUR", "USD", "GBP", "CHF", "SGD", "JPY", "AUD"]
 Region = Literal["EMEA", "Americas", "APAC"]
-Language = Literal["en", "fr", "de", "es", "ja", "zh", "pt"]
-ContactMethod = Literal["sms", "email", "voice"]
-ServiceType = Literal[
-    "MPLS_L3VPN", "MPLS_L2VPN", "Broadband", "DIA",
-    "IPsec_VPN", "5G_eMBB", "5G_URLLC", "5G_mMTC",
-]
-SlaState = Literal["healthy", "degraded", "breached"]
 
 
-@dataclass(slots=True)
+@dataclass(frozen=True, slots=True)
 class Customer:
-    """One BSS customer record."""
-
     id: str
     name: str
+    industry: str
+    tier: CustomerTier
     region: Region
-    country: str               # ISO-3166 alpha-2
-    language: Language
-    sla_tier: SlaTier
-    contact_methods: tuple[ContactMethod, ...]
-    contract_state: ContractState
-    current_nps: int           # -100..+100
-    contract_monthly_eur: float
-    metadata: dict[str, object] = field(default_factory=dict)
+    currency: Currency
+    headquarters_pop: str
+    contract_years: int
+    churn_risk: ChurnRisk
+    nps_score: int
+    payment_status: PaymentStatus
+    tickets_last_quarter: int
+    expansion_signals: str
+    is_anchor: bool
+    secondary_pops: tuple[str, ...] = field(default_factory=tuple)  # background customers get 1-2 secondaries
 
 
-@dataclass(slots=True)
-class Service:
-    """One service attached to a Customer.
+@dataclass(frozen=True, slots=True)
+class ContractedSLA:
+    availability_pct_monthly: float | None
+    mttr_business_hours: int | None
+    latency_ms_p95_intracontinental: float | None
+    latency_ms_p95_intercontinental: float | None
+    packet_loss_pct_monthly_max: float | None
+    jitter_ms_max: float | None
+    delivery_credit_pct_per_breach: float
+    service_credit_cap_pct_monthly: float
+    service_credit_cap_pct_annual: float
+    first_hour_rate_multiplier: float
+    subsequent_hour_rate_multiplier: float
+    customer_credit_multiplier: float = 1.0
+    dispute_window_days: int = 30
+    excluded_event_types: tuple[str, ...] = field(default_factory=tuple)
+    change_notification_required: bool = False
 
-    A5 fields (`service_class`, `sensitivity_profile`) and A6 field
-    (`service_path` — interface-level hops alongside the existing
-    hostname-level `primary_path`) added 2026-06-01 per
-    `docs_netgraph/00-iteration_status.md` Iter 6 NetoAI-parity
-    cheap fold-ins.
+
+@dataclass(frozen=True, slots=True)
+class CarrierConstraint:
+    """Per-service carrier preferences declared by customer contract.
+
+    must_use: only carriers in this set are allowed on the path
+    must_avoid: never these carriers (sanctions, bad relationship, etc.)
+    require_diversity: primary + backup paths must have disjoint carrier sets
     """
 
+    must_use: tuple[str, ...] = ()
+    must_avoid: tuple[str, ...] = ()
+    require_diversity: bool = False
+
+
+SegmentKind = Literal[
+    "local_loop_a",      # customer site A → POP A (last-mile)
+    "in_country_metro",  # POP A → POP X within same country
+    "backbone",          # international wholesale segment
+    "local_loop_b",      # POP B → customer site B (last-mile)
+]
+
+
+@dataclass(frozen=True, slots=True)
+class PathSegment:
+    """One segment of a service's end-to-end path.
+
+    Multi-carrier reality: a service from Mumbai to Singapore might be
+    [jio last-mile → tata international → singtel last-mile] — three carriers,
+    one service, one SLA promise to the customer.
+
+    `topology_link_id` cross-references this carrier-level segment back to a
+    concrete topology link (only populated for local_loop_a/local_loop_b when
+    a matching branch_ce local-loop is found). Lets callers join the two
+    parallel representations (BSS carrier metadata vs real topology hop).
+    """
+
+    kind: SegmentKind
+    carrier: str       # wholesale carrier id OR local incumbent provider id
+    from_pop: str | None  # None for customer-site endpoints
+    to_pop: str | None
+    capacity_gbps: float
+    estimated_latency_ms: float
+    topology_link_id: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Service:
     id: str
     customer_id: str
-    service_type: ServiceType
+    product_id: str
+    service_class: str
+    overlay_class: str | None
+    commercial_tier: CustomerTier
     bandwidth_gbps: float
-    sla_target_avail: float    # e.g. 0.9999 for gold
-    sla_target_latency_ms: float | None
-    current_sla_state: SlaState
-    primary_path: tuple[str, ...]    # ordered device hostnames
-    backup_path: tuple[str, ...] | None
-    ingress_device: str
-    egress_device: str
-    # A5 — taxonomy + per-class QoS thresholds (RFC 4594 / 3GPP TS 23.501
-    # / ITU-T Y.1541 cited in `docs_netgraph/01-service_classes.md`).
-    service_class: str | None = None
-    sensitivity_profile: dict[str, object] | None = None
-    # A6 — interface-level path: "{hostname}:{interface}" tokens, one
-    # per hop endpoint. Empty if topology lacks link data for the path.
-    service_path: tuple[str, ...] = ()
-    metadata: dict[str, object] = field(default_factory=dict)
+    endpoint_a_pop: str
+    endpoint_b_pop: str
+    monthly_recurring_charge_eur: float
+    currency: Currency
+    activation_date: date
+    contract_end_date: date
+    contracted_sla: ContractedSLA
+    dscp_mark: str = ""              # critique fix — stamped from service_class
+    dscp_value: int = 0
+    overlay_dscp_mark: str = ""      # overlay-class additional DSCP if applicable
+    overlay_dscp_value: int = 0
+    vrf_id: str = ""                 # MPLS L3VPN per-customer VRF id
+    route_distinguisher: str = ""    # RD in <ASN>:<unique> format
+    service_path: tuple[tuple[str, str], ...] = field(default_factory=tuple)  # [(device, interface), ...]
+    path_segments: tuple[PathSegment, ...] = field(default_factory=tuple)     # multi-carrier breakdown
+    carrier_constraints: CarrierConstraint = field(default_factory=CarrierConstraint)
 
 
 __all__ = [
-    "ContactMethod",
-    "ContractState",
+    "CarrierConstraint",
+    "ChurnRisk",
+    "ContractedSLA",
+    "Currency",
     "Customer",
-    "Language",
+    "CustomerTier",
+    "PathSegment",
+    "PaymentStatus",
     "Region",
+    "SegmentKind",
     "Service",
-    "ServiceType",
-    "SlaState",
-    "SlaTier",
 ]

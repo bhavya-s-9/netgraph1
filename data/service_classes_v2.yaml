@@ -1,0 +1,80 @@
+# Orange Business 4-class commercial model + 4 product overlays.
+# DSCP markings industry-standard. Latency/loss/jitter targets per-class.
+
+base_classes:
+  - id: real_time
+    name: Real Time
+    dscp_mark: EF
+    dscp_value: 46
+    typical_use: voice, video conferencing, trading, real-time SCADA
+    latency_warn_ms: 25
+    latency_breach_ms: 30
+    loss_warn_pct: 0.05
+    loss_breach_pct: 0.1
+    jitter_warn_ms: 3
+    jitter_breach_ms: 5
+    priority_weight: 1.2
+
+  - id: critical_data
+    name: Critical Data
+    dscp_mark: AF31
+    dscp_value: 26
+    typical_use: ERP, CRM, transactions, payments
+    latency_warn_ms: 40
+    latency_breach_ms: 50
+    loss_warn_pct: 0.15
+    loss_breach_pct: 0.3
+    jitter_warn_ms: 10
+    jitter_breach_ms: 15
+    priority_weight: 1.0
+
+  - id: standard
+    name: Standard
+    dscp_mark: AF11
+    dscp_value: 10
+    typical_use: web, email, file sharing
+    latency_warn_ms: 80
+    latency_breach_ms: 100
+    loss_warn_pct: 0.5
+    loss_breach_pct: 1.0
+    jitter_warn_ms: null
+    jitter_breach_ms: null
+    priority_weight: 0.8
+
+  - id: best_effort
+    name: Best Effort
+    dscp_mark: DF
+    dscp_value: 0
+    typical_use: bulk backups, software updates, non-critical
+    latency_warn_ms: null
+    latency_breach_ms: null
+    loss_warn_pct: null
+    loss_breach_pct: null
+    jitter_warn_ms: null
+    jitter_breach_ms: null
+    priority_weight: 0.1
+
+overlays:
+  - id: cloud_connect_premium
+    on_top_of: critical_data
+    extra_constraints:
+      max_latency_to_peering_ms: 10
+      requires_diverse_paths: true
+
+  - id: business_talk_voice
+    on_top_of: real_time
+    extra_constraints:
+      always_ef_marking: true
+      strict_jitter_required: true
+
+  - id: iot_telemetry
+    on_top_of: standard
+    extra_constraints:
+      high_volume_tolerant: true
+      loss_tolerant_extra: true
+
+  - id: regulatory_sovereign
+    on_top_of: critical_data
+    extra_constraints:
+      data_residency_strict: true
+      audit_logging_required: true

@@ -1,0 +1,77 @@
+# Netgraph v2 sites catalogue — 56 sites (12 Tier-1 + 44 Tier-2).
+# Representative sample of OBS POPs — not the literal OBS footprint (real
+# OBS operates ~250 sites globally). Lat/lon are real city centroids. Köppen
+# weather zones. Tier-1 selection reflects OBS subsea hub priorities:
+# Marseille (~13 cables landing — single most important EMEA↔Africa/APAC hub),
+# Hong Kong (multi-cable Asian peering), Los Angeles (trans-Pacific).
+# Stockholm demoted (Telia-owned Nordics, OBS not Tier-1 there).
+
+tier1:
+  # Tier-1 backbone POPs — national capitals + subsea-cable + financial hubs.
+  - { id: PAR, city: Paris,         country: FR, region: EMEA,     lat:  48.8566, lon:    2.3522, weather_zone: Cfb, timezone: Europe/Paris,         coverage_class: urban }
+  - { id: MAR, city: Marseille,     country: FR, region: EMEA,     lat:  43.2965, lon:    5.3698, weather_zone: Csa, timezone: Europe/Paris,         coverage_class: urban }
+  - { id: LON, city: London,        country: UK, region: EMEA,     lat:  51.5074, lon:   -0.1278, weather_zone: Cfb, timezone: Europe/London,        coverage_class: urban }
+  - { id: FRA, city: Frankfurt,     country: DE, region: EMEA,     lat:  50.1109, lon:    8.6821, weather_zone: Cfb, timezone: Europe/Berlin,        coverage_class: urban }
+  - { id: AMS, city: Amsterdam,     country: NL, region: EMEA,     lat:  52.3676, lon:    4.9041, weather_zone: Cfb, timezone: Europe/Amsterdam,     coverage_class: urban }
+  - { id: MAD, city: Madrid,        country: ES, region: EMEA,     lat:  40.4168, lon:   -3.7038, weather_zone: Csa, timezone: Europe/Madrid,        coverage_class: urban }
+  - { id: NYC, city: New York,      country: US, region: Americas, lat:  40.7128, lon:  -74.0060, weather_zone: Cfa, timezone: America/New_York,     coverage_class: urban }
+  - { id: SFO, city: San Francisco, country: US, region: Americas, lat:  37.7749, lon: -122.4194, weather_zone: Csb, timezone: America/Los_Angeles,  coverage_class: urban }
+  - { id: LAX, city: Los Angeles,   country: US, region: Americas, lat:  34.0522, lon: -118.2437, weather_zone: Csb, timezone: America/Los_Angeles,  coverage_class: urban }
+  - { id: TYO, city: Tokyo,         country: JP, region: APAC,     lat:  35.6762, lon:  139.6503, weather_zone: Cfa, timezone: Asia/Tokyo,           coverage_class: urban }
+  - { id: HKG, city: Hong Kong,     country: HK, region: APAC,     lat:  22.3193, lon:  114.1694, weather_zone: Cwa, timezone: Asia/Hong_Kong,       coverage_class: urban }
+  - { id: SIN, city: Singapore,     country: SG, region: APAC,     lat:   1.3521, lon:  103.8198, weather_zone: Af,  timezone: Asia/Singapore,       coverage_class: urban }
+
+tier2:
+  # EMEA metros — added Marseille→Tier1, Stockholm demoted to Tier-2, Lyon + Helsinki added
+  - { id: STO, city: Stockholm,     country: SE, region: EMEA,     lat:  59.3293, lon:   18.0686, weather_zone: Dfb, timezone: Europe/Stockholm,     coverage_class: urban }
+  - { id: LYS, city: Lyon,          country: FR, region: EMEA,     lat:  45.7640, lon:    4.8357, weather_zone: Cfb, timezone: Europe/Paris,         coverage_class: urban }
+  - { id: HEL, city: Helsinki,      country: FI, region: EMEA,     lat:  60.1699, lon:   24.9384, weather_zone: Dfb, timezone: Europe/Helsinki,      coverage_class: suburban }
+  - { id: MIL, city: Milan,         country: IT, region: EMEA,     lat:  45.4642, lon:    9.1900, weather_zone: Cfa, timezone: Europe/Rome,          coverage_class: urban }
+  - { id: ROM, city: Rome,          country: IT, region: EMEA,     lat:  41.9028, lon:   12.4964, weather_zone: Csa, timezone: Europe/Rome,          coverage_class: urban }
+  - { id: BAR, city: Barcelona,     country: ES, region: EMEA,     lat:  41.3851, lon:    2.1734, weather_zone: Csa, timezone: Europe/Madrid,        coverage_class: urban }
+  - { id: DUB, city: Dublin,        country: IE, region: EMEA,     lat:  53.3498, lon:   -6.2603, weather_zone: Cfb, timezone: Europe/Dublin,        coverage_class: suburban }
+  - { id: MAN, city: Manchester,    country: UK, region: EMEA,     lat:  53.4808, lon:   -2.2426, weather_zone: Cfb, timezone: Europe/London,        coverage_class: suburban }
+  - { id: MUN, city: Munich,        country: DE, region: EMEA,     lat:  48.1351, lon:   11.5820, weather_zone: Cfb, timezone: Europe/Berlin,        coverage_class: urban }
+  - { id: HAM, city: Hamburg,       country: DE, region: EMEA,     lat:  53.5511, lon:    9.9937, weather_zone: Cfb, timezone: Europe/Berlin,        coverage_class: urban }
+  - { id: WAW, city: Warsaw,        country: PL, region: EMEA,     lat:  52.2297, lon:   21.0122, weather_zone: Dfb, timezone: Europe/Warsaw,        coverage_class: urban }
+  - { id: VIE, city: Vienna,        country: AT, region: EMEA,     lat:  48.2082, lon:   16.3738, weather_zone: Cfb, timezone: Europe/Vienna,        coverage_class: urban }
+  - { id: BRU, city: Brussels,      country: BE, region: EMEA,     lat:  50.8503, lon:    4.3517, weather_zone: Cfb, timezone: Europe/Brussels,      coverage_class: urban }
+  - { id: ZUR, city: Zurich,        country: CH, region: EMEA,     lat:  47.3769, lon:    8.5417, weather_zone: Cfb, timezone: Europe/Zurich,        coverage_class: suburban }
+  - { id: LIS, city: Lisbon,        country: PT, region: EMEA,     lat:  38.7223, lon:   -9.1393, weather_zone: Csa, timezone: Europe/Lisbon,        coverage_class: suburban }
+  - { id: IST, city: Istanbul,      country: TR, region: EMEA,     lat:  41.0082, lon:   28.9784, weather_zone: Csa, timezone: Europe/Istanbul,      coverage_class: urban }
+
+  # Middle East / North Africa — added RUH, TLV, DOH; kept DXB, CAI
+  - { id: DXB, city: Dubai,         country: AE, region: EMEA,     lat:  25.2048, lon:   55.2708, weather_zone: BWh, timezone: Asia/Dubai,           coverage_class: urban }
+  - { id: RUH, city: Riyadh,        country: SA, region: EMEA,     lat:  24.7136, lon:   46.6753, weather_zone: BWh, timezone: Asia/Riyadh,          coverage_class: urban }
+  - { id: TLV, city: Tel Aviv,      country: IL, region: EMEA,     lat:  32.0853, lon:   34.7818, weather_zone: Csa, timezone: Asia/Jerusalem,       coverage_class: urban }
+  - { id: DOH, city: Doha,          country: QA, region: EMEA,     lat:  25.2854, lon:   51.5310, weather_zone: BWh, timezone: Asia/Qatar,           coverage_class: urban }
+  - { id: CAI, city: Cairo,         country: EG, region: EMEA,     lat:  30.0444, lon:   31.2357, weather_zone: BWh, timezone: Africa/Cairo,         coverage_class: urban }
+  - { id: CMN, city: Casablanca,    country: MA, region: EMEA,     lat:  33.5731, lon:   -7.5898, weather_zone: Csa, timezone: Africa/Casablanca,    coverage_class: urban }
+
+  # Sub-Saharan Africa — added LOS, NBO, kept JNB
+  - { id: JNB, city: Johannesburg,  country: ZA, region: EMEA,     lat: -26.2041, lon:   28.0473, weather_zone: Cwb, timezone: Africa/Johannesburg,  coverage_class: suburban }
+  - { id: LOS, city: Lagos,         country: NG, region: EMEA,     lat:   6.5244, lon:    3.3792, weather_zone: Aw,  timezone: Africa/Lagos,         coverage_class: urban }
+  - { id: NBO, city: Nairobi,       country: KE, region: EMEA,     lat:  -1.2921, lon:   36.8219, weather_zone: Cwb, timezone: Africa/Nairobi,       coverage_class: urban }
+
+  # Americas — added BOG, MEX, EZE; kept TOR, MTL, CHI, MIA, ATL, SAO
+  - { id: TOR, city: Toronto,       country: CA, region: Americas, lat:  43.6532, lon:  -79.3832, weather_zone: Dfb, timezone: America/Toronto,      coverage_class: urban }
+  - { id: MTL, city: Montreal,      country: CA, region: Americas, lat:  45.5017, lon:  -73.5673, weather_zone: Dfb, timezone: America/Montreal,     coverage_class: suburban }
+  - { id: CHI, city: Chicago,       country: US, region: Americas, lat:  41.8781, lon:  -87.6298, weather_zone: Dfa, timezone: America/Chicago,      coverage_class: urban }
+  - { id: MIA, city: Miami,         country: US, region: Americas, lat:  25.7617, lon:  -80.1918, weather_zone: Am,  timezone: America/New_York,     coverage_class: urban }
+  - { id: ATL, city: Atlanta,       country: US, region: Americas, lat:  33.7490, lon:  -84.3880, weather_zone: Cfa, timezone: America/New_York,     coverage_class: urban }
+  - { id: SAO, city: São Paulo,     country: BR, region: Americas, lat: -23.5505, lon:  -46.6333, weather_zone: Cfa, timezone: America/Sao_Paulo,    coverage_class: urban }
+  - { id: BOG, city: Bogotá,        country: CO, region: Americas, lat:   4.7110, lon:  -74.0721, weather_zone: Cfb, timezone: America/Bogota,       coverage_class: urban }
+  - { id: MEX, city: Mexico City,   country: MX, region: Americas, lat:  19.4326, lon:  -99.1332, weather_zone: Cwb, timezone: America/Mexico_City,  coverage_class: urban }
+  - { id: EZE, city: Buenos Aires,  country: AR, region: Americas, lat: -34.6037, lon:  -58.3816, weather_zone: Cfa, timezone: America/Argentina/Buenos_Aires, coverage_class: urban }
+
+  # APAC metros — added BLR, SYD; kept SEL, SHA, BJG, OSA, BOM, DEL, BKK, MEL
+  - { id: SEL, city: Seoul,         country: KR, region: APAC,     lat:  37.5665, lon:  126.9780, weather_zone: Dwa, timezone: Asia/Seoul,           coverage_class: urban }
+  - { id: SHA, city: Shanghai,      country: CN, region: APAC,     lat:  31.2304, lon:  121.4737, weather_zone: Cfa, timezone: Asia/Shanghai,        coverage_class: urban }
+  - { id: BJG, city: Beijing,       country: CN, region: APAC,     lat:  39.9042, lon:  116.4074, weather_zone: Dwa, timezone: Asia/Shanghai,        coverage_class: urban }
+  - { id: OSA, city: Osaka,         country: JP, region: APAC,     lat:  34.6937, lon:  135.5023, weather_zone: Cfa, timezone: Asia/Tokyo,           coverage_class: urban }
+  - { id: BOM, city: Mumbai,        country: IN, region: APAC,     lat:  19.0760, lon:   72.8777, weather_zone: Am,  timezone: Asia/Kolkata,         coverage_class: urban }
+  - { id: DEL, city: Delhi,         country: IN, region: APAC,     lat:  28.6139, lon:   77.2090, weather_zone: BSh, timezone: Asia/Kolkata,         coverage_class: urban }
+  - { id: BLR, city: Bangalore,     country: IN, region: APAC,     lat:  12.9716, lon:   77.5946, weather_zone: Aw,  timezone: Asia/Kolkata,         coverage_class: urban }
+  - { id: BKK, city: Bangkok,       country: TH, region: APAC,     lat:  13.7563, lon:  100.5018, weather_zone: Aw,  timezone: Asia/Bangkok,         coverage_class: urban }
+  - { id: SYD, city: Sydney,        country: AU, region: APAC,     lat: -33.8688, lon:  151.2093, weather_zone: Cfa, timezone: Australia/Sydney,     coverage_class: urban }
+  - { id: MEL, city: Melbourne,     country: AU, region: APAC,     lat: -37.8136, lon:  144.9631, weather_zone: Cfb, timezone: Australia/Melbourne,  coverage_class: suburban }

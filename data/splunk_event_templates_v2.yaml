@@ -1,0 +1,301 @@
+# 40 named Splunk event templates with realistic telecom sourcetypes.
+# Format strings harvested from Ng-v1/src/sim/telemetry/syslog_emitter.py
+# and adapted to Splunk HEC JSON shape.
+
+templates:
+  # ────────────────────────────── Routing protocols ─────────────────────────────
+  - id: BGP_NEIGHBOR_DOWN
+    sourcetype: cisco:iosxr:syslog
+    facility: ROUTING-BGP
+    severity: warning
+    code: ADJCHANGE_DETAIL
+    message_template: "neighbor {neighbor_ip} Down — Connection collision"
+    extra_fields: [neighbor_ip, vrf, previous_state, new_state, duration_established_seconds]
+
+  - id: BGP_NEIGHBOR_UP
+    sourcetype: cisco:iosxr:syslog
+    facility: ROUTING-BGP
+    severity: notice
+    code: ADJCHANGE_DETAIL
+    message_template: "neighbor {neighbor_ip} Up"
+
+  - id: ISIS_ADJACENCY_DOWN
+    sourcetype: cisco:iosxr:syslog
+    facility: ISIS
+    severity: warning
+    code: ADJCHANGE
+    message_template: "L2 adjacency to neighbor {neighbor_id} on {interface} changed: Down"
+
+  - id: ISIS_ADJACENCY_UP
+    sourcetype: cisco:iosxr:syslog
+    facility: ISIS
+    severity: notice
+    code: ADJCHANGE
+    message_template: "L2 adjacency to neighbor {neighbor_id} on {interface} changed: Up"
+
+  - id: OSPF_NEIGHBOR_DOWN
+    sourcetype: cisco:ios:syslog
+    facility: OSPF
+    severity: warning
+    code: ADJCHG
+    message_template: "Process {process_id}, Nbr {neighbor_id} on {interface} from FULL to DOWN"
+
+  - id: OSPF_NEIGHBOR_UP
+    sourcetype: cisco:ios:syslog
+    facility: OSPF
+    severity: notice
+    code: ADJCHG
+    message_template: "Process {process_id}, Nbr {neighbor_id} on {interface} from LOADING to FULL"
+
+  - id: LDP_NEIGHBOR_LOST
+    sourcetype: juniper:junos:syslog
+    facility: RPD
+    severity: warning
+    code: LDP_NEIGHBOR_DOWN
+    message_template: "LDP neighbor {neighbor_id} down — keepalive timeout"
+
+  - id: BGP_ROUTE_LIMIT_REACHED
+    sourcetype: cisco:iosxr:syslog
+    facility: ROUTING-BGP
+    severity: warning
+    code: MAX_PREFIXES_REACHED
+    message_template: "neighbor {neighbor_ip} reached maximum prefix limit"
+
+  # ────────────────────────────── Interface events ──────────────────────────────
+  - id: INTERFACE_DOWN
+    sourcetype: cisco:ios:syslog
+    facility: LINK
+    severity: error
+    code: UPDOWN
+    message_template: "Interface {interface}, changed state to down"
+
+  - id: INTERFACE_UP
+    sourcetype: cisco:ios:syslog
+    facility: LINK
+    severity: notice
+    code: UPDOWN
+    message_template: "Interface {interface}, changed state to up"
+
+  - id: INTERFACE_FLAPPING
+    sourcetype: splunk:itsi:notable
+    facility: NETWORK
+    severity: warning
+    code: FLAP_RATE_EXCEEDED
+    message_template: "Interface {interface} flapped {flap_count} times in {window_seconds}s"
+
+  - id: LINEPROTO_DOWN
+    sourcetype: cisco:ios:syslog
+    facility: LINEPROTO
+    severity: warning
+    code: UPDOWN
+    message_template: "Line protocol on Interface {interface}, changed state to down"
+
+  - id: LACP_BUNDLE_DEGRADED
+    sourcetype: cisco:iosxr:syslog
+    facility: BUNDLEMGR
+    severity: warning
+    code: MEMBER_DOWN
+    message_template: "Bundle {bundle_id} member {interface} went down; bundle is degraded"
+
+  - id: LACP_BUNDLE_DOWN
+    sourcetype: cisco:iosxr:syslog
+    facility: BUNDLEMGR
+    severity: error
+    code: BUNDLE_DOWN
+    message_template: "Bundle {bundle_id} is down — no members operational"
+
+  # ────────────────────────────── Optical / transport ───────────────────────────
+  - id: OPTICAL_LOW_RX_POWER
+    sourcetype: snmp:trap
+    facility: OPTICAL
+    severity: warning
+    code: LOW_RX_POWER
+    message_template: "Interface {interface} rx power {rx_power_dbm}dBm below threshold {threshold_dbm}dBm"
+
+  - id: OPTICAL_HIGH_TEMPERATURE
+    sourcetype: snmp:trap
+    facility: OPTICAL
+    severity: warning
+    code: HIGH_TEMP
+    message_template: "Interface {interface} module temperature {temp_c}C above threshold"
+
+  - id: OPTICAL_LASER_FAULT
+    sourcetype: snmp:trap
+    facility: OPTICAL
+    severity: critical
+    code: LASER_FAULT
+    message_template: "Interface {interface} laser fault detected"
+
+  - id: MPLS_LSP_DOWN
+    sourcetype: juniper:junos:syslog
+    facility: RPD
+    severity: warning
+    code: MPLS_LSP_DOWN
+    message_template: "LSP {lsp_name} down — primary path failed"
+
+  - id: MPLS_FRR_ACTIVATED
+    sourcetype: cisco:iosxr:syslog
+    facility: MPLS-TE
+    severity: notice
+    code: FRR_ACTIVATED
+    message_template: "FRR activated for LSP {lsp_name} — protected by backup tunnel {backup_id}"
+
+  - id: BFD_SESSION_DOWN
+    sourcetype: cisco:iosxr:syslog
+    facility: BFD
+    severity: warning
+    code: SESSION_STATE_DOWN
+    message_template: "BFD session to {neighbor_ip} on {interface} went DOWN"
+
+  # ────────────────────────────── SR / FlexAlgo (optional) ──────────────────────
+  - id: SR_POLICY_DOWN
+    sourcetype: cisco:iosxr:syslog
+    facility: SR-POLICY
+    severity: warning
+    code: SR_POLICY_DOWN
+    message_template: "SR Policy {policy_name} is down — all candidate paths failed"
+
+  - id: TI_LFA_BACKUP_INVALID
+    sourcetype: cisco:iosxr:syslog
+    facility: ISIS
+    severity: warning
+    code: TI_LFA_BACKUP_INVALID
+    message_template: "TI-LFA backup path invalid for prefix {prefix}"
+
+  # ────────────────────────────── Hardware / system ─────────────────────────────
+  - id: DEVICE_REBOOT_UNPLANNED
+    sourcetype: snmp:trap
+    facility: SYSTEM
+    severity: critical
+    code: UNEXPECTED_REBOOT
+    message_template: "Device {hostname} rebooted unexpectedly — uptime was {uptime_seconds}s"
+
+  - id: CPU_THRESHOLD_EXCEEDED
+    sourcetype: snmp:trap
+    facility: SYSTEM
+    severity: warning
+    code: CPU_HIGH
+    message_template: "CPU utilization {cpu_pct}% above threshold {threshold_pct}%"
+
+  - id: MEMORY_THRESHOLD_EXCEEDED
+    sourcetype: snmp:trap
+    facility: SYSTEM
+    severity: warning
+    code: MEMORY_HIGH
+    message_template: "Memory utilization {memory_pct}% above threshold {threshold_pct}%"
+
+  - id: TEMPERATURE_HIGH
+    sourcetype: snmp:trap
+    facility: ENVMON
+    severity: warning
+    code: TEMP_HIGH
+    message_template: "Chassis temperature {temp_c}C above threshold"
+
+  - id: POWER_SUPPLY_FAIL
+    sourcetype: snmp:trap
+    facility: ENVMON
+    severity: critical
+    code: PSU_FAIL
+    message_template: "Power supply {psu_id} failed"
+
+  - id: FAN_FAIL
+    sourcetype: snmp:trap
+    facility: ENVMON
+    severity: warning
+    code: FAN_FAIL
+    message_template: "Fan {fan_id} failed or stopped"
+
+  - id: LICENSE_EXPIRY_WARNING
+    sourcetype: snmp:trap
+    facility: LICENSE
+    severity: notice
+    code: EXPIRY_WARN
+    message_template: "License {license_id} expires in {days_until_expiry} days"
+
+  # ────────────────────────────── SD-WAN events ─────────────────────────────────
+  - id: VMANAGE_TUNNEL_DOWN
+    sourcetype: vendor:vmanage:event
+    facility: TUNNEL
+    severity: warning
+    code: TUNNEL_DOWN
+    message_template: "Tunnel {tunnel_id} from {site_a} to {site_b} is down"
+
+  - id: VMANAGE_BFD_DOWN
+    sourcetype: vendor:vmanage:event
+    facility: BFD
+    severity: warning
+    code: BFD_DOWN
+    message_template: "BFD session on tunnel {tunnel_id} is down"
+
+  - id: VMANAGE_DEVICE_UNREACHABLE
+    sourcetype: vendor:vmanage:event
+    facility: CONTROL
+    severity: critical
+    code: DEVICE_UNREACHABLE
+    message_template: "Device {hostname} unreachable from vManage"
+
+  - id: VMANAGE_APP_PERFORMANCE_DEGRADED
+    sourcetype: vendor:vmanage:event
+    facility: APP
+    severity: warning
+    code: APP_DEGRADED
+    message_template: "Application {app_name} performance degraded on tunnel {tunnel_id}"
+
+  # ────────────────────────────── Synthetic / SLA breaches ──────────────────────
+  - id: LATENCY_SLO_BREACH
+    sourcetype: synthetic_monitoring
+    facility: SLA
+    severity: warning
+    code: LATENCY_BREACH
+    message_template: "Service {service_id} latency {latency_ms}ms above SLA threshold {threshold_ms}ms"
+
+  - id: PACKET_LOSS_SLO_BREACH
+    sourcetype: synthetic_monitoring
+    facility: SLA
+    severity: warning
+    code: LOSS_BREACH
+    message_template: "Service {service_id} packet loss {loss_pct}% above SLA threshold {threshold_pct}%"
+
+  - id: JITTER_SLO_BREACH
+    sourcetype: synthetic_monitoring
+    facility: SLA
+    severity: warning
+    code: JITTER_BREACH
+    message_template: "Service {service_id} jitter {jitter_ms}ms above SLA threshold {threshold_ms}ms"
+
+  - id: AVAILABILITY_SLO_AT_RISK
+    sourcetype: synthetic_monitoring
+    facility: SLA
+    severity: notice
+    code: AVAILABILITY_RISK
+    message_template: "Service {service_id} availability {current_pct}% — {minutes_to_breach} minutes from breach"
+
+  # ────────────────────────────── ITSI correlation ──────────────────────────────
+  - id: MULTI_SITE_DEGRADATION
+    sourcetype: splunk:itsi:notable
+    facility: CORRELATION
+    severity: error
+    code: MULTI_SITE
+    message_template: "Degradation correlated across {site_count} sites — common path {path_id}"
+
+  - id: CARRIER_PATH_DEGRADATION
+    sourcetype: splunk:itsi:notable
+    facility: CORRELATION
+    severity: warning
+    code: CARRIER_DEGRADED
+    message_template: "Multiple links via carrier {carrier_id} showing degraded performance"
+
+  - id: CUSTOMER_SERVICE_DEGRADED
+    sourcetype: synthetic_monitoring
+    facility: SERVICE
+    severity: warning
+    code: SERVICE_DEGRADED
+    message_template: "Service {service_id} for customer {customer_id} degraded — health prober down for {minutes}min"
+
+  # ────────────────────────────── Reserve slot for fortinet ─────────────────────
+  - id: NOKIA_SROS_LINK_DOWN
+    sourcetype: nokia:sros:syslog
+    facility: LINK
+    severity: error
+    code: LINK_DOWN
+    message_template: "Port {interface} link down — admin enabled, oper down"

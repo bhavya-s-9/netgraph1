@@ -1,0 +1,86 @@
+{
+  "id": "d36208f31666",
+  "title": "What alarms are firing on the LON-FRA corridor right now?",
+  "created_at": 1785997633.7746954,
+  "updated_at": 1785998388.3681545,
+  "pinned_agent": null,
+  "turn_count": 10,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "What alarms are firing on the LON-FRA corridor right now?",
+      "at": 1785997644.3053486,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Answer:** No alarms are currently firing on the LON\u2011FRA corridor.\n\n**Details (from recent events feed):**\n\n| Metric | Value |\n|--------|-------|\n| Total recent events (last 30) | 0 |\n| Top devices | \u2013 |\n| Top alarm codes | \u2013 |\n| Top categories | \u2013 |\n\nThe `twin.events.recent` call returned an empty event list, indicating there are no active alarms on any devices in the LON\u2011FRA corridor at this moment.",
+      "at": 1785997646.5604033,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What alarms are firing on the PAR  right now?",
+      "at": 1785997973.6566405,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Current alarms in the Paris (PAR) POP \u2013 one active event**\n\n- **Device:** PAR\u2011PE\u2011VPN\u201102  \n- **Interface:** GigabitEthernet0/0/2  \n- **Severity:** notice  \n- **Code:** ADJCHANGE_DETAIL  \n- **Category:** routing  \n- **Message:** neighbor went from an established state to idle (adjacency change) \u2013 the event shows multiple flaps and a CPU load that is high but still under the configured threshold.  \n\nNo other alarms were reported for the PAR site in the most recent 50 events.",
+      "at": 1785997982.1987553,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What alarms are firing on the LON-FRA corridor right now?",
+      "at": 1785998003.0290358,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Answer:** No alarms are currently firing on the LON\u2011FRA corridor.\n\n**Details**\n\n| POP | Recent alarm count (last 50 events) |\n|-----|--------------------------------------|\n| LON | 0 |\n| FRA | 0 |\n\nBoth `twin.events.recent` queries for LON and FRA returned zero events, indicating no active alarms, alerts, or notable incidents on devices in either POP at this time.",
+      "at": 1785998005.8637674,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What alarms are firing on the LON right now?",
+      "at": 1785998026.0828013,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Answer:** No alarms are currently firing in the London (LON) POP.\n\n**Details (from recent events query):**\n\n| Metric | Value |\n|--------|-------|\n| Total recent events (last 50) | 0 |\n| Top devices | \u2013 |\n| Top alarm codes | \u2013 |\n| Top categories | \u2013 |\n\nThe `twin.events.recent` call for site **LON** returned an empty list, indicating that there are no active alarms at this time.",
+      "at": 1785998027.8920658,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can I sell 200G PAR\u2192FRA for cust-001, premium tier, 36-month term",
+      "at": 1785998343.71679,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Sellable bandwidth (PAR\u202f\u2192\u202fFRA)**  \n\n| Service class | Sellable (Gbps) | Limiting link |\n|---------------|----------------|---------------|\n| Real\u2011Time     | 0.0 | null |\n| Critical\u2011Data | 0.0 | null |\n| Standard      | 0.0 | null |\n\n*All values are taken directly from the solver output, which reports a sellable bandwidth of **0.0\u202fGbps** and no limiting link (null).*",
+      "at": 1785998388.3681545,
+      "agent_name": "sellable_bw",
+      "trace_id": null
+    }
+  ]
+}\u201101 \u2192 PAR\u2011P\u201104 \u2192 ZUR\u2011PE_VPN\u201103 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 6.54 | 100.0 | `PAR-P-04--PAR-PE_VPN-01--metro--00705` | telia | carrier:telia | [view](/topology?highlight=PAR-PE_VPN-01,PAR-P-04,ZUR-PE_VPN-03,FRA-P-01,FRA-PE_VPN-01) |\n| 2 | PAR\u2011PE_VPN\u201101 \u2192 PAR\u2011P\u201101 \u2192 ZUR\u2011PE_VPN\u201101 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE_VPN\u201101 | 6.54 | 100.0 | `PAR-P-01--PAR-PE_VPN-01--metro--00706` | orange, sparkle | carrier:orange, carrier:sparkle | [view](/topology?highlight=PAR-PE_VPN-01,PAR-P-01,ZUR-PE_VPN-01,FRA-P-04,FRA-PE_VPN-01) |\n| 3 | PAR\u2011PE_VPN\u201101 \u2192 PAR\u2011P\u201104 \u2192 ZUR\u2011PE_VPN\u201106 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE_VPN\u201101 | 6.54 | 100.0 | `PAR-P-04--PAR-PE_VPN-01--metro--00705` | orange, telia | carrier:orange, carrier:telia | [view](/topology?highlight=PAR-PE_VPN-01,PAR-P-04,ZUR-PE_VPN-06,FRA-P-04,FRA-PE_VPN-01) |\n\n### Schrems\u202fII compliance\n_Blocks EU\u2011customer data from being routed to non\u2011EU processing zones without Standard Contractual Clauses. Mandatory first\u2011step gate for all feasibility._\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **EU**\n- Verdict: **clear** \u2014 no Schrems\u202fII block (customer and destination both EU).\n\n### Carrier filter\n_Filters the candidate paths against the operator's forbidden\u2011carrier list. Only survivors are eligible for the Diversity\u202f+\u202fVerdict sections._\n\n- Forbidden: none\n- Required : none\n- Survivors: Paths 1, 2, 3 out of 3 total\n\n### Sellable\u2011bandwidth headroom\n_From solver.sellable_bw \u2014 what a NEW service on this corridor could reserve right now, given every already\u2011committed service in the capacity book._\n\n- Max sellable on `premium`: **0.0 Gbps**\n- Limiting link: `null`\n- Per\u2011class breakdown: _none_\n\n### Diversity\n_SRLG (Shared\u2011Risk Link Group) = a set of links that share a physical failure domain (same conduit, same subsea cable, same building). \u201cSRLG\u2011disjoint\u201d means one fibre cut cannot take BOTH the primary and backup down at once._\n\n- Primary: _not requested_\n- Backup: _not requested_\n\n### Customer history (cust-001)\n_Past SLA credits on this corridor. Non\u2011zero credits raise the recommendation to sell with a diverse backup, because the customer has been burned before._\n\n- Past SLA credits on `PAR-FRA`: **0\u202fEUR**\n- Past incidents: **0**\n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no prior credits or incidents.\n\n### Price vs budget\n_Per\u2011Gbps tariff \u00d7 demand vs the customer's stated monthly budget. Reveals whether we need a discount or a bundle to close the deal._\n\n- Rate: _not available_\n- Estimated MRC: **\u20ac120,000/mo** (200\u202fGbps \u00d7 tariff)\n- Budget: _no budget provided_\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n_Only shown when feasibility is NO. Each suggestion is a constraint the operator could drop to make the deal work._\n\n- relax max_latency_ms or min capacity demand\n\n### Final verdict: **HOLD**\nThe deal cannot be sold because **no candidate path can carry the requested 200\u202fGbps** (binding constraint: `no_candidate_path`).  \n\n_Watch\u2011out:_ all candidate paths are limited to a 100\u202fGbps bottleneck, so the demand exceeds available bandwidth on every route.",
+      "at": 1785998388.3681545,
+      "agent_name": "feasibility",
+      "trace_id": null
+    }
+  ]
+}

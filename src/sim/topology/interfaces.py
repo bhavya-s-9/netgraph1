@@ -1,110 +1,85 @@
-"""Per-vendor interface naming.
+"""Vendor- and speed-correct interface naming.
 
-Real vendors use different syntaxes (Cisco `GigabitEthernet0/0/1`,
-Nokia `1/1/c1`, Juniper `ge-0/0/1`, Huawei `GigabitEthernet0/0/1`,
-Ericsson NF uses logical port `port-1`). The grader grammars in
-`docs_netgraph/01-vendor_grammars_full.md` parse the same syntax we emit
-here, so realism is end-to-end.
+v2 critique fix: previous module returned 1G / 10G names for what should be
+100G backbone interfaces. Real OBS backbone PE runs at 100GbE.
 
-Iteration 1 needs interface names good enough for topology + telemetry; full
-grammar conformance for NAPI renders lands in Iter 5.
+Conventions:
+- Cisco IOS-XR / IOS-XE:
+    1G    GigabitEthernet0/0/1
+    10G   TenGigE0/0/0/1
+    100G  HundredGigE0/0/0/1
+    400G  FourHundredGigE0/0/0/1
+- Juniper Junos:
+    1G    ge-0/0/1
+    10G   xe-0/0/1
+    100G  et-0/0/1
+    400G  et-0/0/1     (et- covers 40G/100G/400G)
+- Nokia SR-OS: speed-agnostic 1/1/1 etc.
+- Palo Alto / Fortinet firewall: ethernet1/1, port1
+- Ciena Waveserver: 1-1-1 (chassis-slot-port)
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from typing import Literal
 
 from src.sim.topology.roles import VendorId
 
-
-@dataclass(slots=True)
-class InterfaceAllocator:
-    """Allocates monotonically-numbered interface names per device.
-
-    Per-vendor format follows real CLI syntax so vendor parsers stay
-    realistic. Bandwidth class picks the family (Gig vs TenGig vs HundredGig).
-    """
-
-    vendor: VendorId
-    # Per-device counters keyed by physical class.
-    _counters: dict[tuple[str, str], int] = None  # type: ignore[assignment]
-
-    def __post_init__(self) -> None:
-        if self._counters is None:
-            self._counters = {}
-
-    def allocate(self, hostname: str, bandwidth_gbps: float) -> str:
-        """Return the next interface name on `hostname` at the given bandwidth.
-
-        Bandwidth class → interface family:
-            ≥ 100 Gbps → "100G"
-            ≥ 40 Gbps  → "40G"
-            ≥ 10 Gbps  → "10G"
-            else       → "1G"
-
-        For vendors whose interface format encodes the family (Cisco, Nokia,
-        Juniper, Huawei), counters are scoped per (hostname, family) — that
-        matches how real chassis enumerate ports per media type. For Ericsson
-        (port-N is family-agnostic), the counter is scoped per hostname only
-        so names don't collide across families.
-        """
-        cls = self._bw_class(bandwidth_gbps)
-        key: tuple[str, str] = (
-            (hostname, "*") if self.vendor == "ericsson" else (hostname, cls)
-        )
-        n = self._counters.get(key, 0) + 1
-        self._counters[key] = n
-        return self._format(cls, n)
-
-    @staticmethod
-    def _bw_class(gbps: float) -> str:
-        if gbps >= 100:
-            return "100G"
-        if gbps >= 40:
-            return "40G"
-        if gbps >= 10:
-            return "10G"
-        return "1G"
-
-    def _format(self, cls: str, n: int) -> str:
-        # Vendor-specific real-CLI shapes. Slot/port pair = (0, n) for sim
-        # simplicity; chassis multi-slot modelled later if Iter 4 needs it.
-        if self.vendor == "cisco_iosxe":
-            return {
-                "1G": f"GigabitEthernet0/0/{n}",
-                "10G": f"TenGigabitEthernet0/0/{n}",
-                "40G": f"FortyGigabitEthernet0/0/{n}",
-                "100G": f"HundredGigE0/0/{n}",
-            }[cls]
-        if self.vendor == "cisco_iosxr":
-            return {
-                "1G": f"GigabitEthernet0/0/0/{n}",
-                "10G": f"TenGigE0/0/0/{n}",
-                "40G": f"FortyGigE0/0/0/{n}",
-                "100G": f"HundredGigE0/0/0/{n}",
-            }[cls]
-        if self.vendor == "nokia_sros":
-            # Nokia uses slot/mda/port; sub-port for 100G+ uses cN notation.
-            if cls in ("100G", "40G"):
-                return f"1/1/c{n}"
-            return f"1/1/{n}"
-        if self.vendor == "juniper_junos":
-            return {
-                "1G": f"ge-0/0/{n}",
-                "10G": f"xe-0/0/{n}",
-                "40G": f"et-0/0/{n}",
-                "100G": f"et-0/0/{n}",
-            }[cls]
-        if self.vendor == "huawei_vrp":
-            return {
-                "1G": f"GigabitEthernet0/0/{n}",
-                "10G": f"10GE0/0/{n}",
-                "40G": f"40GE0/0/{n}",
-                "100G": f"100GE0/0/{n}",
-            }[cls]
-        if self.vendor == "ericsson":
-            return f"port-{n}"
-        raise ValueError(f"unknown vendor: {self.vendor!r}")
+Speed = Literal["1G", "10G", "100G", "400G"]
 
 
-__all__ = ["InterfaceAllocator"]
+def interface_name(
+    vendor: VendorId, slot: int, port: int, speed: Speed = "10G", sub: int = 0
+) -> str:
+    if vendor == "cisco_iosxr":
+        if speed == "1G":
+            return f"GigabitEthernet0/0/{slot}/{port}"
+        if speed == "10G":
+            return f"TenGigE0/0/{slot}/{port}"
+        if speed == "100G":
+            return f"HundredGigE0/0/{slot}/{port}"
+        if speed == "400G":
+            return f"FourHundredGigE0/0/{slot}/{port}"
+    if vendor == "cisco_iosxe":
+        if speed == "1G":
+            return f"GigabitEthernet0/{slot}/{port}"
+        if speed == "10G":
+            return f"TenGigE0/{slot}/{port}"
+        if speed == "100G":
+            return f"HundredGigE0/{slot}/{port}"
+        if speed == "400G":
+            return f"FourHundredGigE0/{slot}/{port}"
+    if vendor == "nokia_sros":
+        return f"{slot + 1}/{port // 8 + 1}/{(port % 8) + 1}"
+    if vendor == "juniper_junos":
+        if speed == "1G":
+            return f"ge-0/{slot}/{port}"
+        if speed == "10G":
+            return f"xe-0/{slot}/{port}"
+        if speed in ("100G", "400G"):
+            return f"et-0/{slot}/{port}"
+    if vendor in {"palo_alto", "fortinet"}:
+        return f"ethernet1/{port + 1}"
+    if vendor == "ciena_waveserver":
+        return f"{slot + 1}-{(port // 16) + 1}-{(port % 16) + 1}"
+    if vendor in {"arbor", "thousandeyes"}:
+        return f"eth{port}"
+    if vendor == "cisco_meraki":
+        return f"wan{port + 1}" if port < 2 else f"lan{port - 1}"
+    if vendor == "cisco_cedge":
+        return f"GigabitEthernet{slot}/{port}"
+    raise ValueError(f"unknown vendor: {vendor!r}")
+
+
+def link_speed_for_type(link_type: str) -> Speed:
+    """Default Ethernet speed by link type."""
+    if link_type in {"backbone", "metro", "ibgp_rr", "optical", "dcfabric"}:
+        return "100G"
+    if link_type in {"aggregation", "fw_attach"}:
+        return "10G"
+    if link_type in {"service", "sdwan_overlay", "local_loop", "carrier_ethernet"}:
+        return "10G"
+    return "1G"
+
+
+__all__ = ["Speed", "interface_name", "link_speed_for_type"]

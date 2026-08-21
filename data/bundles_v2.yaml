@@ -1,0 +1,39 @@
+# Orange Business product bundles. Discount % applied when all required
+# products co-activated. Research-validated names from public solutions pages.
+
+bundles:
+  - id: business_booster
+    name: Business Booster
+    contents: [sdwan_business, cloud_connect_aws, managed_firewall_paloalto]
+    discount_pct: 15
+    min_contract_months: 24
+
+  - id: internet_premium
+    name: Internet Premium Bundle
+    contents: [business_vpn, managed_firewall_cisco]
+    discount_pct: 10
+    min_contract_months: 12
+
+  - id: sdwan_with_security
+    name: SD-WAN + Managed Security
+    contents: [sdwan_premium, managed_firewall_paloalto]
+    discount_pct: 12
+    min_contract_months: 24
+
+  - id: cloud_connect_plus_firewall
+    name: Cloud Connect + Firewall
+    contents: [cloud_connect_aws, managed_firewall_cisco]
+    discount_pct: 8
+    min_contract_months: 12
+
+  - id: multi_cloud_pack
+    name: Multi-cloud Connect Pack
+    contents: [cloud_connect_aws, cloud_connect_azure]
+    discount_pct: 10
+    min_contract_months: 24
+
+  - id: digital_workplace
+    name: Digital Workplace Suite
+    contents: [sdwan_business, business_talk, managed_firewall_cisco]
+    discount_pct: 14
+    min_contract_months: 36

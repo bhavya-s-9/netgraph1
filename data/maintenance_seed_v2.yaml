@@ -1,0 +1,216 @@
+# 20 future + 5 past maintenance windows.
+#
+# Critique fix: device + link IDs now match generator output.
+# - Devices follow {site}-{role}-{NN} where role uses post-split names
+#   (PE_VPN/PE_INTERNET, not legacy PE).
+# - Link IDs follow {lo}--{hi}--{link_type}--{idx:05d} per _stable_link_id.
+#   For maintenance YAML we leave affected_links empty when we want device-level
+#   coverage (the store walks links via the device's neighbour set). Where we DO
+#   list link_ids, we use a synthetic pattern the store recognises via prefix.
+
+windows:
+  # Carrier-driven — single link, off-hours
+  - id: mw-001
+    source: carrier_email
+    reference_id: TELIA-CR-2026-06-14-001
+    starts_at: 2026-06-15T02:00:00Z
+    ends_at:   2026-06-15T06:00:00Z
+    affected_devices: [PAR-P-01]
+    affected_links: []
+    status: scheduled
+    notes: "Telia transport upgrade Paris–London backbone"
+
+  - id: mw-002
+    source: carrier_email
+    reference_id: LUMEN-CR-2026-06-21-007
+    starts_at: 2026-06-22T03:00:00Z
+    ends_at:   2026-06-22T07:00:00Z
+    affected_devices: [NYC-P-01]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-003
+    source: carrier_email
+    reference_id: NTT-CR-2026-06-28
+    starts_at: 2026-06-29T01:00:00Z
+    ends_at:   2026-06-29T05:00:00Z
+    affected_devices: [TYO-P-01]
+    affected_links: []
+    status: scheduled
+
+  # Vendor-driven — single device firmware upgrade
+  - id: mw-004
+    source: servicenow
+    reference_id: CHG0034512
+    starts_at: 2026-06-16T22:00:00Z
+    ends_at:   2026-06-17T00:00:00Z
+    affected_devices: [PAR-PE_VPN-03]
+    affected_links: []
+    status: scheduled
+    notes: "Cisco IOS-XE firmware upgrade — PAR-PE_VPN-03"
+
+  - id: mw-005
+    source: servicenow
+    reference_id: CHG0034513
+    starts_at: 2026-06-17T22:00:00Z
+    ends_at:   2026-06-18T00:00:00Z
+    affected_devices: [FRA-PE_VPN-02]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-006
+    source: servicenow
+    reference_id: CHG0034514
+    starts_at: 2026-06-18T22:00:00Z
+    ends_at:   2026-06-19T00:00:00Z
+    affected_devices: [LON-PE_VPN-04]
+    affected_links: []
+    status: scheduled
+
+  # POP-wide — planned datacenter work (covers all roles at site)
+  - id: mw-007
+    source: servicenow
+    reference_id: CHG0034520
+    starts_at: 2026-06-22T00:00:00Z
+    ends_at:   2026-06-22T08:00:00Z
+    affected_devices: [AMS-P-01, AMS-P-02, AMS-RR-01, AMS-PE_VPN-01, AMS-PE_VPN-02, AMS-PE_VPN-03, AMS-PE_INTERNET-01]
+    affected_links: []
+    status: scheduled
+    notes: "AMS datacenter cooling upgrade — partial site offline"
+
+  - id: mw-008
+    source: carrier_email
+    reference_id: TATA-CR-2026-07-03
+    starts_at: 2026-07-04T02:00:00Z
+    ends_at:   2026-07-04T06:00:00Z
+    affected_devices: [SIN-P-01]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-009
+    source: carrier_email
+    reference_id: COGENT-CR-2026-07-05
+    starts_at: 2026-07-06T01:00:00Z
+    ends_at:   2026-07-06T05:00:00Z
+    affected_devices: [CHI-PE_VPN-01]
+    affected_links: [PAR-LON-bb-01]
+    status: scheduled
+
+  - id: mw-010
+    source: servicenow
+    reference_id: CHG0034555
+    starts_at: 2026-07-10T22:00:00Z
+    ends_at:   2026-07-11T01:00:00Z
+    affected_devices: [MAD-PE_VPN-02]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-011
+    source: servicenow
+    reference_id: CHG0034556
+    starts_at: 2026-07-12T22:00:00Z
+    ends_at:   2026-07-13T01:00:00Z
+    affected_devices: [MIL-PE_VPN-03]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-012
+    source: carrier_email
+    reference_id: SPARKLE-CR-2026-07-15
+    starts_at: 2026-07-16T02:00:00Z
+    ends_at:   2026-07-16T05:00:00Z
+    affected_devices: [MIL-PE_VPN-01]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-013
+    source: carrier_email
+    reference_id: TELXIUS-CR-2026-07-18
+    starts_at: 2026-07-19T03:00:00Z
+    ends_at:   2026-07-19T07:00:00Z
+    affected_devices: [SAO-PE_VPN-01]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-014
+    source: servicenow
+    reference_id: CHG0034601
+    starts_at: 2026-07-22T22:00:00Z
+    ends_at:   2026-07-23T01:00:00Z
+    affected_devices: [VIE-PE_VPN-02]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-015
+    source: servicenow
+    reference_id: CHG0034602
+    starts_at: 2026-07-24T22:00:00Z
+    ends_at:   2026-07-25T01:00:00Z
+    affected_devices: [BRU-PE_VPN-01]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-016
+    source: servicenow
+    reference_id: CHG0034700
+    starts_at: 2026-08-15T00:00:00Z
+    ends_at:   2026-08-15T08:00:00Z
+    affected_devices: [FRA-P-01, FRA-P-02, FRA-RR-01]
+    affected_links: []
+    status: scheduled
+    notes: "FRA backbone replacement — major"
+
+  - id: mw-017
+    source: carrier_email
+    reference_id: TELIA-CR-2026-08-20
+    starts_at: 2026-08-21T02:00:00Z
+    ends_at:   2026-08-21T06:00:00Z
+    affected_devices: [STO-PE_VPN-01]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-018
+    source: servicenow
+    reference_id: CHG0034701
+    starts_at: 2026-08-28T22:00:00Z
+    ends_at:   2026-08-29T01:00:00Z
+    affected_devices: [MUN-PE_VPN-02]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-019
+    source: carrier_email
+    reference_id: NTT-CR-2026-09-01
+    starts_at: 2026-09-02T01:00:00Z
+    ends_at:   2026-09-02T05:00:00Z
+    affected_devices: [HKG-P-01]
+    affected_links: []
+    status: scheduled
+
+  - id: mw-020
+    source: servicenow
+    reference_id: CHG0034702
+    starts_at: 2026-09-04T22:00:00Z
+    ends_at:   2026-09-05T01:00:00Z
+    affected_devices: [DXB-PE_VPN-01]
+    affected_links: []
+    status: scheduled
+
+  # Past windows for downtime exclusion testing
+  - id: mw-h-001
+    source: servicenow
+    reference_id: CHG0034000
+    starts_at: 2026-05-15T22:00:00Z
+    ends_at:   2026-05-16T01:00:00Z
+    affected_devices: [PAR-PE_VPN-02]
+    affected_links: []
+    status: completed
+
+  - id: mw-h-002
+    source: carrier_email
+    reference_id: TELIA-CR-2026-05-10
+    starts_at: 2026-05-11T02:00:00Z
+    ends_at:   2026-05-11T06:00:00Z
+    affected_devices: [LON-P-01]
+    affected_links: []
+    status: completed

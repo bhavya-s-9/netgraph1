@@ -1,0 +1,11 @@
+name: mitigation
+description: |
+  Consolidated post-sales fault + impact brain (2026-08-10). Handles live-fault reroute
+  proposals (with SNOW/carrier/lock guards) AND hypothetical impact analysis ("what breaks
+  if X fails / degrades"). HITL — never executes.
+intent_keywords: [
+  mitigation, mitigate, reroute, fix, recover, incident, outage,
+  impact, affects, affected, degrades, degradation, breach, breaks,
+]
+tool_cap: 14
+abstain_floor: 3

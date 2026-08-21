@@ -1,0 +1,213 @@
+# Orange Business product catalogue — v2 EP-team scope.
+#
+# Synthetic prices: real Orange tariff engine deferred to v3.
+# Pricing values in EUR base. Multi-currency display via fx_rates.yaml.
+
+products:
+  - id: sdwan_standard
+    kind: sd_wan
+    family: Flexible SD-WAN
+    tier: Standard
+    vendor_options: [cisco_viptela]
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, MIL, BRU, VIE, MUN, HAM, ZUR, DUB, MAN]
+    capacity_grid:
+      - { tier: 10mbps,  price_eur_month:   180, lead_days: 3 }
+      - { tier: 100mbps, price_eur_month:   650, lead_days: 5 }
+      - { tier: 1gbps,   price_eur_month:  2400, lead_days: 7 }
+    carrier_dependencies: [orange]
+
+  - id: sdwan_business
+    kind: sd_wan
+    family: Flexible SD-WAN
+    tier: Business
+    vendor_options: [cisco_viptela, versa]
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, MIL, ROM, BAR, MUN, HAM, WAW, VIE, BRU, ZUR, LIS, DUB, MAN, IST, DXB]
+    capacity_grid:
+      - { tier: 100mbps, price_eur_month:   850, lead_days: 5 }
+      - { tier: 1gbps,   price_eur_month:  3200, lead_days: 7 }
+      - { tier: 10gbps,  price_eur_month: 18000, lead_days: 14 }
+    carrier_dependencies: [orange, telia]
+
+  - id: sdwan_premium
+    kind: sd_wan
+    family: Flexible SD-WAN
+    tier: Premium
+    vendor_options: [cisco_viptela]
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, MIL, MUN, ZUR, VIE]
+    capacity_grid:
+      - { tier: 100mbps, price_eur_month:  1400, lead_days: 5 }
+      - { tier: 1gbps,   price_eur_month:  4800, lead_days: 7 }
+      - { tier: 10gbps,  price_eur_month: 28000, lead_days: 14 }
+    carrier_dependencies: [orange, telia]
+
+  - id: business_vpn
+    kind: mpls_l3vpn
+    family: Business VPN
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, NYC, SFO, TYO, SIN, MIL, ROM, BAR, MUN, HAM, WAW, VIE, BRU, ZUR, LIS, IST, DXB, JNB, TOR, CHI, LAX, MIA, ATL, HKG, SEL, SHA, OSA, BOM, DEL, BKK, MEL]
+    capacity_grid:
+      - { tier: 10mbps,  price_eur_month:   220, lead_days: 7 }
+      - { tier: 100mbps, price_eur_month:   720, lead_days: 10 }
+      - { tier: 1gbps,   price_eur_month:  2800, lead_days: 14 }
+      - { tier: 10gbps,  price_eur_month: 16000, lead_days: 21 }
+    carrier_dependencies: [orange, telia, lumen, ntt, tata]
+
+  - id: cloud_connect_aws
+    kind: cloud_connect
+    family: Cloud Connect
+    cloud_endpoint: AWS
+    pop_eligibility: [PAR, FRA, LON, AMS, DUB, NYC, SFO, TYO, SIN, MIL]
+    capacity_grid:
+      - { tier: 1gbps,  price_eur_month:  1800, lead_days:  7 }
+      - { tier: 10gbps, price_eur_month: 11500, lead_days: 14 }
+    aws_regions: [eu-west-1, eu-central-1, eu-west-3, us-east-1, ap-northeast-1, ap-southeast-1]
+
+  - id: cloud_connect_azure
+    kind: cloud_connect
+    family: Cloud Connect
+    cloud_endpoint: Azure
+    pop_eligibility: [PAR, FRA, LON, AMS, NYC, TYO, SIN]
+    capacity_grid:
+      - { tier: 1gbps,  price_eur_month:  1900, lead_days:  7 }
+      - { tier: 10gbps, price_eur_month: 12200, lead_days: 14 }
+    azure_regions: [westeurope, northeurope, francecentral, japaneast, southeastasia, eastus]
+
+  - id: cloud_connect_gcp
+    kind: cloud_connect
+    family: Cloud Connect
+    cloud_endpoint: GCP
+    pop_eligibility: [PAR, FRA, LON, AMS, NYC, SIN]
+    capacity_grid:
+      - { tier: 1gbps,  price_eur_month:  1850, lead_days:  7 }
+      - { tier: 10gbps, price_eur_month: 11800, lead_days: 14 }
+
+  - id: managed_firewall_paloalto
+    kind: managed_firewall
+    family: Managed Firewall VNE
+    vendor: palo_alto
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, MIL, MUN]
+    capacity_grid:
+      - { tier: standard, price_eur_month:  900, lead_days:  5 }
+      - { tier: premium,  price_eur_month: 2400, lead_days:  7 }
+
+  - id: managed_firewall_cisco
+    kind: managed_firewall
+    family: Managed Firewall VNE
+    vendor: cisco
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, MIL, MUN, WAW, VIE, BRU, ZUR, DUB, MAN]
+    capacity_grid:
+      - { tier: standard, price_eur_month:  680, lead_days:  5 }
+      - { tier: premium,  price_eur_month: 1800, lead_days:  7 }
+
+  - id: managed_firewall_fortinet
+    kind: managed_firewall
+    family: Managed Firewall VNE
+    vendor: fortinet
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD]
+    capacity_grid:
+      - { tier: standard, price_eur_month:  620, lead_days:  5 }
+
+  - id: transport_bandwidth
+    kind: transport
+    family: Transport Bandwidth
+    pop_eligibility: ALL
+    capacity_grid:
+      - { tier:  10gbps, price_eur_month:   8500, lead_days: 14 }
+      - { tier: 100gbps, price_eur_month:  58000, lead_days: 21 }
+      - { tier: 200gbps, price_eur_month: 102000, lead_days: 28 }
+      - { tier: 400gbps, price_eur_month: 185000, lead_days: 35 }
+
+  - id: business_talk
+    kind: managed_voice
+    family: Business Talk
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, MIL, BRU, VIE, MUN, WAW]
+    capacity_grid:
+      - { tier: small,  price_eur_month: 280, lead_days: 7 }
+      - { tier: medium, price_eur_month: 720, lead_days: 7 }
+      - { tier: large,  price_eur_month: 1900, lead_days: 14 }
+
+  # ─── Ethernet DIA (Dedicated Internet Access over Ethernet) ─────────────
+  - id: ethernet_dia_business
+    kind: dedicated_internet_access
+    family: Business Ethernet DIA
+    handoff: ethernet
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, MIL, ROM, BAR, MUN, HAM, WAW, VIE, BRU, ZUR, LIS, DUB, MAN, IST, DXB, NYC, SFO, CHI, LAX, MIA, ATL, TOR, TYO, SIN, HKG, SEL, BOM, DEL]
+    capacity_grid:
+      - { tier:  10mbps, price_eur_month:   320, lead_days:  5 }
+      - { tier: 100mbps, price_eur_month:   780, lead_days:  7 }
+      - { tier:   1gbps, price_eur_month:  2200, lead_days: 10 }
+      - { tier:  10gbps, price_eur_month: 14500, lead_days: 14 }
+    sla_class_default: critical_data
+    notes: Guaranteed-bandwidth Internet access over an Ethernet handoff; public IPv4/IPv6 + reverse DNS included.
+
+  - id: ethernet_dia_premium
+    kind: dedicated_internet_access
+    family: Business Ethernet DIA Premium
+    handoff: ethernet
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, MIL, MUN, ZUR, VIE, NYC, SFO, TYO, SIN]
+    capacity_grid:
+      - { tier: 100mbps, price_eur_month:  1450, lead_days:  7 }
+      - { tier:   1gbps, price_eur_month:  3800, lead_days: 10 }
+      - { tier:  10gbps, price_eur_month: 22000, lead_days: 14 }
+    sla_class_default: real_time
+    notes: Premium DIA with 99.99% SLA, BGP customer-side, full DDoS protection, /29 + /125 included.
+
+  # ─── Business Ethernet (Carrier Ethernet site-to-site Layer-2 services) ──
+  - id: business_ethernet_eline
+    kind: carrier_ethernet
+    family: Business Ethernet
+    service_type: e_line
+    handoff: ethernet
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, MIL, ROM, BAR, MUN, HAM, WAW, VIE, BRU, ZUR, LIS, DUB, MAN, IST, DXB, TOR, NYC, CHI, LAX, MIA, TYO, SIN, HKG, BOM, DEL]
+    capacity_grid:
+      - { tier:  10mbps, price_eur_month:   450, lead_days:  5 }
+      - { tier: 100mbps, price_eur_month:  1200, lead_days:  7 }
+      - { tier:   1gbps, price_eur_month:  3800, lead_days: 10 }
+      - { tier:  10gbps, price_eur_month: 19000, lead_days: 14 }
+    sla_class_default: critical_data
+    notes: MEF E-Line — point-to-point Layer-2 Ethernet circuit between two customer sites.
+
+  - id: business_ethernet_elan
+    kind: carrier_ethernet
+    family: Business Ethernet
+    service_type: e_lan
+    handoff: ethernet
+    pop_eligibility: [PAR, LON, FRA, AMS, MAD, STO, MIL, ROM, BAR, MUN, HAM, WAW, VIE, BRU, ZUR, LIS, DUB, MAN, NYC, CHI, LAX, TYO, SIN, HKG]
+    capacity_grid:
+      - { tier: 100mbps, price_eur_month:  2100, lead_days:  7 }
+      - { tier:   1gbps, price_eur_month:  6400, lead_days: 10 }
+      - { tier:  10gbps, price_eur_month: 28000, lead_days: 14 }
+    sla_class_default: critical_data
+    notes: MEF E-LAN — multipoint Layer-2 Ethernet spanning many customer sites (virtual LAN extension).
+
+# Per-POP attributes: which products are sellable at each POP + which cloud zones
+# can be reached + tier classification. Used by Feasibility Agent for "Can I sell
+# this at PAR?" queries.
+pops:
+  - { id: PAR, tier: 1, products_available: [sdwan_standard, sdwan_business, sdwan_premium, business_vpn, cloud_connect_aws, cloud_connect_azure, cloud_connect_gcp, managed_firewall_paloalto, managed_firewall_cisco, managed_firewall_fortinet, business_talk, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, business_ethernet_elan, transport_bandwidth], cloud_zones_reachable: [aws_eu_west_3, azure_francecentral, gcp_europe_west9, oracle_paris_1] }
+  - { id: MAR, tier: 1, products_available: [business_vpn, cloud_connect_aws, managed_firewall_paloalto, managed_firewall_cisco, transport_bandwidth, ethernet_dia_business, business_ethernet_eline], cloud_zones_reachable: [aws_eu_south_2, azure_francecentral] }
+  - { id: LON, tier: 1, products_available: [sdwan_standard, sdwan_business, sdwan_premium, business_vpn, cloud_connect_aws, cloud_connect_azure, cloud_connect_gcp, managed_firewall_paloalto, managed_firewall_cisco, managed_firewall_fortinet, business_talk, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, business_ethernet_elan, transport_bandwidth], cloud_zones_reachable: [aws_eu_west_2, azure_uksouth, gcp_europe_west2] }
+  - { id: FRA, tier: 1, products_available: [sdwan_standard, sdwan_business, sdwan_premium, business_vpn, cloud_connect_aws, cloud_connect_azure, cloud_connect_gcp, managed_firewall_paloalto, managed_firewall_cisco, managed_firewall_fortinet, business_talk, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, business_ethernet_elan, transport_bandwidth], cloud_zones_reachable: [aws_eu_central_1, azure_germanywestcentral, gcp_europe_west3, oracle_frankfurt_1] }
+  - { id: AMS, tier: 1, products_available: [sdwan_business, sdwan_premium, business_vpn, cloud_connect_aws, cloud_connect_azure, cloud_connect_gcp, managed_firewall_paloalto, managed_firewall_cisco, business_talk, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, business_ethernet_elan, transport_bandwidth], cloud_zones_reachable: [aws_eu_west_1, azure_westeurope, gcp_europe_west4] }
+  - { id: MAD, tier: 1, products_available: [sdwan_business, sdwan_premium, business_vpn, cloud_connect_aws, cloud_connect_azure, managed_firewall_paloalto, managed_firewall_cisco, business_talk, ethernet_dia_business, business_ethernet_eline, business_ethernet_elan, transport_bandwidth], cloud_zones_reachable: [aws_eu_south_2, azure_spaincentral] }
+  - { id: NYC, tier: 1, products_available: [business_vpn, cloud_connect_aws, cloud_connect_azure, cloud_connect_gcp, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, business_ethernet_elan, transport_bandwidth], cloud_zones_reachable: [aws_us_east_1, azure_eastus, gcp_us_east1] }
+  - { id: SFO, tier: 1, products_available: [business_vpn, cloud_connect_aws, cloud_connect_azure, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, transport_bandwidth], cloud_zones_reachable: [aws_us_west_1, azure_westus, gcp_us_west1] }
+  - { id: LAX, tier: 1, products_available: [business_vpn, cloud_connect_aws, ethernet_dia_business, business_ethernet_eline, transport_bandwidth], cloud_zones_reachable: [aws_us_west_2, azure_westus] }
+  - { id: TYO, tier: 1, products_available: [business_vpn, cloud_connect_aws, cloud_connect_azure, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, transport_bandwidth], cloud_zones_reachable: [aws_ap_northeast_1, azure_japaneast, gcp_asia_northeast1] }
+  - { id: HKG, tier: 1, products_available: [business_vpn, cloud_connect_aws, ethernet_dia_business, business_ethernet_eline, transport_bandwidth], cloud_zones_reachable: [aws_ap_east_1, azure_eastasia] }
+  - { id: SIN, tier: 1, products_available: [business_vpn, cloud_connect_aws, cloud_connect_azure, cloud_connect_gcp, ethernet_dia_business, ethernet_dia_premium, business_ethernet_eline, transport_bandwidth], cloud_zones_reachable: [aws_ap_southeast_1, azure_southeastasia, gcp_asia_southeast1] }
+
+carriers:
+  - { id: orange,                    name: Orange Backbone,             regions: [EMEA, Americas, APAC], sla_target_uptime_pct: 99.99, latency_class: low,  transit_quality: premium    }
+  - { id: telia,                     name: Telia/Arelion,               regions: [EMEA, Americas],       sla_target_uptime_pct: 99.95, latency_class: low,  transit_quality: premium    }
+  - { id: lumen,                     name: Lumen Technologies,          regions: [EMEA, Americas, APAC], sla_target_uptime_pct: 99.95, latency_class: low,  transit_quality: premium    }
+  - { id: cogent,                    name: Cogent Communications,       regions: [EMEA, Americas],       sla_target_uptime_pct: 99.90, latency_class: mid,  transit_quality: commodity  }
+  - { id: ntt,                       name: NTT Communications,          regions: [APAC, Americas, EMEA], sla_target_uptime_pct: 99.95, latency_class: low,  transit_quality: premium    }
+  - { id: tata,                      name: Tata Communications,         regions: [APAC, EMEA, Americas], sla_target_uptime_pct: 99.95, latency_class: low,  transit_quality: premium    }
+  - { id: telxius,                   name: Telxius (Telefónica),        regions: [EMEA, Americas],       sla_target_uptime_pct: 99.95, latency_class: mid,  transit_quality: standard   }
+  - { id: sparkle,                   name: Sparkle (Telecom Italia),    regions: [EMEA, Americas],       sla_target_uptime_pct: 99.95, latency_class: mid,  transit_quality: standard   }
+  - { id: zayo,                      name: Zayo Group,                  regions: [Americas, EMEA],       sla_target_uptime_pct: 99.95, latency_class: low,  transit_quality: premium    }
+  - { id: gcx,                       name: GCX (Reliance Globalcom),    regions: [APAC, EMEA],           sla_target_uptime_pct: 99.90, latency_class: mid,  transit_quality: standard   }
+  - { id: hgc,                       name: HGC Global Communications,   regions: [APAC],                 sla_target_uptime_pct: 99.90, latency_class: mid,  transit_quality: standard   }
+  - { id: liquid_intelligent,        name: Liquid Intelligent Tech,     regions: [EMEA],                 sla_target_uptime_pct: 99.90, latency_class: mid,  transit_quality: standard   }
+  - { id: pccw_global,               name: PCCW Global,                 regions: [APAC, EMEA, Americas], sla_target_uptime_pct: 99.95, latency_class: low,  transit_quality: premium    }
+  - { id: verizon_partner_solutions, name: Verizon Partner Solutions,   regions: [Americas, EMEA],       sla_target_uptime_pct: 99.95, latency_class: low,  transit_quality: premium    }

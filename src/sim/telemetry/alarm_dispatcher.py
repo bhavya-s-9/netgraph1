@@ -1,59 +1,47 @@
-"""Fan out scenario-engine alarms to syslog + SNMP emitters.
+"""Alarm dispatcher — fan-out fault simulations into Splunk-shaped events.
 
-Per `docs_netgraph/01-simulation_logic.md` "Telemetry on inject". Every
-alarm the scenario engine fires (primary + cascade + recovery) flows
-through this dispatcher to the per-protocol emitters. gNMI uses change-
-triggered snapshots from the registry, so it's not pushed per-alarm here.
+Phase 0: callable that turns a synthetic fault description into one or more
+Splunk events pushed to the global ring. Phase 1: the Splunk Adapter pulls
+from here directly.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
-from src.common.logging import logger
-from src.sim.scenarios.cascade_resolver import TargetEndpoint
-from src.sim.telemetry.snmp_emitter import get_snmp_emitter
-from src.sim.telemetry.syslog_emitter import get_syslog_emitter
+from src.sim.splunk_emitter import EventRing, render, ring, template_by_id
 
 
-async def dispatch_alarm(
-    *,
-    fault_id: str,
-    alarm_type: str,
-    primacy: int,    # noqa: ARG001 — kept for engine callback signature
-    endpoint: TargetEndpoint,
-) -> dict[str, Any]:
-    """Render + emit on every transport. Returns a small dict for logging."""
-    syslog = get_syslog_emitter()
-    snmp = get_snmp_emitter()
-    syslog_record = await syslog.emit_alarm(
-        device_hostname=endpoint.device,
-        alarm_type=alarm_type,
-        fault_id=fault_id,
-        target_interface=endpoint.interface,
-    )
-    trap_record = await snmp.emit_alarm(
-        device_hostname=endpoint.device,
-        alarm_type=alarm_type,
-        fault_id=fault_id,
-        target_interface=endpoint.interface,
-    )
-    result = {
-        "syslog_emitted": syslog_record is not None,
-        "snmp_emitted": trap_record is not None,
-        "device": endpoint.device,
-        "alarm_type": alarm_type,
-        "fault_id": fault_id,
-    }
-    logger.bind(process="sim").debug("alarm dispatched", **result)
-    return result
+@dataclass(frozen=True, slots=True)
+class FaultDescription:
+    fault_type: str            # template_id (e.g. BGP_NEIGHBOR_DOWN)
+    affected_device: str
+    parameters: dict[str, Any]
 
 
-def wire_engine() -> None:
-    """Install dispatch_alarm on the scenario engine's emission slot."""
-    from src.sim.scenarios.engine import get_engine
+def dispatch(fault: FaultDescription, when: datetime | None = None,
+             target_ring: EventRing | None = None) -> int:
+    """Render the fault as an event + push into the global ring. Returns 1 on success."""
+    try:
+        template = template_by_id(fault.fault_type)
+    except KeyError:
+        return 0
+    event = render(template, fault.affected_device, fault.parameters, when=when)
+    (target_ring or ring()).push(event)
+    return 1
 
-    get_engine().set_emission_callback(dispatch_alarm)
+
+def dispatch_cascade(
+    faults: list[FaultDescription], when: datetime | None = None,
+    target_ring: EventRing | None = None,
+) -> int:
+    """Fire multiple faults as a cascade. Returns count successfully dispatched."""
+    count = 0
+    for f in faults:
+        count += dispatch(f, when=when, target_ring=target_ring)
+    return count
 
 
-__all__ = ["dispatch_alarm", "wire_engine"]
+__all__ = ["FaultDescription", "dispatch", "dispatch_cascade"]

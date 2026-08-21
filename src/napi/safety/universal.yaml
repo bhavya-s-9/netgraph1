@@ -1,9 +1,0 @@
-# Universal blocked-by clauses applied to every intent.
-# Source: docs_netgraph/05-safety_constraints.md § Universal blocked-by additions
-# Merged into every constraint set at evaluation time.
-
-universal_blocked_by:
-  - device.exists == false
-  - device.unreachable_management == true
-  - confidence == "LOW"             # LOW confidence never executes
-  - operator.role == "auditor"      # auditor cannot approve

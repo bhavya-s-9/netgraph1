@@ -1,640 +1,804 @@
-"""Topology builder — sites + role policy → 3000-device fleet + ~5100 links.
+"""Topology builder — v2 critique-driven realism (round 2).
 
-Per `docs_netgraph/01-topology_algorithms.md` + `01-network_plan.md` +
-`01-topology_types.md`. The orchestrator `generate(seed, profile)` returns a
-frozen `Topology` snapshot; downstream code (Postgres mirror, Neo4j loader,
-device registry) consumes that snapshot rather than re-deriving anything.
-
-Determinism rules:
-- Site list is frozen — see `cities.py`.
-- Every random pick goes through `PRNG(seed).stream(label)` so the same seed
-  produces byte-identical Topology, verifiable via `topology_hash()`.
-- Iteration over dicts/sets is sorted by stable keys before any choice that
-  affects output ordering.
+Round-2 critique fixes:
+- LEAF↔SPINE + LEAF↔PE_VPN now wired (DC fabric devices no longer float).
+- ASBR/FW/TWAMP/DDOS edges marked control_plane / service_injection /
+  measurement so solver excludes them from data-plane shortest path.
+- Metro uplinks tagged as terrestrial fibre (not subsea cable systems).
+- Deterministic IRU per cable link (carrier assignment stable per link, not
+  random each lookup).
+- Tier-1 backbone coverage verified — fallback edge added if any Tier-1 has
+  < 2 backbone neighbours.
+- BRANCH_CE actually instantiated + local-loop wired (was function-defined
+  but never called).
+- Stable link_id on every TopoLink.
+- Subsea vs terrestrial meander factor applied to latency.
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
 import random
-from collections.abc import Iterable
-from dataclasses import dataclass
+from typing import Final
 
-from src.sim.topology.cities import (
-    FIVEG_CORE_SITES,
-    TIER1_SITES,
-    TIER2_SITES,
-    Site,
-    by_id,
-    sites_hash,
+from src.sim.topology.geo import (
+    baseline_jitter_ms,
+    haversine_km,
+    latency_ms_from_distance,
+    nearest_k,
 )
-from src.sim.topology.geo import nearest_k
-from src.sim.topology.interfaces import InterfaceAllocator
-from src.sim.topology.models import LinkType, TopoDevice, TopoLink
+from src.sim.topology.interfaces import interface_name, link_speed_for_type
+from src.sim.topology.ip_plan import IpAllocator
+from src.sim.topology.models import (
+    CableSystemId,
+    CarrierId,
+    CostBand,
+    LinkRole,
+    LinkType,
+    TopoDevice,
+    TopoLink,
+    Topology,
+    TransitQuality,
+)
 from src.sim.topology.prng import PRNG
 from src.sim.topology.roles import (
     DCFABRIC_POLICY,
-    DCFABRIC_TIER2_SLICE,
-    FIVEG_POLICY,
+    DC_POPS,
     TIER1_POLICY,
     TIER2_POLICY,
-    VENDOR_PRNG_LABEL,
-    Role,
     RoleSpec,
+    VENDOR_PRNG_LABEL,
     VendorId,
 )
-from src.sim.topology.sr_overlay import SrPolicy, synthesise as synthesise_sr_overlay
+from src.sim.topology.sites import ALL_SITES, Site, TIER1_SITES, TIER2_SITES, by_id
+from src.twin.store.cable_systems import all_cables, cables_between
 
-# Default ISIS metrics by link type, from docs_netgraph/01-topology_algorithms.md.
-DEFAULT_ISIS_METRIC: dict[LinkType, int] = {
-    "backbone": 100,
-    "metro": 50,
-    "ibgp_rr": 50,
-    "aggregation": 20,
-    "service": 20,
-    "optical": 200,
-    "5g_n3": 10,
-    "5g_n4": 10,
-    "5g_n11": 10,
-    "5g_n14": 10,
-    "5g_n22": 10,
-    "5g_nrf": 5,
-    "dcfabric": 10,
-    "sdwan_overlay": 100,
-    "fw_attach": 20,
+DEFAULT_ISIS_METRIC: Final[dict[LinkType, int]] = {
+    "backbone": 100, "metro": 50, "ibgp_rr": 50, "aggregation": 20,
+    "service": 20, "optical": 200, "dcfabric": 10, "sdwan_overlay": 100,
+    "fw_attach": 20, "local_loop": 30, "carrier_ethernet": 50,
+    "asbr_peering": 80, "twamp_probe": 1, "ddos_scrub_attach": 20,
 }
 
-# Default per-link bandwidth (Gbps) by link type.
-DEFAULT_BANDWIDTH_GBPS: dict[LinkType, float] = {
-    "backbone": 100.0,
-    "metro": 100.0,        # PE↔P
-    "ibgp_rr": 100.0,
-    "aggregation": 40.0,
-    "service": 10.0,
-    "optical": 100.0,
-    "5g_n3": 100.0,
-    "5g_n4": 100.0,
-    "5g_n11": 40.0,
-    "5g_n14": 40.0,
-    "5g_n22": 10.0,
-    "5g_nrf": 10.0,
-    "dcfabric": 40.0,
-    "sdwan_overlay": 1.0,
-    "fw_attach": 10.0,
+DEFAULT_BANDWIDTH_GBPS: Final[dict[LinkType, float]] = {
+    "backbone": 100.0, "metro": 100.0, "ibgp_rr": 100.0, "aggregation": 10.0,
+    "service": 10.0, "optical": 400.0, "dcfabric": 100.0, "sdwan_overlay": 10.0,
+    "fw_attach": 10.0, "local_loop": 1.0, "carrier_ethernet": 10.0,
+    "asbr_peering": 100.0, "twamp_probe": 1.0, "ddos_scrub_attach": 100.0,
 }
 
-# Vendor OS versions weighted toward recency (per 01-vendor_specs.md).
-VENDOR_OS_VERSIONS: dict[VendorId, tuple[tuple[str, int], ...]] = {
-    "cisco_iosxe": (
-        ("17.12.03", 40), ("17.09.05", 30), ("17.15.01", 20), ("17.06.04", 10),
-    ),
-    "cisco_iosxr": (
-        ("7.10.2", 40), ("7.8.2", 30), ("7.11.2", 20), ("7.5.4", 10),
-    ),
-    "nokia_sros": (
-        ("23.10.R1", 40), ("23.7.R2", 30), ("23.3.R3", 20), ("22.10.R4", 10),
-    ),
-    "juniper_junos": (
-        ("23.2R1", 40), ("22.4R2", 30), ("22.2R3", 20), ("21.4R3", 10),
-    ),
-    "huawei_vrp": (
-        ("V800R023C10", 40), ("V800R023C00", 30), ("V800R022C10", 20),
-        ("V800R022C00", 10),
-    ),
-    "ericsson": (
-        ("CNIS-24.3.0", 40), ("CNIS-24.1.0", 35), ("CNIS-23.4.0", 25),
-    ),
+# Map link_type → link_role. Critical for solver: only data_plane edges
+# participate in IGP shortest-path forwarding decisions.
+LINK_ROLE_BY_TYPE: Final[dict[LinkType, LinkRole]] = {
+    "backbone":          "data_plane",
+    "metro":             "data_plane",
+    "aggregation":       "data_plane",
+    "optical":           "data_plane",
+    "dcfabric":          "data_plane",
+    "sdwan_overlay":     "data_plane",
+    "local_loop":        "data_plane",
+    "carrier_ethernet":  "data_plane",
+    "service":           "data_plane",
+    "ibgp_rr":           "control_plane",  # iBGP, not ISIS
+    "asbr_peering":      "control_plane",  # iBGP
+    "ddos_scrub_attach": "control_plane",  # FlowSpec/RTBH triggered
+    "fw_attach":         "service_injection",  # redirect, not routing
+    "twamp_probe":       "measurement",
+}
+
+CARRIER_REGIONS: Final[dict[CarrierId, frozenset[str]]] = {
+    "orange":                    frozenset({"EMEA", "Americas", "APAC"}),
+    "telia":                     frozenset({"EMEA", "Americas"}),
+    "lumen":                     frozenset({"EMEA", "Americas", "APAC"}),
+    "cogent":                    frozenset({"EMEA", "Americas"}),
+    "ntt":                       frozenset({"APAC", "Americas", "EMEA"}),
+    "tata":                      frozenset({"APAC", "EMEA", "Americas"}),
+    "telxius":                   frozenset({"EMEA", "Americas"}),
+    "sparkle":                   frozenset({"EMEA", "Americas"}),
+    "zayo":                      frozenset({"Americas", "EMEA"}),
+    "gcx":                       frozenset({"APAC", "EMEA"}),
+    "hgc":                       frozenset({"APAC"}),
+    "liquid_intelligent":        frozenset({"EMEA"}),
+    "pccw_global":               frozenset({"APAC", "EMEA", "Americas"}),
+    "verizon_partner_solutions": frozenset({"Americas", "EMEA"}),
+}
+
+CARRIER_COST_BAND: Final[dict[CarrierId, CostBand]] = {
+    "orange":  "low",   "telia": "mid", "lumen": "mid", "cogent": "low",
+    "ntt": "high",      "tata": "mid", "telxius": "mid", "sparkle": "mid",
+    "zayo": "mid",      "gcx": "mid",  "hgc": "mid",  "liquid_intelligent": "high",
+    "pccw_global": "mid","verizon_partner_solutions": "mid",
+}
+
+CARRIER_TRANSIT_QUALITY: Final[dict[CarrierId, TransitQuality]] = {
+    "orange":  "premium", "telia": "premium", "lumen": "premium", "cogent": "commodity",
+    "ntt": "premium", "tata": "premium", "telxius": "standard", "sparkle": "standard",
+    "zayo": "premium", "gcx": "standard", "hgc": "standard", "liquid_intelligent": "standard",
+    "pccw_global": "premium", "verizon_partner_solutions": "premium",
+}
+
+# Terrestrial metro carrier preference per region. Subsea cables NEVER used
+# for metro / aggregation links (those are local incumbent / Orange fibre).
+METRO_TERRESTRIAL_CARRIERS: Final[dict[str, list[CarrierId]]] = {
+    "EMEA":     ["orange", "telia", "sparkle"],
+    "Americas": ["zayo", "lumen", "verizon_partner_solutions", "orange"],
+    "APAC":     ["ntt", "tata", "pccw_global", "orange"],
+}
+
+CARRIER_REGION_WEIGHTS: Final[dict[str, dict[CarrierId, int]]] = {
+    "EMEA-EMEA": {"orange": 60, "telia": 11, "sparkle": 9, "telxius": 5, "cogent": 5,
+                  "lumen": 3, "liquid_intelligent": 4, "pccw_global": 3},
+    "Americas-EMEA": {"orange": 22, "telia": 20, "lumen": 20, "telxius": 12, "sparkle": 7,
+                      "cogent": 7, "zayo": 6, "verizon_partner_solutions": 6},
+    # Telia/Arelion has no domestic-US transit-of-record presence — long-haul only.
+    "Americas-Americas": {"lumen": 31, "cogent": 21, "zayo": 14, "orange": 12, "ntt": 10,
+                          "verizon_partner_solutions": 8, "telxius": 4},
+    "APAC-EMEA": {"tata": 26, "ntt": 22, "orange": 16, "telia": 10, "lumen": 8,
+                  "pccw_global": 8, "gcx": 7, "sparkle": 3},
+    "APAC-APAC": {"ntt": 32, "tata": 22, "pccw_global": 12, "orange": 10, "lumen": 10,
+                  "telia": 6, "hgc": 5, "gcx": 3},
+    "APAC-Americas": {"ntt": 28, "lumen": 22, "tata": 16, "orange": 13, "pccw_global": 9,
+                      "telia": 7, "zayo": 5},
 }
 
 
-@dataclass(frozen=True, slots=True)
-class Topology:
-    """Immutable snapshot returned by `generate()`.
+def _region_pair_key(a: str, b: str) -> str:
+    return f"{a}-{b}" if a <= b else f"{b}-{a}"
 
-    `sr_policies` added 2026-06-01 (Decision 2 — SR + FlexAlgo IN scope).
-    Empty tuple for topologies built before the SR overlay step.
+
+def _pick_carrier(rng: random.Random, region_a: str, region_b: str) -> CarrierId:
+    weights = CARRIER_REGION_WEIGHTS.get(_region_pair_key(region_a, region_b))
+    if weights:
+        filtered = {c: w for c, w in weights.items()
+                    if region_a in CARRIER_REGIONS[c] and region_b in CARRIER_REGIONS[c]}
+        if filtered:
+            return rng.choices(list(filtered.keys()),
+                               weights=list(filtered.values()), k=1)[0]
+    candidates = [c for c, regions in CARRIER_REGIONS.items()
+                  if region_a in regions and region_b in regions]
+    return rng.choice(candidates)
+
+
+def _pick_metro_carrier(rng: random.Random, region_a: str, region_b: str) -> CarrierId:
+    """Terrestrial-only carrier for metro/aggregation links."""
+    pool = METRO_TERRESTRIAL_CARRIERS.get(region_a, ["orange"])
+    return rng.choice(pool)
+
+
+def _deterministic_iru_for_cable_link(
+    cable_id: str, pop_a: str, pop_b: str, cable_carriers: tuple[str, ...],
+) -> CarrierId:
+    """Stable IRU holder picked deterministically from cable's lit-lambda list.
+
+    Real subsea consortium structure: each member owns specific fibre pairs.
+    A given segment's IRU doesn't randomise minute-to-minute — it's contractual.
     """
-
-    seed: int
-    profile: str
-    sites_hash: str
-    devices: tuple[TopoDevice, ...]
-    links: tuple[TopoLink, ...]
-    sr_policies: tuple[SrPolicy, ...] = ()
-
-    @property
-    def device_count(self) -> int:
-        return len(self.devices)
-
-    @property
-    def link_count(self) -> int:
-        return len(self.links)
-
-    @property
-    def sr_policy_count(self) -> int:
-        return len(self.sr_policies)
-
-    def topology_hash(self) -> str:
-        payload = {
-            "sites_hash": self.sites_hash,
-            "devices": [
-                {
-                    "hostname": d.hostname,
-                    "site": d.site_id,
-                    "vendor": d.vendor,
-                    "role": d.role,
-                    "os_version": d.os_version,
-                    "tier": d.tier,
-                }
-                for d in self.devices
-            ],
-            "links": [
-                {
-                    "a": l.device_a,
-                    "b": l.device_b,
-                    "type": l.link_type,
-                    "bw": l.bandwidth_gbps,
-                    "isis": l.isis_metric,
-                    # SR/FlexAlgo + latency fields included in the hash so
-                    # the SR overlay step contributes to topology identity.
-                    "lat": l.latency_ms,
-                    "sr": l.sr_policy_id,
-                    "fa": l.flex_algo_id,
-                }
-                for l in self.links
-            ],
-            "sr_policies": [
-                {
-                    "id": p.id,
-                    "headend": p.headend,
-                    "endpoint": p.endpoint,
-                    "color": p.color,
-                    "binding_sid": p.binding_sid,
-                    "segments": list(p.segments),
-                }
-                for p in self.sr_policies
-            ],
-        }
-        blob = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+    seed_key = f"{cable_id}::{min(pop_a, pop_b)}-{max(pop_a, pop_b)}"
+    h = hashlib.sha256(seed_key.encode("utf-8")).digest()
+    idx = int.from_bytes(h[:4], "big") % len(cable_carriers)
+    return cable_carriers[idx]  # type: ignore[return-value]
 
 
-# ============================================================================
-# Step 1 — devices per site
-# ============================================================================
+def _pick_cable_for(pop_a: str, pop_b: str, rng: random.Random) -> CableSystemId | None:
+    candidates = cables_between(pop_a, pop_b)
+    if not candidates:
+        return None
+    return rng.choice(candidates).id  # type: ignore[return-value]
 
 
-def _pick_vendor(spec: RoleSpec, rng: random.Random) -> VendorId:
+def _site_hostname(site: Site, role: str, index: int) -> str:
+    return f"{site.id}-{role}-{index + 1:02d}"
+
+
+def _pick_vendor(rng: random.Random, spec: RoleSpec) -> VendorId:
     if spec.vendor_weights is None:
         return rng.choice(list(spec.vendors))
     return rng.choices(list(spec.vendors), weights=list(spec.vendor_weights), k=1)[0]
 
 
-def _pick_os_version(vendor: VendorId, rng: random.Random) -> str:
-    pairs = VENDOR_OS_VERSIONS[vendor]
-    versions = [v for v, _ in pairs]
-    weights = [w for _, w in pairs]
-    return rng.choices(versions, weights=weights, k=1)[0]
-
-
-def _stable_local_rng(seed: int, site_id: str, role: str) -> random.Random:
-    """blake2b-derived per-(site, role) RNG.
-
-    Avoids Python's built-in `hash()` because PYTHONHASHSEED randomises it
-    across processes, breaking cross-process determinism (caught during
-    ADR-0017 fleet rebalance).
-    """
-    material = f"{seed}|{site_id}|{role}".encode()
-    digest = hashlib.blake2b(material, digest_size=8).digest()
-    return random.Random(int.from_bytes(digest, "big", signed=False))
-
-
-def _build_devices_for_site(
-    seed: int,
-    site: Site,
-    policy: tuple[RoleSpec, ...],
-    prng: PRNG,
-) -> list[TopoDevice]:
-    """Apply role policy for one site → list of TopoDevice. Stable per seed."""
+def _generate_devices_for_site(
+    site: Site, site_index: int, policy: tuple[RoleSpec, ...],
+    rng: random.Random, ip: IpAllocator, device_counter_start: int,
+) -> tuple[list[TopoDevice], int]:
     devices: list[TopoDevice] = []
+    next_index = device_counter_start
     for spec in policy:
-        local_rng = _stable_local_rng(seed, site.id, spec.role)
-        count = local_rng.randint(spec.count_min, spec.count_max)
-        for i in range(1, count + 1):
-            vendor_rng = prng.stream(
-                VENDOR_PRNG_LABEL.get(spec.vendors[0], "devices.cisco_iosxe")
-            )
-            vendor = _pick_vendor(spec, vendor_rng)
-            os_version = _pick_os_version(vendor, vendor_rng)
-            hostname = f"{site.id}-{spec.role}-{i:02d}"
-            devices.append(
-                TopoDevice(
-                    hostname=hostname,
-                    site_id=site.id,
-                    region=site.region,
-                    vendor=vendor,
-                    role=spec.role,
-                    os_version=os_version,
-                    tier=str(site.tier),
-                    seq_in_site=i,
-                )
-            )
-    return devices
+        n = rng.randint(spec.count_min, spec.count_max)
+        for i in range(n):
+            vendor = _pick_vendor(rng, spec)
+            host = _site_hostname(site, spec.role, i)
+            devices.append(TopoDevice(
+                hostname=host,
+                site_id=site.id,
+                role=spec.role,
+                vendor=vendor,
+                vendor_controller=spec.vendor_controller,
+                management_role=spec.management_role,
+                mgmt_ip=ip.mgmt(site_index, i % 256),
+                mgmt_ipv6=ip.mgmt_v6(site_index, i % 256),
+                loopback_ip=ip.loopback(next_index),
+                loopback_ipv6=ip.loopback_v6(next_index),
+            ))
+            next_index += 1
+    return devices, next_index
 
 
-def _dcfabric_sites() -> tuple[Site, ...]:
-    """Sites that host DC fabric: all 8 5G core + first N Tier-2 by city order.
+def _stable_link_id(a: str, b: str, link_type: str, idx: int) -> str:
+    lo, hi = sorted([a, b])
+    return f"{lo}--{hi}--{link_type}--{idx:05d}"
 
-    Per ADR-0017 + `docs_netgraph/01-topology_types.md` "Leaf-Spine — Used
-    inside 5G core sites and metro POPs hosting VNFs".
+
+# Per-device port allocator — tracks next slot/port for each device.
+# Fixes the previous link_index % 24 collision when devices participate in
+# more than 24 links (real PEs with 30+ customer-facing CEs need multiple slots).
+_PORT_ALLOC: dict[str, int] = {}
+
+
+def reset_port_allocator() -> None:
+    _PORT_ALLOC.clear()
+
+
+def _alloc_port(hostname: str) -> tuple[int, int]:
+    """Return (slot, port) tuple, picking next free port on device.
+
+    24 ports per slot. Slot 0 fills 0-23, slot 1 fills 24-47, etc.
     """
-    return tuple(FIVEG_CORE_SITES) + tuple(TIER2_SITES[:DCFABRIC_TIER2_SLICE])
-
-
-def build_all_devices(seed: int, prng: PRNG) -> list[TopoDevice]:
-    """Build every device across all sites following role policy + ADR-0017."""
-    out: list[TopoDevice] = []
-    for site in TIER1_SITES:
-        out.extend(_build_devices_for_site(seed, site, TIER1_POLICY, prng))
-    for site in TIER2_SITES:
-        out.extend(_build_devices_for_site(seed, site, TIER2_POLICY, prng))
-    for site in FIVEG_CORE_SITES:
-        out.extend(_build_devices_for_site(seed, site, FIVEG_POLICY, prng))
-    # DC fabric overlay — LEAF + SPINE only at sites that host VNFs.
-    for site in _dcfabric_sites():
-        out.extend(_build_devices_for_site(seed, site, DCFABRIC_POLICY, prng))
-    return out
-
-
-# ============================================================================
-# Step 2 — link helpers
-# ============================================================================
-
-
-def _devices_by_site_role(
-    devices: Iterable[TopoDevice],
-) -> dict[tuple[str, Role], list[TopoDevice]]:
-    out: dict[tuple[str, Role], list[TopoDevice]] = {}
-    for d in devices:
-        out.setdefault((d.site_id, d.role), []).append(d)
-    for k in out:
-        out[k].sort(key=lambda d: d.hostname)
-    return out
+    n = _PORT_ALLOC.get(hostname, 0)
+    _PORT_ALLOC[hostname] = n + 1
+    return (n // 24, n % 24)
 
 
 def _make_link(
-    a: TopoDevice,
-    b: TopoDevice,
-    link_type: LinkType,
-    ifaces: dict[VendorId, InterfaceAllocator],
-    *,
-    rng_jitter: random.Random | None = None,
-    bandwidth_override: float | None = None,
+    dev_a: TopoDevice, dev_b: TopoDevice, ip: IpAllocator, link_index: int,
+    link_type: LinkType, latency_ms: float, jitter_ms: float,
+    carrier_id: CarrierId | None, cable_id: CableSystemId | None,
+    is_subsea: bool = False,
 ) -> TopoLink:
-    bw = bandwidth_override if bandwidth_override is not None else DEFAULT_BANDWIDTH_GBPS[link_type]
-    base_metric = DEFAULT_ISIS_METRIC[link_type]
-    if rng_jitter is not None:
-        # ±10% jitter, rounded to int.
-        jitter = rng_jitter.uniform(-0.10, 0.10)
-        metric = max(1, int(round(base_metric * (1 + jitter))))
-    else:
-        metric = base_metric
-    iface_a = ifaces[a.vendor].allocate(a.hostname, bw)
-    iface_b = ifaces[b.vendor].allocate(b.hostname, bw)
-    return TopoLink.make(
-        a=a.hostname,
-        b=b.hostname,
+    ip_a, ip_b = ip.p2p_pair(link_index)
+    ip6_a, ip6_b = ip.p2p_pair_v6(link_index)
+    speed = link_speed_for_type(link_type)
+    cost = CARRIER_COST_BAND[carrier_id] if carrier_id else "low"
+    quality = CARRIER_TRANSIT_QUALITY[carrier_id] if carrier_id else "premium"
+    link_role = LINK_ROLE_BY_TYPE[link_type]
+    slot_a, port_a = _alloc_port(dev_a.hostname)
+    slot_b, port_b = _alloc_port(dev_b.hostname)
+    return TopoLink(
+        a=dev_a.hostname,
+        b=dev_b.hostname,
+        a_interface=interface_name(dev_a.vendor, slot_a, port_a, speed=speed),
+        b_interface=interface_name(dev_b.vendor, slot_b, port_b, speed=speed),
+        a_ip=ip_a, b_ip=ip_b,
+        a_ipv6=ip6_a, b_ipv6=ip6_b,
         link_type=link_type,
-        iface_a=iface_a,
-        iface_b=iface_b,
-        bandwidth_gbps=bw,
-        isis_metric=metric,
+        link_role=link_role,
+        capacity_gbps=DEFAULT_BANDWIDTH_GBPS[link_type],
+        latency_ms=latency_ms,
+        jitter_ms=jitter_ms,
+        isis_metric=DEFAULT_ISIS_METRIC[link_type] if link_role == "data_plane" else 0,
+        link_id=_stable_link_id(dev_a.hostname, dev_b.hostname, link_type, link_index),
+        carrier_id=carrier_id,
+        cable_system_id=cable_id,
+        cost_band=cost,
+        transit_quality=quality,
     )
 
 
-# ============================================================================
-# Step 3 — backbone partial mesh (Tier 1 P↔P)
-# ============================================================================
-
-
-def _build_backbone_links(
-    devices: list[TopoDevice],
-    prng: PRNG,
-    ifaces: dict[VendorId, InterfaceAllocator],
-) -> list[TopoLink]:
-    """Tier-1 backbone mesh: K=3 nearest siblings + cross-region + random fill."""
-    by_sr = _devices_by_site_role(devices)
-    tier1_sites = list(TIER1_SITES)
-    rng = prng.stream("links.backbone")
-    metric_rng = prng.stream("igp.isis_metric")
+def _make_backbone_links_from_cables(
+    rng: random.Random, ip: IpAllocator,
+    p_devs_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    """Generate backbone links following real cable systems. Deterministic IRU."""
     links: list[TopoLink] = []
-    site_pairs: set[frozenset[str]] = set()
+    link_index = link_counter_start
+    seen_pairs: set[tuple[str, str]] = set()
 
-    # 1. Each Tier-1 site connects to its K=3 nearest siblings.
-    for site in tier1_sites:
-        neighbours = nearest_k(site.lat, site.lon, tier1_sites, k=3, exclude=site)
-        for nb in neighbours:
-            site_pairs.add(frozenset({site.id, nb.id}))
-
-    # 2. Cross-region guarantee: each Tier-1 must link to at least one site in
-    #    every other region (geographic diversity).
-    by_region: dict[str, list[Site]] = {}
-    for s in tier1_sites:
-        by_region.setdefault(s.region, []).append(s)
-    for site in tier1_sites:
-        for other_region, members in sorted(by_region.items()):
-            if other_region == site.region:
+    for cable in all_cables():
+        all_pops = list(cable.endpoints) + list(cable.intermediate_pops)
+        for i in range(len(all_pops) - 1):
+            pop_a, pop_b = all_pops[i], all_pops[i + 1]
+            pair_key = (min(pop_a, pop_b), max(pop_a, pop_b))
+            if pair_key in seen_pairs:
                 continue
-            already = any(frozenset({site.id, m.id}) in site_pairs for m in members)
-            if already:
+            seen_pairs.add(pair_key)
+            a_devs = p_devs_by_site.get(pop_a, [])
+            b_devs = p_devs_by_site.get(pop_b, [])
+            if not a_devs or not b_devs:
                 continue
-            pick = nearest_k(site.lat, site.lon, members, k=1)[0]
-            site_pairs.add(frozenset({site.id, pick.id}))
-
-    # 3. Random fill until total ≈ 1.5× site count.
-    target = int(1.5 * len(tier1_sites))
-    candidates: list[frozenset[str]] = []
-    for i, a in enumerate(tier1_sites):
-        for b in tier1_sites[i + 1 :]:
-            pair = frozenset({a.id, b.id})
-            if pair not in site_pairs:
-                candidates.append(pair)
-    rng.shuffle(candidates)
-    while len(site_pairs) < target and candidates:
-        site_pairs.add(candidates.pop())
-
-    # 4. Each site-pair = 2-3 parallel physical links (ECMP).
-    for pair in sorted(site_pairs, key=lambda p: tuple(sorted(p))):
-        a_id, b_id = sorted(pair)
-        a_router = _pick_router(by_sr.get((a_id, "P"), []), rng)
-        b_router = _pick_router(by_sr.get((b_id, "P"), []), rng)
-        if a_router is None or b_router is None:
-            continue
-        # Inter-region pairs get higher metric.
-        inter_region = by_id(a_id).region != by_id(b_id).region
-        parallel = rng.randint(2, 3)
-        for _ in range(parallel):
-            link = _make_link(
-                a_router, b_router, "backbone", ifaces, rng_jitter=metric_rng
+            dev_a = rng.choice(a_devs)
+            dev_b = rng.choice(b_devs)
+            site_a, site_b = by_id(pop_a), by_id(pop_b)
+            distance = haversine_km(site_a, site_b)
+            is_subsea = cable.id not in (
+                "terrestrial_eu_core_north", "terrestrial_eu_core_south",
+                "terrestrial_na_core", "terrestrial_apac_core",
             )
-            if inter_region:
-                # Override metric to "inter-region" baseline 500 with jitter.
-                jitter = metric_rng.uniform(-0.10, 0.10)
-                new_metric = max(1, int(round(500 * (1 + jitter))))
-                link = TopoLink(
-                    device_a=link.device_a,
-                    device_b=link.device_b,
-                    link_type=link.link_type,
-                    local_interface_a=link.local_interface_a,
-                    local_interface_b=link.local_interface_b,
-                    bandwidth_gbps=link.bandwidth_gbps,
-                    isis_metric=new_metric,
-                    ospf_cost=new_metric,
-                    metadata=link.metadata,
-                )
-            links.append(link)
-    return links
+            latency = latency_ms_from_distance(distance, hops=2, is_subsea=is_subsea)
+            jitter = baseline_jitter_ms(distance, rng)
+            carrier = _deterministic_iru_for_cable_link(
+                cable.id, pop_a, pop_b, cable.carriers,
+            )
+            links.append(_make_link(
+                dev_a, dev_b, ip, link_index, "backbone",
+                latency, jitter, carrier, cable.id, is_subsea=is_subsea,  # type: ignore[arg-type]
+            ))
+            link_index += 1
+    return links, link_index
 
 
-def _pick_router(pool: list[TopoDevice], rng: random.Random) -> TopoDevice | None:
-    if not pool:
-        return None
-    return rng.choice(pool)
+def _pick_diverse_carrier(
+    rng: random.Random, region_a: str, region_b: str, avoid: set[CarrierId],
+) -> CarrierId:
+    """Like _pick_carrier but excludes carriers already used on existing edges."""
+    weights = CARRIER_REGION_WEIGHTS.get(_region_pair_key(region_a, region_b))
+    if weights:
+        filtered = {c: w for c, w in weights.items()
+                    if c not in avoid
+                    and region_a in CARRIER_REGIONS[c] and region_b in CARRIER_REGIONS[c]}
+        if filtered:
+            return rng.choices(list(filtered.keys()),
+                               weights=list(filtered.values()), k=1)[0]
+    # Fallback: drop the diversity constraint to avoid empty pool.
+    return _pick_carrier(rng, region_a, region_b)
 
 
-# ============================================================================
-# Step 4 — RR uplinks within Tier-1 sites
-# ============================================================================
+def _ensure_tier1_backbone_coverage(
+    existing_links: list[TopoLink], rng: random.Random, ip: IpAllocator,
+    p_devs_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    """Add fallback edges so every Tier-1 has ≥2 backbone neighbours WITH carrier diversity."""
+    extra: list[TopoLink] = []
+    link_index = link_counter_start
+    devices_by_host: dict[str, TopoDevice] = {}
+    for sid, devs in p_devs_by_site.items():
+        for d in devs:
+            devices_by_host[d.hostname] = d
+    tier1_ids = {s.id for s in TIER1_SITES}
+    neighbours: dict[str, set[str]] = {sid: set() for sid in tier1_ids}
+    # Track which carriers each Tier-1 already has on backbone edges.
+    carriers_per_site: dict[str, set[CarrierId]] = {sid: set() for sid in tier1_ids}
+    for link in existing_links:
+        if link.link_type != "backbone":
+            continue
+        da, db = devices_by_host.get(link.a), devices_by_host.get(link.b)
+        if not da or not db:
+            continue
+        if da.site_id in tier1_ids and db.site_id in tier1_ids:
+            neighbours[da.site_id].add(db.site_id)
+            neighbours[db.site_id].add(da.site_id)
+        if link.carrier_id is not None:
+            if da.site_id in tier1_ids:
+                carriers_per_site[da.site_id].add(link.carrier_id)
+            if db.site_id in tier1_ids:
+                carriers_per_site[db.site_id].add(link.carrier_id)
+    for site_id, nbrs in neighbours.items():
+        if len(nbrs) >= 2:
+            continue
+        site = by_id(site_id)
+        candidates = nearest_k(site, TIER1_SITES, k=3)
+        for nb in candidates:
+            if nb.id in nbrs or nb.id == site_id:
+                continue
+            a_devs = p_devs_by_site.get(site_id, [])
+            b_devs = p_devs_by_site.get(nb.id, [])
+            if not a_devs or not b_devs:
+                continue
+            dev_a = rng.choice(a_devs)
+            dev_b = rng.choice(b_devs)
+            distance = haversine_km(site, nb)
+            latency = latency_ms_from_distance(distance, hops=2, is_subsea=False)
+            jitter = baseline_jitter_ms(distance, rng)
+            # Enforce carrier diversity vs already-used carriers at this site.
+            avoid = carriers_per_site[site_id] | carriers_per_site[nb.id]
+            carrier = _pick_diverse_carrier(rng, site.region, nb.region, avoid)
+            extra.append(_make_link(
+                dev_a, dev_b, ip, link_index, "backbone",
+                latency, jitter, carrier, cable_id=None, is_subsea=False,
+            ))
+            link_index += 1
+            nbrs.add(nb.id)
+            neighbours[nb.id].add(site_id)
+            carriers_per_site[site_id].add(carrier)
+            carriers_per_site[nb.id].add(carrier)
+            if len(nbrs) >= 2:
+                break
+    return extra, link_index
 
 
-def _build_rr_uplinks(
-    devices: list[TopoDevice],
-    ifaces: dict[VendorId, InterfaceAllocator],
-) -> list[TopoLink]:
-    """Every RR connects to every P at the same site (full-mesh ibgp_rr)."""
-    by_sr = _devices_by_site_role(devices)
+def _make_metro_links_dual_homed(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    """Dual-homed PE → 2 different P routers. Terrestrial fibre (no subsea cable)."""
     links: list[TopoLink] = []
+    link_index = link_counter_start
+    p_devs_by_site = {sid: [d for d in devs if d.role == "P"]
+                      for sid, devs in devices_by_site.items()}
+    for t2_site in TIER2_SITES:
+        nearest_t1s = nearest_k(t2_site, TIER1_SITES, k=2)
+        if len(nearest_t1s) < 2:
+            continue
+        pes_at_t2 = [d for d in devices_by_site.get(t2_site.id, [])
+                     if d.role in {"PE_VPN", "PE_INTERNET"}]
+        for pe in pes_at_t2:
+            for hub in nearest_t1s:
+                hub_ps = p_devs_by_site.get(hub.id, [])
+                if not hub_ps:
+                    continue
+                p_dev = rng.choice(hub_ps)
+                distance = haversine_km(t2_site, hub)
+                latency = latency_ms_from_distance(distance, hops=1, is_subsea=False)
+                jitter = baseline_jitter_ms(distance, rng)
+                carrier = _pick_metro_carrier(rng, t2_site.region, hub.region)
+                # Metro is TERRESTRIAL — never a subsea cable.
+                links.append(_make_link(
+                    pe, p_dev, ip, link_index, "metro",
+                    latency, jitter, carrier, cable_id=None, is_subsea=False,
+                ))
+                link_index += 1
+    return links, link_index
+
+
+def _make_ibgp_rr_mesh(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    links: list[TopoLink] = []
+    link_index = link_counter_start
+    all_rrs: list[TopoDevice] = []
     for site in TIER1_SITES:
-        rrs = by_sr.get((site.id, "RR"), [])
-        ps = by_sr.get((site.id, "P"), [])
+        devs = devices_by_site.get(site.id, [])
+        rrs = [d for d in devs if d.role == "RR"]
+        ps = [d for d in devs if d.role == "P"]
+        all_rrs.extend(rrs)
         for rr in rrs:
             for p in ps:
-                links.append(_make_link(rr, p, "ibgp_rr", ifaces))
-    return links
+                links.append(_make_link(
+                    rr, p, ip, link_index, "ibgp_rr",
+                    latency_ms=0.5, jitter_ms=0.05, carrier_id=None, cable_id=None,
+                ))
+                link_index += 1
+    for i, rr_a in enumerate(all_rrs):
+        for rr_b in all_rrs[i + 1:]:
+            if rr_a.site_id == rr_b.site_id:
+                continue
+            site_a = by_id(rr_a.site_id)
+            site_b = by_id(rr_b.site_id)
+            distance = haversine_km(site_a, site_b)
+            latency = latency_ms_from_distance(distance, hops=3, is_subsea=False)
+            links.append(_make_link(
+                rr_a, rr_b, ip, link_index, "ibgp_rr",
+                latency, baseline_jitter_ms(distance, rng),
+                carrier_id=None, cable_id=None,
+            ))
+            link_index += 1
+    return links, link_index
 
 
-# ============================================================================
-# Step 5 — metro links (Tier-2)
-# ============================================================================
-
-
-def _build_metro_links(
-    devices: list[TopoDevice],
-    prng: PRNG,
-    ifaces: dict[VendorId, InterfaceAllocator],
-) -> list[TopoLink]:
-    """Tier-2 → nearest Tier-1 dual-home, intra-site PE↔PE full mesh,
-    CE → 2 PEs, AGG_SW → 2 PEs."""
-    by_sr = _devices_by_site_role(devices)
-    rng = prng.stream("links.metro")
-    metric_rng = prng.stream("igp.isis_metric")
-    tier1_sites = list(TIER1_SITES)
+def _make_optical_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
     links: list[TopoLink] = []
-
-    for metro in TIER2_SITES:
-        # 1. Dual-home: pick 2 nearest Tier-1 backbones.
-        backbones = nearest_k(metro.lat, metro.lon, tier1_sites, k=2)
-        metro_pes = by_sr.get((metro.id, "PE"), [])
-        for backbone_site in backbones:
-            backbone_ps = by_sr.get((backbone_site.id, "P"), [])
-            for pe in metro_pes:
-                # Each PE dual-homes to 2 P routers at this backbone.
-                if not backbone_ps:
-                    continue
-                picks = rng.sample(backbone_ps, k=min(2, len(backbone_ps)))
-                for p in picks:
-                    links.append(
-                        _make_link(pe, p, "metro", ifaces, rng_jitter=metric_rng)
-                    )
-
-        # 2. Intra-site PE↔PE full mesh.
-        for i, pe_a in enumerate(metro_pes):
-            for pe_b in metro_pes[i + 1 :]:
-                links.append(
-                    _make_link(pe_a, pe_b, "metro", ifaces, rng_jitter=metric_rng)
-                )
-
-        # 3. Every CE attaches to 2 of the PEs.
-        ces = by_sr.get((metro.id, "CE"), [])
-        for ce in ces:
-            if not metro_pes:
-                continue
-            picks = rng.sample(metro_pes, k=min(2, len(metro_pes)))
-            for pe in picks:
-                links.append(_make_link(ce, pe, "metro", ifaces))
-
-        # 4. AGG_SW attaches to 2 PEs.
-        aggs = by_sr.get((metro.id, "AGG_SW"), [])
-        for agg in aggs:
-            if not metro_pes:
-                continue
-            picks = rng.sample(metro_pes, k=min(2, len(metro_pes)))
-            for pe in picks:
-                links.append(_make_link(agg, pe, "aggregation", ifaces))
-
-        # 5. FW_VNF attaches to one PE (perimeter).
-        fws = by_sr.get((metro.id, "FW_VNF"), [])
-        for fw in fws:
-            if not metro_pes:
-                continue
-            pe = rng.choice(metro_pes)
-            links.append(_make_link(fw, pe, "fw_attach", ifaces))
-
-    return links
-
-
-# ============================================================================
-# Step 6 — 5G service mesh
-# ============================================================================
-
-
-def _build_5g_mesh(
-    devices: list[TopoDevice],
-    ifaces: dict[VendorId, InterfaceAllocator],
-) -> list[TopoLink]:
-    """5G core SBA links (N3/N4/N11/Nnrf) + inter-site N14 for handover."""
-    by_sr = _devices_by_site_role(devices)
-    links: list[TopoLink] = []
-
-    for site in FIVEG_CORE_SITES:
-        amfs = by_sr.get((site.id, "AMF"), [])
-        smfs = by_sr.get((site.id, "SMF"), [])
-        upfs = by_sr.get((site.id, "UPF"), [])
-        nrfs = by_sr.get((site.id, "NRF"), [])
-        nssfs = by_sr.get((site.id, "NSSF"), [])
-        pcfs = by_sr.get((site.id, "PCF"), [])
-        ausfs = by_sr.get((site.id, "AUSF"), [])
-        udms = by_sr.get((site.id, "UDM"), [])
-        udrs = by_sr.get((site.id, "UDR"), [])
-
-        # All NFs register with every NRF (service discovery).
-        all_nfs = amfs + smfs + upfs + nssfs + pcfs + ausfs + udms + udrs
-        for nf in all_nfs:
-            for nrf in nrfs:
-                links.append(_make_link(nf, nrf, "5g_nrf", ifaces))
-
-        # AMF ↔ SMF (N11).
-        for amf in amfs:
-            for smf in smfs:
-                links.append(_make_link(amf, smf, "5g_n11", ifaces))
-
-        # SMF ↔ UPF (N4).
-        for smf in smfs:
-            for upf in upfs:
-                links.append(_make_link(smf, upf, "5g_n4", ifaces))
-
-        # UPF ↔ UPF same site (N3 internal).
-        for i, u1 in enumerate(upfs):
-            for u2 in upfs[i + 1 :]:
-                links.append(_make_link(u1, u2, "5g_n3", ifaces))
-
-        # AMF ↔ NSSF (N22).
-        for amf in amfs:
-            for nssf in nssfs:
-                links.append(_make_link(amf, nssf, "5g_n22", ifaces))
-
-    # Inter-site AMF ↔ AMF handover (N14) — connect each 5G site's AMFs to one
-    # AMF at every other 5G site, picking the lex-first AMF for determinism.
-    sites_amf: dict[str, list[TopoDevice]] = {}
-    for s in FIVEG_CORE_SITES:
-        sites_amf[s.id] = sorted(by_sr.get((s.id, "AMF"), []), key=lambda d: d.hostname)
-    site_ids = sorted(sites_amf)
-    for i, sa in enumerate(site_ids):
-        for sb in site_ids[i + 1 :]:
-            if not sites_amf[sa] or not sites_amf[sb]:
-                continue
-            links.append(_make_link(sites_amf[sa][0], sites_amf[sb][0], "5g_n14", ifaces))
-    return links
-
-
-# ============================================================================
-# Step 7 — Optical rings (within Tier-1 sites)
-# ============================================================================
-
-
-def _build_optical_rings(
-    devices: list[TopoDevice],
-    ifaces: dict[VendorId, InterfaceAllocator],
-) -> list[TopoLink]:
-    """Bidirectional ROADM ring per Tier-1 site."""
-    by_sr = _devices_by_site_role(devices)
-    links: list[TopoLink] = []
+    link_index = link_counter_start
     for site in TIER1_SITES:
-        ring = sorted(by_sr.get((site.id, "ROADM"), []), key=lambda d: d.hostname)
-        if len(ring) < 2:
-            continue
-        for i in range(len(ring)):
-            a = ring[i]
-            b = ring[(i + 1) % len(ring)]  # close the ring
-            links.append(_make_link(a, b, "optical", ifaces))
-    return links
+        neighbours = nearest_k(site, TIER1_SITES, k=3)
+        for neighbour in neighbours:
+            if site.id >= neighbour.id:
+                continue
+            roadms_a = [d for d in devices_by_site.get(site.id, [])
+                        if d.role == "OPTICAL_ROADM"]
+            roadms_b = [d for d in devices_by_site.get(neighbour.id, [])
+                        if d.role == "OPTICAL_ROADM"]
+            if not roadms_a or not roadms_b:
+                continue
+            dev_a = rng.choice(roadms_a)
+            dev_b = rng.choice(roadms_b)
+            distance = haversine_km(site, neighbour)
+            cable = _pick_cable_for(site.id, neighbour.id, rng)
+            is_subsea = cable is not None and cable not in (
+                "terrestrial_eu_core_north", "terrestrial_eu_core_south",
+                "terrestrial_na_core", "terrestrial_apac_core",
+            )
+            latency = latency_ms_from_distance(distance, hops=1, is_subsea=is_subsea) * 0.95
+            jitter = baseline_jitter_ms(distance, rng) * 0.5
+            links.append(_make_link(
+                dev_a, dev_b, ip, link_index, "optical",
+                latency, jitter, None, cable, is_subsea=is_subsea,
+            ))
+            link_index += 1
+    return links, link_index
 
 
-# ============================================================================
-# Orchestrator
-# ============================================================================
-
-
-def generate(seed: int, profile: str = "standard") -> Topology:
-    """Build the full 3000-device topology from a seed."""
-    if profile not in ("lite", "standard", "full"):
-        raise ValueError(f"unknown profile: {profile}")
-    prng = PRNG(seed)
-    devices = build_all_devices(seed, prng)
-    devices.sort(key=lambda d: d.hostname)  # canonicalise for repeat-builds
-
-    # One InterfaceAllocator per vendor — shared across link-builder steps so
-    # interface numbers don't restart per builder.
-    vendors: tuple[VendorId, ...] = (
-        "cisco_iosxe", "cisco_iosxr", "nokia_sros",
-        "juniper_junos", "huawei_vrp", "ericsson",
-    )
-    ifaces: dict[VendorId, InterfaceAllocator] = {
-        v: InterfaceAllocator(v) for v in vendors
-    }
-
+def _make_dual_homed_ce_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
     links: list[TopoLink] = []
-    links += _build_backbone_links(devices, prng, ifaces)
-    links += _build_rr_uplinks(devices, ifaces)
-    links += _build_metro_links(devices, prng, ifaces)
-    links += _build_5g_mesh(devices, ifaces)
-    links += _build_optical_rings(devices, ifaces)
+    link_index = link_counter_start
+    for site_id, devs in devices_by_site.items():
+        pe_vpns = [d for d in devs if d.role == "PE_VPN"]
+        ces = [d for d in devs if d.role == "CE"]
+        if len(pe_vpns) < 2:
+            continue
+        for ce in ces:
+            chosen_pes = rng.sample(pe_vpns, min(2, len(pe_vpns)))
+            for pe in chosen_pes:
+                links.append(_make_link(
+                    ce, pe, ip, link_index, "aggregation",
+                    latency_ms=0.1, jitter_ms=0.02, carrier_id=None, cable_id=None,
+                ))
+                link_index += 1
+    return links, link_index
 
-    # Canonical link ordering for stable topology hash.
-    links.sort(
-        key=lambda l: (
-            l.device_a,
-            l.device_b,
-            l.link_type,
-            l.local_interface_a,
-            l.local_interface_b,
+
+def _make_pe_to_local_p_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    """PE_VPN / PE_INTERNET ↔ 2 local P routers in the SAME site.
+
+    Without this, PEs at Tier-1 are floating with no path onto the backbone.
+    Tier-2 PEs already get metro uplinks to remote Tier-1 P routers; this is
+    the intra-site sibling for Tier-1 PEs.
+    """
+    links: list[TopoLink] = []
+    link_index = link_counter_start
+    for site_id, devs in devices_by_site.items():
+        pes = [d for d in devs if d.role in {"PE_VPN", "PE_INTERNET"}]
+        ps = [d for d in devs if d.role == "P"]
+        if not pes or not ps:
+            continue
+        for pe in pes:
+            chosen = rng.sample(ps, min(2, len(ps)))
+            for p in chosen:
+                links.append(_make_link(
+                    pe, p, ip, link_index, "metro",
+                    latency_ms=0.1, jitter_ms=0.02, carrier_id=None, cable_id=None,
+                ))
+                link_index += 1
+    return links, link_index
+
+
+def _make_dcfabric_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    """LEAF↔SPINE full mesh per DC + LEAF↔PE_VPN uplinks."""
+    links: list[TopoLink] = []
+    link_index = link_counter_start
+    for site_id, devs in devices_by_site.items():
+        if site_id not in DC_POPS:
+            continue
+        leaves = [d for d in devs if d.role == "LEAF"]
+        spines = [d for d in devs if d.role == "SPINE"]
+        pe_vpns = [d for d in devs if d.role == "PE_VPN"]
+        # LEAF ↔ SPINE full mesh
+        for leaf in leaves:
+            for spine in spines:
+                links.append(_make_link(
+                    leaf, spine, ip, link_index, "dcfabric",
+                    latency_ms=0.05, jitter_ms=0.01, carrier_id=None, cable_id=None,
+                ))
+                link_index += 1
+        # LEAF ↔ PE_VPN uplinks (each leaf to 2 different PEs if available)
+        if pe_vpns:
+            for leaf in leaves:
+                chosen = rng.sample(pe_vpns, min(2, len(pe_vpns)))
+                for pe in chosen:
+                    links.append(_make_link(
+                        leaf, pe, ip, link_index, "aggregation",
+                        latency_ms=0.1, jitter_ms=0.02, carrier_id=None, cable_id=None,
+                    ))
+                    link_index += 1
+    return links, link_index
+
+
+def _make_fw_attach_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    links: list[TopoLink] = []
+    link_index = link_counter_start
+    for site_id, devs in devices_by_site.items():
+        fws = [d for d in devs if d.role == "FW_VNF"]
+        pe_vpns = [d for d in devs if d.role == "PE_VPN"]
+        if not fws or not pe_vpns:
+            continue
+        for fw in fws:
+            pe = rng.choice(pe_vpns)
+            links.append(_make_link(
+                fw, pe, ip, link_index, "fw_attach",
+                latency_ms=0.1, jitter_ms=0.02, carrier_id=None, cable_id=None,
+            ))
+            link_index += 1
+    return links, link_index
+
+
+def _make_asbr_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    links: list[TopoLink] = []
+    link_index = link_counter_start
+    for site_id, devs in devices_by_site.items():
+        asbrs = [d for d in devs if d.role == "ASBR"]
+        ps = [d for d in devs if d.role == "P"]
+        scrubs = [d for d in devs if d.role == "DDOS_SCRUB"]
+        for asbr in asbrs:
+            for p in ps:
+                links.append(_make_link(
+                    asbr, p, ip, link_index, "asbr_peering",
+                    latency_ms=0.2, jitter_ms=0.02, carrier_id=None, cable_id=None,
+                ))
+                link_index += 1
+            for scrub in scrubs:
+                links.append(_make_link(
+                    asbr, scrub, ip, link_index, "ddos_scrub_attach",
+                    latency_ms=0.1, jitter_ms=0.02, carrier_id=None, cable_id=None,
+                ))
+                link_index += 1
+    return links, link_index
+
+
+def _make_twamp_probe_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    """TWAMP probes — measurement layer, not IGP routing.
+
+    Each probe gets one local attachment + 2 cross-site probe targets so
+    end-to-end SLA can be measured across sites (not just local-PE-health).
+    All edges are link_role=measurement — solver excludes from data-plane.
+    """
+    links: list[TopoLink] = []
+    link_index = link_counter_start
+    all_probes: list[TopoDevice] = []
+    site_targets: dict[str, list[TopoDevice]] = {}
+    for site_id, devs in devices_by_site.items():
+        site_targets[site_id] = [d for d in devs if d.role in {"PE_VPN", "P", "PE_INTERNET"}]
+        all_probes.extend(d for d in devs if d.role == "TWAMP_PROBE")
+    for probe in all_probes:
+        local_targets = site_targets.get(probe.site_id, [])
+        if local_targets:
+            local_target = rng.choice(local_targets)
+            links.append(_make_link(
+                probe, local_target, ip, link_index, "twamp_probe",
+                latency_ms=0.1, jitter_ms=0.01, carrier_id=None, cable_id=None,
+            ))
+            link_index += 1
+        # Cross-site probing: pick 2 remote sites' targets.
+        other_sites = [s for s, t in site_targets.items() if s != probe.site_id and t]
+        if other_sites:
+            sample_size = min(2, len(other_sites))
+            for remote_site in rng.sample(other_sites, sample_size):
+                remote_target = rng.choice(site_targets[remote_site])
+                links.append(_make_link(
+                    probe, remote_target, ip, link_index, "twamp_probe",
+                    latency_ms=0.5, jitter_ms=0.05, carrier_id=None, cable_id=None,
+                ))
+                link_index += 1
+    return links, link_index
+
+
+def _make_sdwan_overlay_links(
+    rng: random.Random, ip: IpAllocator,
+    devices_by_site: dict[str, list[TopoDevice]],
+    link_counter_start: int,
+) -> tuple[list[TopoLink], int]:
+    links: list[TopoLink] = []
+    link_index = link_counter_start
+    for site_id, devs in devices_by_site.items():
+        hubs = [d for d in devs if d.role == "SDWAN_HUB"]
+        pe_internet = [d for d in devs if d.role == "PE_INTERNET"]
+        if not hubs or not pe_internet:
+            continue
+        for hub in hubs:
+            pe = rng.choice(pe_internet)
+            links.append(_make_link(
+                hub, pe, ip, link_index, "sdwan_overlay",
+                latency_ms=0.2, jitter_ms=0.02, carrier_id=None, cable_id=None,
+            ))
+            link_index += 1
+    return links, link_index
+
+
+def make_branch_ce_link(
+    branch_dev: TopoDevice, pe: TopoDevice, ip: IpAllocator, link_index: int,
+) -> TopoLink:
+    """Public helper for BSS layer to wire BRANCH_CE → PE_VPN as a local_loop edge."""
+    return _make_link(
+        branch_dev, pe, ip, link_index, "local_loop",
+        latency_ms=2.5, jitter_ms=0.3, carrier_id=None, cable_id=None,
+    )
+
+
+def generate(seed: int) -> Topology:
+    """Top-level entry: returns a frozen Topology for the given seed."""
+    reset_port_allocator()  # determinism across repeated calls
+    rng_master = PRNG(seed)
+    rng_topology = rng_master.stream("topology")
+    rng_links = rng_master.stream("links")
+    ip = IpAllocator()
+
+    devices: list[TopoDevice] = []
+    devices_by_site: dict[str, list[TopoDevice]] = {}
+    device_counter = 0
+    site_index = 0
+
+    for site in ALL_SITES:
+        policy = TIER1_POLICY if site.tier == 1 else TIER2_POLICY
+        if site.tier == 2 and site.id in DC_POPS:
+            policy = policy + DCFABRIC_POLICY
+        site_devs, device_counter = _generate_devices_for_site(
+            site, site_index, policy, rng_topology, ip, device_counter,
         )
+        devices.extend(site_devs)
+        devices_by_site[site.id] = site_devs
+        site_index += 1
+
+    p_by_site = {sid: [d for d in devs if d.role == "P"]
+                 for sid, devs in devices_by_site.items()}
+
+    link_counter = 0
+    bb_links, link_counter = _make_backbone_links_from_cables(
+        rng_links, ip, p_by_site, link_counter)
+    fallback_links, link_counter = _ensure_tier1_backbone_coverage(
+        bb_links, rng_links, ip, p_by_site, link_counter)
+    metro_links, link_counter = _make_metro_links_dual_homed(
+        rng_links, ip, devices_by_site, link_counter)
+    intrasite_pe_p_links, link_counter = _make_pe_to_local_p_links(
+        rng_links, ip, devices_by_site, link_counter)
+    ibgp_links, link_counter = _make_ibgp_rr_mesh(
+        rng_links, ip, devices_by_site, link_counter)
+    optical_links, link_counter = _make_optical_links(
+        rng_links, ip, devices_by_site, link_counter)
+    agg_links, link_counter = _make_dual_homed_ce_links(
+        rng_links, ip, devices_by_site, link_counter)
+    dcfabric_links, link_counter = _make_dcfabric_links(
+        rng_links, ip, devices_by_site, link_counter)
+    fw_links, link_counter = _make_fw_attach_links(
+        rng_links, ip, devices_by_site, link_counter)
+    asbr_links, link_counter = _make_asbr_links(
+        rng_links, ip, devices_by_site, link_counter)
+    probe_links, link_counter = _make_twamp_probe_links(
+        rng_links, ip, devices_by_site, link_counter)
+    overlay_links, link_counter = _make_sdwan_overlay_links(
+        rng_links, ip, devices_by_site, link_counter)
+
+    all_links = (
+        bb_links + fallback_links + metro_links + intrasite_pe_p_links
+        + ibgp_links + optical_links + agg_links + dcfabric_links + fw_links
+        + asbr_links + probe_links + overlay_links
     )
-
-    # SR/FlexAlgo + per-link latency overlay (Decision 2, 2026-06-01).
-    # Post-processes the link list to populate latency_ms + flex_algo_id +
-    # sr_policy_id on a deterministic subset of inter-region backbone links.
-    links, sr_policies = synthesise_sr_overlay(devices, links, prng)
-
     return Topology(
-        seed=seed,
-        profile=profile,
-        sites_hash=sites_hash(),
         devices=tuple(devices),
-        links=tuple(links),
-        sr_policies=tuple(sr_policies),
+        links=tuple(all_links),
+        seed=seed,
     )
 
 
-__all__ = ["DEFAULT_BANDWIDTH_GBPS", "DEFAULT_ISIS_METRIC", "Topology", "generate"]
+__all__ = [
+    "CARRIER_COST_BAND",
+    "CARRIER_REGIONS",
+    "CARRIER_REGION_WEIGHTS",
+    "CARRIER_TRANSIT_QUALITY",
+    "DEFAULT_BANDWIDTH_GBPS",
+    "DEFAULT_ISIS_METRIC",
+    "LINK_ROLE_BY_TYPE",
+    "METRO_TERRESTRIAL_CARRIERS",
+    "_region_pair_key",
+    "generate",
+    "make_branch_ce_link",
+    "reset_port_allocator",
+]

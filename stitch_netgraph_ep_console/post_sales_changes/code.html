@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Netgraph EP Console - Changes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#eeeeee",
+                        "primary-fixed": "#ffdbc9",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#f9f9f9",
+                        "surface-variant": "#e2e2e2",
+                        "on-error-container": "#93000a",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#004b73",
+                        "on-secondary-container": "#58646d",
+                        "inverse-on-surface": "#f1f1f1",
+                        "secondary": "#546069",
+                        "tertiary-fixed-dim": "#93ccff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed-variant": "#3c4851",
+                        "surface-dim": "#dadada",
+                        "on-tertiary-container": "#003a5b",
+                        "secondary-fixed": "#d8e4ef",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f9f9f9",
+                        "on-surface-variant": "#584235",
+                        "on-secondary-fixed": "#111d25",
+                        "inverse-surface": "#2f3131",
+                        "secondary-fixed-dim": "#bcc8d3",
+                        "on-surface": "#1a1c1c",
+                        "primary-container": "#ff7900",
+                        "error": "#ba1a1a",
+                        "on-primary-fixed": "#321200",
+                        "outline-variant": "#e0c0af",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-tertiary-fixed": "#001d31",
+                        "surface-tint": "#9a4600",
+                        "surface": "#f9f9f9",
+                        "tertiary-fixed": "#cce5ff",
+                        "outline": "#8c7263",
+                        "secondary-container": "#d5e1ec",
+                        "on-primary-fixed-variant": "#753400",
+                        "on-primary-container": "#5c2700",
+                        "surface-container-low": "#f3f3f3",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e8e8e8",
+                        "tertiary-container": "#00a8fc",
+                        "inverse-primary": "#ffb68c",
+                        "primary-fixed-dim": "#ffb68c",
+                        "primary": "#9a4600",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#006398",
+                        "on-background": "#1a1c1c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-default": "12px",
+                        "cell-padding-x": "12px",
+                        "container-margin": "24px",
+                        "stack-compact": "4px",
+                        "gutter": "16px",
+                        "cell-padding-y": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "mono-data": ["monospace"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500"}],
+                        "mono-data": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Custom scrollbar for high density data views */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--tw-colors-surface-variant);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--tw-colors-secondary);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col font-body-md text-body-md overflow-hidden">
+<!-- Global TopNavBar -->
+<header class="bg-inverse-surface border-b border-outline-variant shadow-sm w-full top-0 sticky z-50">
+<div class="flex justify-between items-center w-full px-container-margin h-16 transition-all duration-200 ease-in-out">
+<div class="flex items-center gap-8">
+<div class="text-headline-md font-headline-md font-extrabold text-primary">Netgraph EP Console</div>
+<nav class="hidden md:flex items-center h-full gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded" href="#">Pre-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded" href="#">What-If + Planning</a>
+<a class="text-primary border-b-2 border-primary pb-1 h-16 flex items-center mt-[2px] font-medium" href="#">Post-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded" href="#">Trust</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded" href="#">Health</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-variant/10">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-variant/10">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-md text-label-md overflow-hidden border border-outline-variant">
+                    OP
+                </div>
+</div>
+</div>
+</header>
+<!-- Sub TopNavBar -->
+<nav class="bg-surface border-b border-outline-variant w-full z-40">
+<div class="flex items-center gap-stack-default w-full px-container-margin h-12 transition-opacity duration-150">
+<a class="text-secondary hover:text-primary text-label-md font-label-md hover:text-primary-container px-2 py-1 rounded" href="#">Dashboard</a>
+<a class="text-secondary hover:text-primary text-label-md font-label-md hover:text-primary-container px-2 py-1 rounded" href="#">Chat</a>
+<a class="text-secondary hover:text-primary text-label-md font-label-md hover:text-primary-container px-2 py-1 rounded" href="#">Topology</a>
+<a class="text-primary border-b-2 border-primary font-semibold text-label-md font-label-md h-12 flex items-center mt-[2px]" href="#">Changes</a>
+</div>
+</nav>
+<!-- Main Workspace Area -->
+<main class="flex-1 flex flex-col p-container-margin gap-gutter overflow-hidden h-[calc(100vh-112px)]">
+<!-- Page Header -->
+<div class="flex-none flex flex-col gap-stack-compact">
+<h1 class="text-headline-lg font-headline-lg">Changes (NAPI-Write)</h1>
+<p class="text-body-sm font-body-sm text-secondary">Operational execution and audit history.</p>
+</div>
+<!-- Two Column Layout -->
+<div class="flex-1 flex gap-gutter min-h-0">
+<!-- Left Rail: Push List -->
+<aside class="w-[420px] flex-none flex flex-col bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);">
+<div class="bg-surface-container-low px-4 py-3 border-b border-outline-variant flex justify-between items-center">
+<h2 class="text-label-md font-label-md text-secondary">Recent Pushes</h2>
+<button class="text-primary hover:bg-primary/10 rounded p-1 transition-colors">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-2 flex flex-col gap-2">
+<!-- Selected Card -->
+<div class="bg-surface-bright border border-primary rounded-lg p-3 cursor-pointer relative" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l-lg"></div>
+<div class="flex justify-between items-start mb-2 pl-2">
+<span class="text-mono-data font-mono-data text-primary font-semibold">PUSH-9821-X</span>
+<span class="bg-tertiary/12 text-tertiary px-2 py-0.5 rounded-full text-label-sm font-label-sm border border-tertiary/20">Succeeded</span>
+</div>
+<div class="text-body-md font-body-md mb-1 pl-2 text-on-surface">BGP Route Map Update - EMEA Edge</div>
+<div class="flex justify-between items-center pl-2">
+<span class="text-body-sm font-body-sm text-secondary">Operator: J. Doe</span>
+<span class="text-label-sm font-label-sm text-secondary">10:42 AM</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-surface-variant rounded-lg p-3 cursor-pointer hover:border-outline-variant transition-colors">
+<div class="flex justify-between items-start mb-2">
+<span class="text-mono-data font-mono-data text-secondary">PUSH-9820-A</span>
+<span class="bg-error/12 text-error px-2 py-0.5 rounded-full text-label-sm font-label-sm border border-error/20">Failed</span>
+</div>
+<div class="text-body-md font-body-md mb-1 text-on-surface">VLAN Provisioning Switch-Rack-04</div>
+<div class="flex justify-between items-center">
+<span class="text-body-sm font-body-sm text-secondary">Auto-System</span>
+<span class="text-label-sm font-label-sm text-secondary">09:15 AM</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest border border-surface-variant rounded-lg p-3 cursor-pointer hover:border-outline-variant transition-colors">
+<div class="flex justify-between items-start mb-2">
+<span class="text-mono-data font-mono-data text-secondary">PUSH-9819-B</span>
+<span class="bg-primary/12 text-primary px-2 py-0.5 rounded-full text-label-sm font-label-sm border border-primary/20">In Progress</span>
+</div>
+<div class="text-body-md font-body-md mb-1 text-on-surface">Firewall Policy Sync - Core West</div>
+<div class="flex justify-between items-center">
+<span class="text-body-sm font-body-sm text-secondary">Operator: M. Smith</span>
+<span class="text-label-sm font-label-sm text-secondary">08:30 AM</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest border border-surface-variant rounded-lg p-3 cursor-pointer hover:border-outline-variant transition-colors opacity-75">
+<div class="flex justify-between items-start mb-2">
+<span class="text-mono-data font-mono-data text-secondary">PUSH-9818-X</span>
+<span class="bg-secondary/12 text-secondary px-2 py-0.5 rounded-full text-label-sm font-label-sm border border-secondary/20">Rolled Back</span>
+</div>
+<div class="text-body-md font-body-md mb-1 text-on-surface">ACL Modifications - DMZ Zone 1</div>
+<div class="flex justify-between items-center">
+<span class="text-body-sm font-body-sm text-secondary">Operator: S. Lee</span>
+<span class="text-label-sm font-label-sm text-secondary">Yesterday</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Right Pane: Details Canvas -->
+<section class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-y-auto" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);">
+<!-- Detail Header -->
+<div class="border-b border-outline-variant p-6 bg-surface-bright sticky top-0 z-10">
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-3 mb-1">
+<h2 class="text-headline-md font-headline-md text-mono-data">PUSH-9821-X</h2>
+<span class="bg-tertiary/12 text-tertiary px-2 py-0.5 rounded-full text-label-sm font-label-sm border border-tertiary/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Succeeded
+                                </span>
+</div>
+<p class="text-body-md font-body-md text-secondary">BGP Route Map Update - EMEA Edge</p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded text-label-md font-label-md text-on-surface hover:bg-surface-container transition-colors">View Config Diff</button>
+<button class="px-4 py-2 bg-primary text-on-primary rounded text-label-md font-label-md hover:bg-primary-container transition-colors">Execute Rollback</button>
+</div>
+</div>
+</div>
+<div class="p-6 flex flex-col gap-8">
+<!-- 2. Meta -->
+<div class="grid grid-cols-4 gap-4">
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-secondary">Intent ID</span>
+<span class="text-mono-data font-mono-data">INT-202310-44</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-secondary">Operator</span>
+<span class="text-body-sm font-body-sm">Jane Doe (jd192)</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-secondary">Started At</span>
+<span class="text-mono-data font-mono-data text-secondary">2023-10-27 10:41:12 UTC</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-secondary">Duration</span>
+<span class="text-mono-data font-mono-data text-secondary">00:01:45</span>
+</div>
+</div>
+<!-- 3. Safety Gates Table -->
+<div>
+<h3 class="text-label-md font-label-md text-on-surface mb-3 border-b border-outline-variant pb-2">Safety Gates</h3>
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-secondary border-b border-outline-variant">
+<th class="px-cell-padding-x py-cell-padding-y text-label-sm font-label-sm font-medium w-1/3">Gate</th>
+<th class="px-cell-padding-x py-cell-padding-y text-label-sm font-label-sm font-medium w-1/3">Result</th>
+<th class="px-cell-padding-x py-cell-padding-y text-label-sm font-label-sm font-medium w-1/3">Details</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm">
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="px-cell-padding-x py-cell-padding-y flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">rule</span> Syntax Pre-check
+                                    </td>
+<td class="px-cell-padding-x py-cell-padding-y">
+<span class="bg-tertiary/12 text-tertiary px-2 py-0.5 rounded text-label-sm font-label-sm">Passed</span>
+</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">Compiled against NAPALM v3.4</td>
+</tr>
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="px-cell-padding-x py-cell-padding-y flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">account_tree</span> Topology Verification
+                                    </td>
+<td class="px-cell-padding-x py-cell-padding-y">
+<span class="bg-tertiary/12 text-tertiary px-2 py-0.5 rounded text-label-sm font-label-sm">Passed</span>
+</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">No isolation detected in What-If model</td>
+</tr>
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="px-cell-padding-x py-cell-padding-y flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">speed</span> Capacity Check
+                                    </td>
+<td class="px-cell-padding-x py-cell-padding-y">
+<span class="bg-tertiary/12 text-tertiary px-2 py-0.5 rounded text-label-sm font-label-sm">Passed</span>
+</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">TCAM utilization forecasted &lt; 65%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- 4. Snapshots & 6. Verification (Side-by-side) -->
+<div class="grid grid-cols-2 gap-6">
+<div class="border border-outline-variant rounded-lg p-4 bg-surface-bright">
+<h3 class="text-label-md font-label-md text-on-surface mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">camera</span> System Snapshots
+                            </h3>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-secondary">Pre-Push Freeze:</span>
+<span class="text-mono-data font-mono-data">FP-9821-PRE (14 nodes)</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-secondary">Post-Push State:</span>
+<span class="text-mono-data font-mono-data">FP-9821-PST (14 nodes)</span>
+</div>
+</div>
+</div>
+<div class="border border-outline-variant rounded-lg p-4 bg-surface-bright">
+<h3 class="text-label-md font-label-md text-on-surface mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">network_ping</span> Probe Verification
+                            </h3>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-secondary">BGP Session State:</span>
+<span class="text-tertiary flex items-center gap-1 font-medium"><span class="w-2 h-2 rounded-full bg-tertiary"></span> Established</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-secondary">Route Advertisement:</span>
+<span class="text-tertiary flex items-center gap-1 font-medium"><span class="w-2 h-2 rounded-full bg-tertiary"></span> Verified (214 prefixes)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Device Results Table -->
+<div>
+<h3 class="text-label-md font-label-md text-on-surface mb-3 border-b border-outline-variant pb-2">Device Execution Results</h3>
+<div class="border border-outline-variant rounded-lg overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-secondary border-b border-outline-variant">
+<th class="px-cell-padding-x py-cell-padding-y text-label-sm font-label-sm font-medium">Hostname</th>
+<th class="px-cell-padding-x py-cell-padding-y text-label-sm font-label-sm font-medium">Vendor/OS</th>
+<th class="px-cell-padding-x py-cell-padding-y text-label-sm font-label-sm font-medium">Lines Applied</th>
+<th class="px-cell-padding-x py-cell-padding-y text-label-sm font-label-sm font-medium text-right">Result</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm">
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="px-cell-padding-x py-cell-padding-y font-mono-data text-mono-data">rt-edge-par-01</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">Cisco IOS-XR</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">+12 / -2</td>
+<td class="px-cell-padding-x py-cell-padding-y text-right">
+<span class="text-tertiary font-medium">OK</span>
+</td>
+</tr>
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="px-cell-padding-x py-cell-padding-y font-mono-data text-mono-data">rt-edge-lon-02</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">Juniper Junos</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">+18 / -0</td>
+<td class="px-cell-padding-x py-cell-padding-y text-right">
+<span class="text-tertiary font-medium">OK</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="px-cell-padding-x py-cell-padding-y font-mono-data text-mono-data">rt-edge-fra-01</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">Arista EOS</td>
+<td class="px-cell-padding-x py-cell-padding-y text-secondary">+5 / -5</td>
+<td class="px-cell-padding-x py-cell-padding-y text-right">
+<span class="text-tertiary font-medium">OK</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- 7. Rollback Section -->
+<div class="mt-4 flex items-center justify-between border-t border-outline-variant pt-6">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">history</span>
+<div>
+<h4 class="text-label-md font-label-md text-on-surface">Rollback Configuration</h4>
+<p class="text-body-sm font-body-sm text-secondary">A reversal intent has been pre-compiled and is available if needed.</p>
+</div>
+</div>
+<a class="text-primary hover:text-primary-container text-label-md font-label-md font-medium flex items-center gap-1" href="#">
+                            View Reversal Intent <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

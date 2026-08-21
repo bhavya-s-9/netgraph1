@@ -1,129 +1,110 @@
-// Chat-bubble markdown renderer. Per netoai_parity_gaps.md E6:
-// tables, collapsible sections, Final Verdict highlight. Reuses the
-// MarkdownResponse renderer used by Diagnostics so the surface stays
-// visually consistent across tabs.
-//
-// Final Verdict: any `## Final Verdict` (case-insensitive) heading
-// splits off the closing section, which we pin to the bottom of the
-// bubble with an accent border. The rest of the content stays as
-// rendered Markdown; H2/H3 sections become collapsible <details>
-// blocks (default-open) without needing rehype-raw.
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { useNavigate } from 'react-router-dom';
 
-import { useMemo, useState } from "react";
+import { classifyToken, categoryPrompt } from '../entity/linkify';
+import { useOpenEntity } from '../entity/EntityContext';
 
-import MarkdownResponse from "../shared/MarkdownResponse";
-
-export interface MarkdownBubbleProps {
-  role: "user" | "assistant";
-  content: string;
+interface Props {
+  markdown: string;
+  role?: 'user' | 'agent';
   streaming?: boolean;
 }
 
-interface SplitContent {
-  body: string;
-  verdict: string | null;
+// Small OSS models occasionally emit LaTeX math where they want a symbol
+// (e.g. `$\rightarrow$` instead of `→`). ReactMarkdown doesn't parse LaTeX
+// so we see the raw macro. Strip a curated list of common ones before
+// render. Cheap defensive layer; no downside to running always.
+const LATEX_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/\$\s*\\rightarrow\s*\$/g, '→'],
+  [/\$\s*\\leftarrow\s*\$/g, '←'],
+  [/\$\s*\\Rightarrow\s*\$/g, '⇒'],
+  [/\$\s*\\Leftarrow\s*\$/g, '⇐'],
+  [/\$\s*\\leftrightarrow\s*\$/g, '↔'],
+  [/\$\s*\\to\s*\$/g, '→'],
+  [/\$\s*\\uparrow\s*\$/g, '↑'],
+  [/\$\s*\\downarrow\s*\$/g, '↓'],
+  [/\$\s*\\pm\s*\$/g, '±'],
+  [/\$\s*\\approx\s*\$/g, '≈'],
+  [/\$\s*\\geq\s*\$/g, '≥'],
+  [/\$\s*\\leq\s*\$/g, '≤'],
+  [/\$\s*\\neq\s*\$/g, '≠'],
+  [/\$\s*\\times\s*\$/g, '×'],
+  // Bare backslash forms (without the $ delimiters) show up too.
+  [/\\rightarrow\b/g, '→'],
+  [/\\leftarrow\b/g, '←'],
+  [/\\leftrightarrow\b/g, '↔'],
+  [/\\Rightarrow\b/g, '⇒'],
+  [/\\to\b/g, '→'],
+];
+
+function stripLatexMath(md: string): string {
+  if (!md) return md;
+  let out = md;
+  for (const [re, repl] of LATEX_REPLACEMENTS) out = out.replace(re, repl);
+  return out;
 }
 
-function splitFinalVerdict(content: string): SplitContent {
-  // Tolerate any heading level + case + optional trailing punctuation.
-  const re = /^(#{1,6})\s*Final\s+Verdict\s*:?\s*$/im;
-  const match = re.exec(content);
-  if (!match) return { body: content, verdict: null };
-  const idx = match.index;
-  const after = content.slice(idx + match[0].length).trim();
-  return { body: content.slice(0, idx).trimEnd(), verdict: after };
-}
-
-interface Section {
-  heading: string;        // includes leading `## ` or `### `
-  body: string;
-  collapsible: boolean;
-}
-
-// Split body into a leading preface plus H2/H3 sections so each can
-// become a <details>. H2 collapsibles only — H3s stay inline because
-// they typically nest under an H2 (per D7 template).
-function splitH2Sections(body: string): { preface: string; sections: Section[] } {
-  const lines = body.split("\n");
-  const sections: Section[] = [];
-  let preface: string[] = [];
-  let current: Section | null = null;
-
-  for (const line of lines) {
-    const h2 = /^##\s+(.*)$/.exec(line);
-    if (h2) {
-      if (current) sections.push(current);
-      current = { heading: h2[1].trim(), body: "", collapsible: true };
-      continue;
-    }
-    if (current) {
-      current.body += (current.body ? "\n" : "") + line;
-    } else {
-      preface.push(line);
-    }
-  }
-  if (current) sections.push(current);
-  return { preface: preface.join("\n").trim(), sections };
-}
-
-function CollapsibleSection({ section }: { section: Section }) {
-  const [open, setOpen] = useState(true);
+// Render an agent's structured Markdown response. Backticked strings that
+// look like known entity IDs (cust-*, svc-*, POP codes, device hostnames,
+// link IDs, INC-*, CHG-*) become clickable — click opens the right-side
+// EntityDrawer. Regular `code` and code fences render unchanged.
+export function MarkdownBubble({ markdown, role = 'agent', streaming = false }: Props) {
+  const { open } = useOpenEntity();
+  const navigate = useNavigate();
   return (
-    <div className="mt-1">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between text-left text-sm font-semibold border-b border-bg-tertiary pb-1 hover:text-[var(--accent)]"
-        aria-expanded={open}
+    <div className={`chat-bubble ${role}`}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          code({ inline, className, children, ...props }: any) {
+            // Block code (```lang) — always plain.
+            if (!inline) {
+              return <code className={className} {...props}>{children}</code>;
+            }
+            // Inline code — try to classify. If it's a known entity or
+            // category, render as a clickable chip. Otherwise fall through.
+            const text = String(children ?? '').trim();
+            const ref = classifyToken(text);
+            if (!ref) {
+              return <code className={className} {...props}>{children}</code>;
+            }
+            if (ref.kind === 'category') {
+              // Category drill-down: fire a filtered follow-up prompt into chat.
+              return (
+                <a
+                  href="#"
+                  className="ng-entlink category"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate(`/chat?prompt=${encodeURIComponent(categoryPrompt(ref.category))}`);
+                  }}
+                  title={`Drill into ${ref.category} events`}
+                >
+                  {text}
+                </a>
+              );
+            }
+            return (
+              <a
+                href="#"
+                className="ng-entlink code"
+                onClick={(e) => { e.preventDefault(); open(ref.kind, ref.id); }}
+                title={`Open ${ref.kind}: ${ref.id}`}
+              >
+                {text}
+              </a>
+            );
+          },
+        }}
       >
-        <span>{section.heading}</span>
-        <span className="text-xs text-text-muted">{open ? "−" : "+"}</span>
-      </button>
-      {open && (
-        <div className="mt-1">
-          <MarkdownResponse content={section.body} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function MarkdownBubble({
-  role,
-  content,
-  streaming,
-}: MarkdownBubbleProps) {
-  const own = role === "user";
-  const { body, verdict } = useMemo(() => splitFinalVerdict(content), [content]);
-  const { preface, sections } = useMemo(() => splitH2Sections(body), [body]);
-
-  if (own) {
-    return (
-      <div className="max-w-full rounded-lg px-3 py-2 text-sm whitespace-pre-wrap bg-[var(--accent)]/20 border border-[var(--accent)]/40 self-end">
-        {content}
-      </div>
-    );
-  }
-
-  return (
-    <div className="max-w-full rounded-lg px-3 py-2 text-sm bg-bg-secondary border border-bg-tertiary self-start">
-      {preface && <MarkdownResponse content={preface} />}
-      {sections.map((s, i) => (
-        <CollapsibleSection key={`${i}-${s.heading}`} section={s} />
-      ))}
-      {verdict && (
-        <div
-          className="mt-3 border-l-2 border-[var(--accent)] pl-3 py-1 bg-[var(--accent)]/5 rounded-r"
-          data-testid="final-verdict"
-        >
-          <div className="text-xs uppercase tracking-wide text-[var(--accent)] font-semibold mb-1">
-            Final Verdict
-          </div>
-          <MarkdownResponse content={verdict} />
-        </div>
-      )}
+        {stripLatexMath(markdown)}
+      </ReactMarkdown>
       {streaming && (
-        <span className="inline-block w-1 h-3 ml-1 bg-text-muted animate-pulse align-middle" />
+        <div style={{ marginTop: 6 }}>
+          <span className="streaming-dot" />{' '}
+          <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>streaming…</span>
+        </div>
       )}
     </div>
   );

@@ -1,0 +1,213 @@
+{
+  "id": "39f33cbe73c3",
+  "title": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+  "created_at": 1785997285.5207095,
+  "updated_at": 1786344730.9431436,
+  "pinned_agent": null,
+  "turn_count": 29,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1785997298.2010765,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1786330908.7384737,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Sellable bandwidth (LON\u202f\u2192\u202fFRA)**  \n\n| Service class | Sellable (Gbps) | Limiting link |\n|---------------|----------------|---------------|\n| Real\u2011Time     | 0.0 | *none* |\n| Critical\u2011Data | 0.0 | *none* |\n| Standard      | 0.0 | *none* |\n\nThe solver reports **no feasible path** between LON and FRA for a critical\u2011data service, so **0\u202fGbps** can be sold for any class. Consequently, a 40\u202fGbps critical\u2011data offering (or any amount) cannot be provided, and there is no way to route the traffic while avoiding Telia.",
+      "at": 1786330971.0180125,
+      "agent_name": "sellable_bw",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility -- LON \u2192 FRA, 40 Gbps `standard` for cust-001\n\n_The CP\u2011SAT solver checks whether 40\u202fGbps of `standard` traffic\nfits on any path from LON to FRA, respecting per\u2011class link budgets, the\n95\u202f% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs | Map |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | LON\u2011PE\\_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 MAN\u2011PE\\_VPN\u201104 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE\\_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE\\_VPN\u201101 | 24.01 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,MAN-PE_VPN-04,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 2 | LON\u2011PE\\_VPN\u201101 \u2192 LON\u2011P\u201101 \u2192 DUB\u2011PE\\_VPN\u201105 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE\\_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE\\_VPN\u201101 | 27.49 | 100.0 | `LON-P-01--LON-PE_VPN-01--metro--00736` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia | [view](/topology?highlight=LON-PE_VPN-01,LON-P-01,DUB-PE_VPN-05,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 3 | LON\u2011PE\\_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 PAR\u2011P\u201101 \u2192 ZUR\u2011PE\\_VPN\u201101 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE\\_VPN\u201101 | 8.83 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,PAR-P-01,ZUR-PE_VPN-01,FRA-P-04,FRA-PE_VPN-01) |\n\n### Schrems II compliance\n_Blocks EU\u2011customer data from being routed to non\u2011EU processing zones without\nStandard Contractual Clauses. Mandatory first\u2011step gate for all feasibility._\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **EU**\n- Verdict: **clear** \u2014 no Schrems\u202fII block for EU\u2011to\u2011EU traffic\n\n### Carrier filter\n_Filters the candidate paths against the operator's forbidden\u2011carrier list.\nOnly survivors are eligible for the Diversity + Verdict sections._\n\n- Forbidden: `telia`\n- Required : none\n- Survivors: Paths 1, 3 out of 3 total\n\n### Sellable\u2011bandwidth headroom\n_From solver.sellable_bw \u2014 what a NEW service on this corridor could reserve\nright now, given every already\u2011committed service in the capacity book._\n\n- Max sellable on `standard`: **0.0 Gbps**\n- Limiting link: **none**\n- Per\u2011class breakdown: _none_\n\n### Diversity\n_SRLG (Shared\u2011Risk Link Group) = a set of links that share a physical failure\ndomain (same conduit, same subsea cable, same building). \"SRLG\u2011disjoint\" means\none fibre cut cannot take BOTH the primary and backup down at once._\n\n- Primary: Path 1 (7 hops, 24.01\u202fms, 100.0\u202fGbps bottleneck)\n- Backup: _not requested_\n\n### Customer history (cust-001)\n_Past SLA credits on this corridor. Non\u2011zero credits raise the recommendation\nto sell with a diverse backup, because the customer has been burned before._\n\n- Past SLA credits on `LON-FRA`: **0\u202fEUR**\n- Past incidents: **0**\n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no prior credits or incidents\n\n### Price vs budget\n_Per\u2011Gbps tariff \u00d7 demand vs the customer's stated monthly budget. Reveals\nwhether we need a discount or a bundle to close the deal._\n\n- Estimated MRC: **\u20ac24,000/mo** (40\u202fGbps \u00d7 implied tariff)\n- TCV over N/A months: **N/A**\n- Budget: _no budget provided_\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n_not applicable \u2014 deal is feasible_\n\n### Final verdict: **SELL**\nFeasibility is confirmed, Schrems\u202fII compliance passes, and the selected path respects the carrier restriction.\n\n_Watch\u2011out:_ **sellable\u2011bandwidth headroom is zero; provisioning this 40\u202fGbps service would exceed the corridor\u2019s remaining capacity.**",
+      "at": 1786330971.0234008,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1786333281.2430334,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility -- LON \u2192 FRA, 40 Gbps `standard` for cust-001\n\n_The CP\u2011SAT solver checks whether 40\u202fGbps of `standard` traffic\nfits on any path from LON to FRA, respecting per\u2011class link budgets, the\n95\u202f% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs | Map |\n|---|------|------------------|-------------------|-----------------|----------|------|-----|\n| 1 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 MAN\u2011PE_VPN\u201104 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 24.01 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,MAN-PE_VPN-04,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 2 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201101 \u2192 DUB\u2011PE_VPN\u201105 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 27.49 | 100.0 | `LON-P-01--LON-PE_VPN-01--metro--00736` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia | [view](/topology?highlight=LON-PE_VPN-01,LON-P-01,DUB-PE_VPN-05,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 3 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 PAR\u2011P\u201101 \u2192 ZUR\u2011PE_VPN\u201101 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE_VPN\u201101 | 8.83 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,PAR-P-01,ZUR-PE_VPN-01,FRA-P-04,FRA-PE_VPN-01) |\n\n### Schrems\u202fII compliance\n_Blocks EU\u2011customer data from being routed to non\u2011EU processing zones without\nStandard Contractual Clauses. Mandatory first\u2011step gate for all feasibility._\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **EU**\n- Verdict: **clear** \u2014 no Schrems\u202fII block (EU\u2011customer data stays within EU zones)\n\n### Carrier filter\n_Filters the candidate paths against the operator's forbidden\u2011carrier list.\nOnly survivors are eligible for the Diversity + Verdict sections._\n\n- Forbidden: `telia`\n- Required : `none`\n- Survivors: Paths 1, 3 out of 3 total\n\n### Sellable\u2011bandwidth headroom\n_From solver.sellable_bw \u2014 what a NEW service on this corridor could reserve\nright now, given every already\u2011committed service in the capacity book._\n\n- Max sellable on `standard`: **0.0 Gbps**\n- Limiting link: **none**\n- Per\u2011class breakdown: _none_\n\n### Diversity\n_SRLG (Shared\u2011Risk Link Group) = a set of links that share a physical failure\ndomain (same conduit, same subsea cable, same building). \"SRLG\u2011disjoint\" means\none fibre cut cannot take BOTH the primary and backup down at once._\n\n- Primary: Path 3 (6 hops, 8.83\u202fms, 100.0\u202fGbps bottleneck)\n- Backup: _not requested_\n\n### Customer history (cust-001)\n_Past SLA credits on this corridor. Non\u2011zero credits raise the recommendation\nto sell with a diverse backup, because the customer has been burned before._\n\n- Past SLA credits on `LON-FRA`: **0.0 EUR**\n- Past incidents: **0**\n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no prior credits or incidents\n\n### Price vs budget\n_Per\u2011Gbps tariff \u00d7 demand vs the customer's stated monthly budget. Reveals\nwhether we need a discount or a bundle to close the deal._\n\n- Estimated MRC: **\u20ac24,000/mo** (from price\u2011budget tool)\n- Budget: _no budget provided_\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n_Only shown when feasibility is NO. Each suggestion is a constraint the\noperator could drop to make the deal work._\n\n_not applicable \u2014 deal is feasible_\n\n### Final verdict: **HOLD**\nThe corridor has **zero sellable bandwidth** left for the `standard` class, so a new 40\u202fGbps service cannot be accommodated.\n\n_Watch\u2011out:_ **sellable\u2011bandwidth exhaustion** \u2013 no headroom remains on any link of the LON\u2011FRA corridor; provisioning additional traffic would exceed current capacity limits.",
+      "at": 1786333328.9022205,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Result:** No feasible path exists between **LON** and **FRA** for a *critical_data* service, even without any redundancy constraints.\n\n- **Sellable bandwidth:** **0\u202fGbps**\n- **Limiting link:** *none* (no path found)\n\nBecause the solver reports that there is **no feasible path** between the two POPs, you cannot sell a 40\u202fGbps critical\u2011data circuit (or any amount) on this route, regardless of redundancy mode or carrier\u2011avoidance preferences. To proceed you would need to:\n\n1. **Add an intermediate POP** (e.g., route via another city) that provides a viable LON\u202f\u2194\u202fFRA connection, or  \n2. **Select a different destination POP** that is reachable from LON, or  \n3. **Relax the \u201cavoid Telia\u201d requirement** if Telia\u2011owned links are the only ones that can carry traffic between LON and FRA.\n\nAt present, the network topology does not support the requested service.",
+      "at": 1786333328.9336636,
+      "agent_name": "sellable_bw",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1786334176.6657503,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility -- LON \u2192 FRA, 40 Gbps `standard` for cust-001\n\n_The CP\u2011SAT solver checks whether 40\u202fGbps of `standard` traffic\nfits on any path from LON to FRA, respecting per\u2011class link budgets, the\n95\u202f% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs | Map |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 MAN\u2011PE_VPN\u201104 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 24.01 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,MAN-PE_VPN-04,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 2 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201101 \u2192 DUB\u2011PE_VPN\u201105 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 27.49 | 100.0 | `LON-P-01--LON-PE_VPN-01--metro--00736` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia | [view](/topology?highlight=LON-PE_VPN-01,LON-P-01,DUB-PE_VPN-05,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 3 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 PAR\u2011P\u201101 \u2192 ZUR\u2011PE_VPN\u201101 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE_VPN\u201101 | 8.83 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,PAR-P-01,ZUR-PE_VPN-01,FRA-P-04,FRA-PE_VPN-01) |\n\n### Schrems II compliance\n_Blocks EU\u2011customer data from being routed to non\u2011EU processing zones without\nStandard Contractual Clauses. Mandatory first\u2011step gate for all feasibility._\n\n- Customer country: **FR** (Auralis Bank HQ in Paris)  \n- Destination: **aws_eu_central_1** \u2192 **DE** (EU)  \n- Verdict: **clear** \u2014 no Schrems\u202fII block for EU\u2011to\u2011EU traffic\n\n### Carrier filter\n_Filters the candidate paths against the operator's forbidden\u2011carrier list.\nOnly survivors are eligible for the Diversity + Verdict sections._\n\n- Forbidden: `telia`  \n- Required : none  \n- Survivors: Paths 1, 3 out of 3 total\n\n### Sellable\u2011bandwidth headroom\n_From solver.sellable_bw \u2014 what a NEW service on this corridor could reserve\nright now, given every already\u2011committed service in the capacity book._\n\n- Max sellable on `standard`: **0.0 Gbps**  \n- Limiting link: `null`  \n- Per\u2011class breakdown: _none_\n\n### Diversity\n_SRLG (Shared\u2011Risk Link Group) = a set of links that share a physical failure\ndomain (same conduit, same subsea cable, same building). \"SRLG\u2011disjoint\" means\none fibre cut cannot take BOTH the primary and backup down at once._\n\n- Primary: Path 3 (6 hops, 8.83\u202fms, 100.0\u202fGbps bottleneck)  \n- Backup: _not requested_\n\n### Customer history (cust-001)\n_Past SLA credits on this corridor. Non\u2011zero credits raise the recommendation\nto sell with a diverse backup, because the customer has been burned before._\n\n- Past SLA credits on `LON-FRA`: **0\u202fEUR**  \n- Past incidents: **0**  \n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no prior credits or incidents\n\n### Price vs budget\n_Per\u2011Gbps tariff \u00d7 demand vs the customer's stated monthly budget. Reveals\nwhether we need a discount or a bundle to close the deal._\n\n- Estimated MRC: **\u20ac24,000/mo** (40\u202fGbps \u00d7 class tariff)  \n- Budget: _no budget provided_  \n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n_not applicable \u2014 deal is feasible_\n\n### Final verdict: **SELL**  \nFeasibility is confirmed, Schrems\u202fII passes, and a primary path without forbidden carriers exists.\n\n_Watch\u2011out:_ **sellable\u2011bandwidth headroom is zero\u202fGbps; the corridor is at capacity, so any additional load could breach link budgets.**",
+      "at": 1786334211.7267463,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility -- LON \u2192 FRA, 40 Gbps `standard` for cust-001\n\n_The CP\u2011SAT solver checks whether 40\u202fGbps of `standard` traffic\nfits on any path from LON to FRA, respecting per\u2011class link budgets, the\n95\u202f% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs | Map |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 MAN\u2011PE_VPN\u201104 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 24.01 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,MAN-PE_VPN-04,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 2 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201101 \u2192 DUB\u2011PE_VPN\u201105 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 27.49 | 100.0 | `LON-P-01--LON-PE_VPN-01--metro--00736` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia | [view](/topology?highlight=LON-PE_VPN-01,LON-P-01,DUB-PE_VPN-05,AMS-P-01,STO-PE_VPN-04,FRA-P-01,FRA-PE_VPN-01) |\n| 3 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 PAR\u2011P\u201101 \u2192 ZUR\u2011PE_VPN\u201101 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE_VPN\u201101 | 8.83 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle | [view](/topology?highlight=LON-PE_VPN-01,LON-P-02,PAR-P-01,ZUR-PE_VPN-01,FRA-P-04,FRA-PE_VPN-01) |\n\n### Schrems II compliance\n_Blocks EU\u2011customer data from being routed to non\u2011EU processing zones without\nStandard Contractual Clauses. Mandatory first\u2011step gate for all feasibility._\n\n- Customer country: **FR** (Auralis Bank HQ in Paris)  \n- Destination: **aws_eu_central_1** \u2192 **DE** (EU)  \n- Verdict: **clear** \u2014 no Schrems\u202fII block for EU\u2011to\u2011EU traffic\n\n### Carrier filter\n_Filters the candidate paths against the operator's forbidden\u2011carrier list.\nOnly survivors are eligible for the Diversity + Verdict sections._\n\n- Forbidden: `telia`  \n- Required : none  \n- Survivors: Paths 1, 3 out of 3 total\n\n### Sellable\u2011bandwidth headroom\n_From solver.sellable_bw \u2014 what a NEW service on this corridor could reserve\nright now, given every already\u2011committed service in the capacity book._\n\n- Max sellable on `standard`: **0.0 Gbps**  \n- Limiting link: `null`  \n- Per\u2011class breakdown: _none_\n\n### Diversity\n_SRLG (Shared\u2011Risk Link Group) = a set of links that share a physical failure\ndomain (same conduit, same subsea cable, same building). \"SRLG\u2011disjoint\" means\none fibre cut cannot take BOTH the primary and backup down at once._\n\n- Primary: Path 3 (6 hops, 8.83\u202fms, 100.0\u202fGbps bottleneck)  \n- Backup: _not requested_\n\n### Customer history (cust-001)\n_Past SLA credits on this corridor. Non\u2011zero credits raise the recommendation\nto sell with a diverse backup, because the customer has been burned before._\n\n- Past SLA credits on `LON-FRA`: **0\u202fEUR**  \n- Past incidents: **0**  \n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no prior credits or incidents\n\n### Price vs budget\n_Per\u2011Gbps tariff \u00d7 demand vs the customer's stated monthly budget. Reveals\nwhether we need a discount or a bundle to close the deal._\n\n- Estimated MRC: **\u20ac24,000/mo** (40\u202fGbps \u00d7 class tariff)  \n- Budget: _no budget provided_  \n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n_not applicable \u2014 deal is feasible_\n\n### Final verdict: **SELL**  \nFeasibility is confirmed, Schrems\u202fII passes, and a primary path without forbidden carriers exists.\n\n_Watch\u2011out:_ **sellable\u2011bandwidth headroom is zero\u202fGbps; the corridor is at capacity, so any additional load could breach link budgets.**",
+      "at": 1786334211.7291596,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1786342387.4801152,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 LON \u2192 FRA, 40 Gbps `critical_data` for Auralis Bank (cust-001)\n\n_The CP\u2011SAT solver checks whether 40\u202fGbps of `critical_data` traffic fits on any path from LON to FRA, respecting per\u2011class link budgets, the 95\u202f% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from `solver.paths`):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n|---|------|------------------|-------------------|-----------------|----------|------|\n| 1 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 MAN\u2011PE_VPN\u201104 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 24.013560925980258 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | carrier:orange, carrier:sparkle |\n| 2 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201101 \u2192 DUB\u2011PE_VPN\u201105 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 27.489120822635662 | 100.0 | `LON-P-01--LON-PE_VPN-01--metro--00736` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia |\n| 3 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 PAR\u2011P\u201101 \u2192 ZUR\u2011PE_VPN\u201101 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE_VPN\u201101 | 8.82999615685395 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle |\n\n_The map button below opens a focused view of these candidate paths with the chosen one highlighted. Do **not** add per\u2011row \u201cview\u201d links \u2014 the button is the only map entry point._\n\n### Schrems\u202fII compliance\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **DE (EU)**\n- Verdict: **clear** \u2014 no Schrems\u202fII block.\n\n### Carrier filter\n\n- Forbidden: `telia`\n- Required: none\n- Survivors: Paths\u202f1 and\u202f3 out of 3 total\n\n### Sellable\u2011bandwidth headroom\n\n- Max sellable on `critical_data`: **0.0 Gbps**\n- Limiting link: `null`\n- Per\u2011class breakdown: _none (no feasible path)_\n\n### Diversity\n\n- Primary: _not requested_\n- Backup: _not requested_\n\n### Customer history (cust-001)\n\n- Past SLA credits on `LON-FRA`: **0.0\u202fEUR**\n- Past incidents: **0**\n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no historical need observed.\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac48,000.0/mo** (40\u202fGbps \u00d7 tariff)\n- Budget: _no budget provided_\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\n_Feasibility is blocked by link\u2011class capacity limits; the first binding constraint returned by the feasibility check is `link_capacity_class:AMS-P-01--WAW-PE_VPN-02--metro--00180:critical_data`._\n\n**Watch\u2011out:** The `critical_data` capacity on the link `AMS-P-01--WAW-PE_VPN-02--metro--00180` is already exhausted, preventing any additional 40\u202fGbps demand on this corridor.",
+      "at": 1786342430.5927434,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "CAN I SELL 10 GBPS BETWEEN DEL AND MUMBAI, NO WU RESTRICTIONS BUT BUDGENT IS A BIT TIGHT AND WE  cant use telia",
+      "at": 1786343802.5781193,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "_Agent abstained: llm_call_failed_",
+      "at": 1786343809.1302683,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "CAN I SELL 10 GBPS BETWEEN DEL AND MUMBAI, NO WU RESTRICTIONS BUT BUDGENT IS A BIT TIGHT AND WE cant use telia",
+      "at": 1786344090.3055604,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 DEL \u2192 MUM, 10 Gbps `standard` for prospect\n\n_The CP-SAT solver checks whether 10 Gbps of `standard` traffic\nfits on any path from DEL to MUM, respecting per-class link budgets, the\n95 % global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (0 from solver.paths):**\n\n_No feasible path under the requested constraints;\nbinding constraint: no_candidate_path._\n\n### Schrems II compliance\n\n- Customer country: **IN**\n- Destination: **unknown_mum** \u2192 **IN (non-EU)**\n- Verdict: **clear** \u2014 no Schrems II block\n\n### Carrier filter\n\n- Forbidden: `telia`\n- Required : `none`\n- Survivors: Paths 0 out of 0\n\n### Sellable-bandwidth headroom\n\n- Max sellable on `standard`: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: {}\n\n### Diversity\n\n- Primary: _not available_\n- Backup: _not requested_\n\n### Customer history (prospect)\n\n- _Prospect \u2014 no SLA history._\n- Past SLA credits on `DEL-MUM`: **n/a EUR**\n- Past incidents: **n/a**\n- Recommend SRLG-disjoint backup: **no** \u2014 no history available for this prospect.\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac6,000/mo** (10 Gbps \u00d7 tariff)\n- Budget: **\u20ac0/mo** (or _no budget provided_)\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- relax max_latency_ms or min capacity demand\n\n### Final verdict: **HOLD**\n\nNo candidate paths were found between DEL and MUM under the current constraints.\n\n_Watch-out:_ The corridor is currently completely unavailable in the solver; verify if the POPs are correctly provisioned in the topology.",
+      "at": 1786344128.7783053,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "CAN I SELL 10 GBPS BETWEEN DEL AND MUMBAI, NO WU RESTRICTIONS BUT BUDGENT IS A BIT TIGHT AND WE cant use telia",
+      "at": 1786344159.8674095,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 DEL \u2192 MUM, **10.0 Gbps** `standard` for **Prospect**\n\n_The CP\u2011SAT solver checks whether **10.0 Gbps** of `standard` traffic fits on any path from **DEL** to **MUM**, respecting per\u2011class link budgets, the 95\u202f% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (0 from `solver.paths`):**\n\n_No feasible path under the requested constraints; binding constraint: **no_candidate_path**._\n\n### Schrems\u202fII compliance\n\n- Customer country: **IN**\n- Destination: **unknown_mum** \u2192 **IN** (non\u2011EU)  \n- Verdict: **clear** \u2014 no Schrems\u202fII block.\n\n### Carrier filter\n\n- Forbidden: `telia`  \n- Required: none  \n- Survivors: **0** paths out of **0** total\n\n### Sellable\u2011bandwidth headroom\n\n- Max sellable on `standard`: **0.0 Gbps**  \n- Limiting link: `null`  \n- Per\u2011class breakdown: _none_\n\n### Diversity\n\n_not requested_\n\n### Customer history (Prospect)\n\n- Past SLA credits on `DEL\u2011MUM`: **_Prospect \u2014 no SLA history._**  \n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no existing service to protect.\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac6,000/mo** (10\u202fGbps \u00d7 tariff)  \n- Budget: **_no budget provided_**  \n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- `relax max_latency_ms or min capacity demand` (from `solver.feasibility.relaxation_suggestions`)\n\n### Final verdict: **HOLD**\n\nThe request cannot be satisfied because **no candidate path exists** between the endpoints under the current constraints.\n\n**Watch\u2011out:** _There is currently no feasible physical or logical route from DEL to MUM, so any attempt to provision would require network expansion or relaxation of constraints._",
+      "at": 1786344184.20101,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1786344218.492153,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 LON \u2192 FRA, 40 Gbps `critical_data` for Auralis Bank (cust-001)\n\n_The CP\u2011SAT solver checks whether 40 Gbps of `critical_data` traffic fits on any path from LON to FRA, respecting per\u2011class link budgets, the 95\u202f% global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n|---|------|------------------|-------------------|-----------------|----------|------|\n| 1 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 MAN\u2011PE_VPN\u201104 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 24.01 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | carrier:orange, carrier:sparkle |\n| 2 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201101 \u2192 DUB\u2011PE_VPN\u201105 \u2192 AMS\u2011P\u201101 \u2192 STO\u2011PE_VPN\u201104 \u2192 FRA\u2011P\u201101 \u2192 FRA\u2011PE_VPN\u201101 | 27.49 | 100.0 | `LON-P-01--LON-PE_VPN-01--metro--00736` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia |\n| 3 | LON\u2011PE_VPN\u201101 \u2192 LON\u2011P\u201102 \u2192 PAR\u2011P\u201101 \u2192 ZUR\u2011PE_VPN\u201101 \u2192 FRA\u2011P\u201104 \u2192 FRA\u2011PE_VPN\u201101 | 8.83 | 100.0 | `LON-P-02--LON-PE_VPN-01--metro--00735` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle |\n\n_The map button below opens a focused view of these candidate paths with the chosen one highlighted. Do NOT add per\u2011row \u201cview\u201d links \u2014 the button is the only map entry point._\n\n### Schrems II compliance\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **DE (EU)**\n- Verdict: **clear** \u2014 no Schrems\u202fII block.\n\n### Carrier filter\n\n- Forbidden: `telia`\n- Required : `none`\n- Survivors: Paths **1**, **3** out of **3** (Path\u202f2 excluded due to Telia).\n\n### Sellable\u2011bandwidth headroom\n\n- Max sellable on `critical_data`: **0.0 Gbps**\n- Limiting link: `null`\n- Per\u2011class breakdown: `{}`\n\n### Diversity\n\n- _not requested_\n\n### Customer history (cust-001)\n\n- Past SLA credits on `LON\u2011FRA`: **0.0\u202fEUR**\n- Past incidents: **0**\n- Recommend SRLG\u2011disjoint backup: **no** \u2014 no prior incidents or credits.\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac48,000/mo** (40\u202fGbps \u00d7 tariff)\n- Budget: **_no budget provided_**\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\nThe request is held because the CP\u2011SAT solver reports infeasibility; the binding constraint is `link_capacity_class:AMS-P-01--WAW-PE_VPN-02--metro--00180:critical_data`.\n\n**Watch\u2011out:** Path capacity on `AMS-P-01--WAW-PE_VPN-02--metro--00180` for class `critical_data` is already saturated, so any additional demand would exceed the link\u2019s class\u2011specific limit.",
+      "at": 1786344241.6207993,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Can I sell 40G LON\u2192FRA critical_data, cust-001, avoid Telia?",
+      "at": 1786344255.6010056,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Feasibility \u2014 LON \u2192 FRA, 40 Gbps `critical_data` for Auralis Bank\n\n_The CP-SAT solver checks whether 40 Gbps of `critical_data` traffic\nfits on any path from LON to FRA, respecting per-class link budgets, the\n95 % global link ceiling, latency bounds, and carrier / SRLG constraints._\n\n**Candidate paths (5 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | LON-PE_VPN-01 \u2192 LON-P-02 \u2192 MAN-PE_VPN-04 \u2192 AMS-P-01 \u2192 STO-PE_VPN-04 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 24.01 | 100.0 | `FRA-P-01--FRA-PE_VPN-01--metro--00749` | orange, sparkle | carrier:orange, carrier:sparkle |\n| 2 | LON-PE_VPN-01 \u2192 LON-P-01 \u2192 DUB-PE_VPN-05 \u2192 AMS-P-01 \u2192 STO-PE_VPN-04 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 27.49 | 100.0 | `FRA-P-01--FRA-PE_VPN-01--metro--00749` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia |\n| 3 | LON-PE_VPN-01 \u2192 LON-P-02 \u2192 PAR-P-01 \u2192 ZUR-PE_VPN-01 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 8.83 | 100.0 | `FRA-P-04--FRA-PE_VPN-01--metro--00750` | orange, sparkle | cable:tat_14, carrier:orange, carrier:sparkle |\n| 4 | LON-PE_VPN-01 \u2192 LON-P-02 \u2192 MAN-PE_VPN-04 \u2192 AMS-P-01 \u2192 STO-PE_VPN-02 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 24.01 | 100.0 | `FRA-P-04--FRA-PE_VPN-01--metro--00750` | orange, sparkle, telia | carrier:orange, carrier:sparkle, carrier:telia |\n| 5 | LON-PE_VPN-01 \u2192 LON-P-01 \u2192 DUB-PE_VPN-01 \u2192 AMS-P-03 \u2192 STO-PE_INTERNET-02 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 27.49 | 100.0 | `FRA-P-04--FRA-PE_VPN-01--metro--00750` | sparkle, telia | carrier:sparkle, carrier:telia |\n\n_The map button below opens a focused view of these candidate paths with the\nchosen one highlighted. Do NOT add per-row \"view\" links \u2014 the button is the\nonly map entry point._\n\n### Schrems II compliance\n\n- Customer country: **FR**\n- Destination: **aws_eu_central_1** \u2192 **DE (EU)**\n- Verdict: **clear** \u2014 no Schrems II block\n\n### Carrier filter\n\n- Forbidden: `telia`\n- Required : `none`\n- Survivors: Paths 1, 3 out of 5\n\n### Sellable-bandwidth headroom\n\n- Max sellable on `critical_data`: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: {}\n\n### Diversity\n\n- Primary: _No feasible path under the requested constraints; binding constraint: link_capacity_class:AMS-P-01--WAW-PE_VPN-02--metro--00180:critical_data._\n- Backup: _not requested_\n\n### Customer history (cust-001)\n\n- Past SLA credits on `LON-FRA`: **0.0 EUR**\n- Past incidents: **0**\n- Recommend SRLG-disjoint backup: **no** \u2014 no history of incidents on this corridor.\n\n### Price vs budget\n\n- Estimated MRC: **\u20ac48,000/mo** (40 Gbps \u00d7 tariff)\n- Budget: _no budget provided_\n- Status: **N/A \u2014 no budget**\n\n### Relaxation suggestions\n\n- split demand across multiple smaller services\n\n### Final verdict: **HOLD**\n\nThe request is infeasible due to capacity constraints on the `critical_data` class (binding constraint: `link_capacity_class:AMS-P-01--WAW-PE_VPN-02--metro--00180:critical_data`).\n\n_Watch-out:_ The corridor currently has 0.0 Gbps of sellable headroom for the `critical_data` service class.",
+      "at": 1786344341.9404461,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "what are the current faults in network?",
+      "at": 1786344621.709141,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "There are currently 50 recent events, dominated by routing adjacency changes and hardware warnings.\n\n### Summary of Faults\n| Category | Count | Top Codes | Primary Impact |\n| :--- | :--- | :--- | :--- |\n| **Routing** | 39 | `ADJCHANGE_DETAIL` | Widespread adjacency flaps/collisions |\n| **Hardware** | 6 | `CPU_HIGH` | High CPU on several probes and switches |\n| **Optical** | 5 | `HIGH_TEMP` | Module temperature breaches |\n\n### Critical/Warning Details\n*   **Routing Collisions (Down):**\n    *   `SYD-CE-11` (neighbor 10.169.67.1)\n    *   `MEL-MGMT_SW-01` (neighbor 10.50.10.1)\n    *   `ATL-TWAMP_PROBE-01` (neighbor 10.66.165.1)\n    *   `DOH-CE-14` (neighbor 10.53.70.1)\n    *   `OSA-CE-09` (neighbor 10.207.81.1)\n    *   `BRU-CE-03` (neighbor 10.79.165.1)\n    *   `CAI-CE-04` (neighbor 10.172.244.1)\n    *   `BKK-AGG_SW-04` (neighbor 10.140.77.1)\n*   **Hardware/Environmental:**\n    *   **CPU High:** `EZE-TWAMP_PROBE-01` (82%), `RUH-SDWAN_HUB-01` (84%), `BOM-AGG_SW-02` (83%).\n    *   **High Temp:** `SHA-CE-02` (79C), `DEL-CE-03` (82C), `BKK-PE_VPN-04` (75C).",
+      "at": 1786344655.4594176,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "how can we fix these?",
+      "at": 1786344678.5896616,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "I don't have any active alarms, fault reports, or specific devices to look at yet. \n\nTo help you fix the issue, please provide one of the following:\n*   An **alarm code** and **site** (e.g., `FIBER_CUT` at `AMS`)\n*   A **device hostname** (e.g., `PAR-PE-01`)\n*   A **link ID** (e.g., `link-ams-par-001`)\n\nOnce I have an anchor, I will perform a cascade walk to identify the affected customers and propose a reroute.",
+      "at": 1786344688.2384865,
+      "agent_name": "mitigation",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "what are the current faults in network and how can we fix these?",
+      "at": 1786344723.4603088,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "I do not have a tool to list current active network faults or real-time alarms. However, I can help you identify **over-utilized links** that may be causing performance degradation or provide the **runbook/SOP** for fixing specific types of faults.\n\nWould you like me to:\n1. **Scan for over-utilized links** (to see where the network is under stress)?\n2. **Search the runbooks** for a specific fault type (e.g., \"fiber cut\" or \"BGP flap\") to find the fix procedure?",
+      "at": 1786344730.916492,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "I do not have a tool to list all current network faults globally. To help you fix a specific issue, please provide one of the following:\n\n1.  **An Alarm Code and Site** (e.g., `BGP_FLAP` at `AMS`)\n2.  **A Device Hostname** (e.g., `PAR-PE-01`)\n3.  **A Link ID** (e.g., `link-12345`)\n\nOnce you provide an anchor, I will perform a `cascade_walk` to identify the affected customers, check for existing incidents or carrier tickets, and propose a validated reroute.",
+      "at": 1786344730.9431436,
+      "agent_name": "mitigation",
+      "trace_id": null
+    }
+  ]
+}

@@ -1,3 +1,0 @@
-# Ericsson 5G NFs emit Prometheus metrics, not syslog. Per ADR-0018
-# telemetry-channel note. This file is intentionally empty for the syslog
-# round-trip test loop.

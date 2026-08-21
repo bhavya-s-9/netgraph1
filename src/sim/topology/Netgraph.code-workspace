@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../../../Downloads/netgraph-nexus-dev"
+		}
+	],
+	"settings": {
+		"powershell.cwd": "Netgraph"
+	}
+}

@@ -1,0 +1,106 @@
+# 50 hand-curated anchor customers. Synthetic names, plausible Orange Business book.
+#
+# tier: premium / business / standard
+# Industries: banking, retail, manufacturing, pharma, tech, logistics,
+#             public_sector, media, legal, hospitality, telecom_peer,
+#             insurance, healthcare.
+#
+# Relationship-health fields are synthesized realistic placeholders.
+
+anchors:
+  - { id: cust-001, name: Auralis Bank,              industry: banking,         tier: premium,  region: EMEA, currency: EUR, headquarters: PAR, contract_years: 5, churn_risk: Low,    nps_score: 67, payment_status: current,         tickets_last_quarter: 4,  expansion_signals: high }
+  - { id: cust-002, name: MetroCart Retail,          industry: retail,          tier: business, region: EMEA, currency: EUR, headquarters: MAD, contract_years: 3, churn_risk: Low,    nps_score: 58, payment_status: current,         tickets_last_quarter: 12, expansion_signals: medium }
+  - { id: cust-003, name: ContentFlux Media,         industry: media,           tier: business, region: EMEA, currency: EUR, headquarters: AMS, contract_years: 3, churn_risk: Low,    nps_score: 52, payment_status: current,         tickets_last_quarter: 18, expansion_signals: low }
+  - { id: cust-004, name: O2-Telefonica EU Peer,     industry: telecom_peer,    tier: premium,  region: EMEA, currency: EUR, headquarters: MAD, contract_years: 7, churn_risk: Low,    nps_score: 71, payment_status: current,         tickets_last_quarter: 2,  expansion_signals: medium }
+  - { id: cust-005, name: EuroPharma Group,          industry: pharma,          tier: premium,  region: EMEA, currency: EUR, headquarters: ZUR, contract_years: 5, churn_risk: Low,    nps_score: 64, payment_status: current,         tickets_last_quarter: 5,  expansion_signals: high }
+  - { id: cust-006, name: Nordic AutoMakers,         industry: manufacturing,   tier: business, region: EMEA, currency: EUR, headquarters: STO, contract_years: 3, churn_risk: Low,    nps_score: 55, payment_status: current,         tickets_last_quarter: 11, expansion_signals: medium }
+  - { id: cust-007, name: Praxis Legal LLP,          industry: legal,           tier: premium,  region: EMEA, currency: GBP, headquarters: LON, contract_years: 5, churn_risk: Low,    nps_score: 73, payment_status: current,         tickets_last_quarter: 3,  expansion_signals: medium }
+  - { id: cust-008, name: SignalStartup AB,          industry: tech,            tier: standard, region: EMEA, currency: EUR, headquarters: STO, contract_years: 1, churn_risk: Medium, nps_score: 48, payment_status: current,         tickets_last_quarter: 8,  expansion_signals: high }
+  - { id: cust-009, name: EU Public Health Agency,   industry: public_sector,   tier: premium,  region: EMEA, currency: EUR, headquarters: BRU, contract_years: 5, churn_risk: Low,    nps_score: 60, payment_status: current,         tickets_last_quarter: 6,  expansion_signals: low }
+  - { id: cust-010, name: GlobalShipping Lines,      industry: logistics,       tier: business, region: EMEA, currency: EUR, headquarters: HAM, contract_years: 3, churn_risk: Low,    nps_score: 56, payment_status: current,         tickets_last_quarter: 14, expansion_signals: medium }
+  - { id: cust-011, name: ArtisanBank,               industry: banking,         tier: business, region: EMEA, currency: EUR, headquarters: MIL, contract_years: 3, churn_risk: Low,    nps_score: 59, payment_status: current,         tickets_last_quarter: 7,  expansion_signals: medium }
+  - { id: cust-012, name: BioTech Innova,            industry: pharma,          tier: premium,  region: EMEA, currency: EUR, headquarters: MUN, contract_years: 5, churn_risk: Low,    nps_score: 66, payment_status: current,         tickets_last_quarter: 3,  expansion_signals: high }
+  - { id: cust-013, name: FreshFood Logistics,       industry: logistics,       tier: standard, region: EMEA, currency: EUR, headquarters: ROM, contract_years: 1, churn_risk: Medium, nps_score: 44, payment_status: 30d_overdue,     tickets_last_quarter: 22, expansion_signals: low }
+  - { id: cust-014, name: MediaWatch Network,        industry: media,           tier: standard, region: EMEA, currency: EUR, headquarters: BRU, contract_years: 1, churn_risk: Low,    nps_score: 51, payment_status: current,         tickets_last_quarter: 9,  expansion_signals: low }
+  - { id: cust-015, name: BankCard Processing,       industry: banking,         tier: premium,  region: EMEA, currency: EUR, headquarters: FRA, contract_years: 5, churn_risk: Low,    nps_score: 70, payment_status: current,         tickets_last_quarter: 4,  expansion_signals: medium }
+  - { id: cust-016, name: Mediterra Hospitality,     industry: hospitality,     tier: business, region: EMEA, currency: EUR, headquarters: BAR, contract_years: 3, churn_risk: Medium, nps_score: 50, payment_status: current,         tickets_last_quarter: 15, expansion_signals: medium }
+  - { id: cust-017, name: AlpineSki Insurance,       industry: insurance,       tier: business, region: EMEA, currency: CHF, headquarters: ZUR, contract_years: 5, churn_risk: Low,    nps_score: 62, payment_status: current,         tickets_last_quarter: 5,  expansion_signals: low }
+  - { id: cust-018, name: HealthFirst Network,       industry: healthcare,      tier: premium,  region: EMEA, currency: EUR, headquarters: LIS, contract_years: 5, churn_risk: Low,    nps_score: 65, payment_status: current,         tickets_last_quarter: 6,  expansion_signals: medium }
+  - { id: cust-019, name: AutoForge Manufacturing,   industry: manufacturing,   tier: business, region: EMEA, currency: EUR, headquarters: MUN, contract_years: 5, churn_risk: Low,    nps_score: 57, payment_status: current,         tickets_last_quarter: 10, expansion_signals: high }
+  - { id: cust-020, name: NorthernRetail Group,      industry: retail,          tier: business, region: EMEA, currency: GBP, headquarters: MAN, contract_years: 3, churn_risk: Low,    nps_score: 54, payment_status: current,         tickets_last_quarter: 13, expansion_signals: medium }
+  - { id: cust-021, name: Emerald Tech Solutions,    industry: tech,            tier: business, region: EMEA, currency: EUR, headquarters: DUB, contract_years: 3, churn_risk: Low,    nps_score: 60, payment_status: current,         tickets_last_quarter: 7,  expansion_signals: high }
+  - { id: cust-022, name: ParisLuxury Holdings,      industry: hospitality,     tier: premium,  region: EMEA, currency: EUR, headquarters: PAR, contract_years: 5, churn_risk: Low,    nps_score: 68, payment_status: current,         tickets_last_quarter: 4,  expansion_signals: low }
+  - { id: cust-023, name: ViennaCity Public Works,   industry: public_sector,   tier: business, region: EMEA, currency: EUR, headquarters: VIE, contract_years: 3, churn_risk: Low,    nps_score: 53, payment_status: current,         tickets_last_quarter: 8,  expansion_signals: low }
+  - { id: cust-024, name: BalticTrade Logistics,     industry: logistics,       tier: business, region: EMEA, currency: EUR, headquarters: WAW, contract_years: 3, churn_risk: Medium, nps_score: 49, payment_status: current,         tickets_last_quarter: 16, expansion_signals: medium }
+  - { id: cust-025, name: TurkishHospital Network,   industry: healthcare,      tier: business, region: EMEA, currency: USD, headquarters: IST, contract_years: 3, churn_risk: Medium, nps_score: 51, payment_status: 60d_overdue,     tickets_last_quarter: 19, expansion_signals: low }
+  - { id: cust-026, name: AmericasBank International,industry: banking,         tier: premium,  region: Americas, currency: USD, headquarters: NYC, contract_years: 7, churn_risk: Low,    nps_score: 72, payment_status: current,         tickets_last_quarter: 3,  expansion_signals: high }
+  - { id: cust-027, name: ValleyTech Startup,        industry: tech,            tier: standard, region: Americas, currency: USD, headquarters: SFO, contract_years: 1, churn_risk: Medium, nps_score: 46, payment_status: current,         tickets_last_quarter: 11, expansion_signals: high }
+  - { id: cust-028, name: ChicagoFinance Corp,       industry: banking,         tier: business, region: Americas, currency: USD, headquarters: CHI, contract_years: 3, churn_risk: Low,    nps_score: 58, payment_status: current,         tickets_last_quarter: 6,  expansion_signals: medium }
+  - { id: cust-029, name: MiamiCruise Lines,         industry: hospitality,     tier: business, region: Americas, currency: USD, headquarters: MIA, contract_years: 3, churn_risk: Medium, nps_score: 47, payment_status: current,         tickets_last_quarter: 17, expansion_signals: low }
+  - { id: cust-030, name: AtlantaLogistics Inc,      industry: logistics,       tier: business, region: Americas, currency: USD, headquarters: ATL, contract_years: 3, churn_risk: Low,    nps_score: 55, payment_status: current,         tickets_last_quarter: 12, expansion_signals: medium }
+  - { id: cust-031, name: TokyoFin Markets,          industry: banking,         tier: premium,  region: APAC, currency: JPY, headquarters: TYO, contract_years: 5, churn_risk: Low,    nps_score: 69, payment_status: current,         tickets_last_quarter: 5,  expansion_signals: high }
+  - { id: cust-032, name: SingaporeTrade Hub,        industry: logistics,       tier: business, region: APAC, currency: SGD, headquarters: SIN, contract_years: 3, churn_risk: Low,    nps_score: 61, payment_status: current,         tickets_last_quarter: 8,  expansion_signals: medium }
+  - { id: cust-033, name: HKBank Asia,               industry: banking,         tier: premium,  region: APAC, currency: USD, headquarters: HKG, contract_years: 5, churn_risk: Low,    nps_score: 70, payment_status: current,         tickets_last_quarter: 4,  expansion_signals: medium }
+  - { id: cust-034, name: KoreaTech Holdings,        industry: tech,            tier: business, region: APAC, currency: USD, headquarters: SEL, contract_years: 3, churn_risk: Low,    nps_score: 56, payment_status: current,         tickets_last_quarter: 9,  expansion_signals: high }
+  - { id: cust-035, name: MumbaiPharma Exports,      industry: pharma,          tier: business, region: APAC, currency: USD, headquarters: BOM, contract_years: 3, churn_risk: Medium, nps_score: 50, payment_status: 30d_overdue,     tickets_last_quarter: 14, expansion_signals: medium }
+  - { id: cust-036, name: MelbourneRetail Group,     industry: retail,          tier: business, region: APAC, currency: AUD, headquarters: MEL, contract_years: 3, churn_risk: Low,    nps_score: 57, payment_status: current,         tickets_last_quarter: 10, expansion_signals: medium }
+  - { id: cust-037, name: BeijingPublic Sector,      industry: public_sector,   tier: premium,  region: APAC, currency: USD, headquarters: BJG, contract_years: 5, churn_risk: Low,    nps_score: 63, payment_status: current,         tickets_last_quarter: 5,  expansion_signals: low }
+  - { id: cust-038, name: BrazilMidsize Bank,        industry: banking,         tier: business, region: Americas, currency: USD, headquarters: SAO, contract_years: 3, churn_risk: Medium, nps_score: 49, payment_status: current,         tickets_last_quarter: 13, expansion_signals: medium }
+  - { id: cust-039, name: DubaiLuxury Hospitality,   industry: hospitality,     tier: premium,  region: EMEA, currency: USD, headquarters: DXB, contract_years: 5, churn_risk: Low,    nps_score: 67, payment_status: current,         tickets_last_quarter: 6,  expansion_signals: high }
+  - { id: cust-040, name: CairoPower Utility,        industry: public_sector,   tier: business, region: EMEA, currency: USD, headquarters: CAI, contract_years: 3, churn_risk: Medium, nps_score: 51, payment_status: 30d_overdue,     tickets_last_quarter: 16, expansion_signals: low }
+  - { id: cust-041, name: HKTradeFinance,            industry: insurance,       tier: business, region: APAC, currency: USD, headquarters: HKG, contract_years: 3, churn_risk: Low,    nps_score: 58, payment_status: current,         tickets_last_quarter: 7,  expansion_signals: medium }
+  - { id: cust-042, name: BangkokRetail Co,          industry: retail,          tier: standard, region: APAC, currency: USD, headquarters: BKK, contract_years: 1, churn_risk: Medium, nps_score: 43, payment_status: current,         tickets_last_quarter: 18, expansion_signals: low }
+  - { id: cust-043, name: ShanghaiManu Industries,   industry: manufacturing,   tier: business, region: APAC, currency: USD, headquarters: SHA, contract_years: 5, churn_risk: Low,    nps_score: 55, payment_status: current,         tickets_last_quarter: 11, expansion_signals: high }
+  - { id: cust-044, name: ParisLegal Partners,       industry: legal,           tier: premium,  region: EMEA, currency: EUR, headquarters: PAR, contract_years: 5, churn_risk: Low,    nps_score: 71, payment_status: current,         tickets_last_quarter: 3,  expansion_signals: medium }
+  - { id: cust-045, name: SwissReinsurance Network,  industry: insurance,       tier: premium,  region: EMEA, currency: CHF, headquarters: ZUR, contract_years: 7, churn_risk: Low,    nps_score: 74, payment_status: current,         tickets_last_quarter: 2,  expansion_signals: low }
+  - { id: cust-046, name: ToyoElectronics Corp,      industry: manufacturing,   tier: business, region: APAC, currency: JPY, headquarters: OSA, contract_years: 5, churn_risk: Low,    nps_score: 60, payment_status: current,         tickets_last_quarter: 8,  expansion_signals: medium }
+  - { id: cust-047, name: NorthAtlantic Energy,      industry: manufacturing,   tier: premium,  region: EMEA, currency: GBP, headquarters: DUB, contract_years: 5, churn_risk: Low,    nps_score: 65, payment_status: current,         tickets_last_quarter: 4,  expansion_signals: high }
+  - { id: cust-048, name: DelhiMedia Group,          industry: media,           tier: standard, region: APAC, currency: USD, headquarters: DEL, contract_years: 1, churn_risk: Medium, nps_score: 45, payment_status: current,         tickets_last_quarter: 17, expansion_signals: medium }
+  - { id: cust-049, name: WarsawTech Solutions,      industry: tech,            tier: business, region: EMEA, currency: EUR, headquarters: WAW, contract_years: 3, churn_risk: Low,    nps_score: 56, payment_status: current,         tickets_last_quarter: 9,  expansion_signals: high }
+  - { id: cust-050, name: TorontoBank Inc,           industry: banking,         tier: business, region: Americas, currency: USD, headquarters: TOR, contract_years: 3, churn_risk: Low,    nps_score: 59, payment_status: current,         tickets_last_quarter: 6,  expansion_signals: medium }
+
+# Per-anchor carrier constraints (subset — most anchors have no preferences).
+carrier_constraints:
+  cust-001: { must_use: [orange],                                require_diversity: true }   # Auralis Bank — sovereignty
+  cust-004: { must_avoid: [cogent],                              require_diversity: true }   # O2-Telefonica peer — avoids competitor
+  cust-005: { must_use: [orange, telia, sparkle, telxius],       require_diversity: true }   # EuroPharma — EU-only stricter
+  cust-007: { require_diversity: true }                                                       # Praxis Legal — diversity only
+  cust-009: { must_use: [orange, telia, sparkle],                require_diversity: true }   # EU Public Health Agency — sovereign
+  cust-012: { must_use: [orange, telia],                         require_diversity: true }   # BioTech Innova — pharma compliance
+  cust-015: { must_use: [orange],                                require_diversity: true }   # BankCard Processing — PCI-DSS
+  cust-018: { must_use: [orange, telxius, sparkle] }                                          # HealthFirst — Iberian preference
+  cust-026: { must_use: [orange, lumen, telia],                  require_diversity: true }   # AmericasBank — US sovereign banking
+  cust-031: { must_use: [orange, ntt, tata],                     require_diversity: true }   # TokyoFin — APAC banking
+  cust-033: { must_use: [orange, ntt],                           require_diversity: true }   # HKBank Asia
+  cust-037: { must_use: [orange, ntt],                           require_diversity: true }   # BeijingPublic Sector
+  cust-044: { must_use: [orange] }                                                            # ParisLegal Partners
+  cust-045: { must_use: [orange, telia],                         require_diversity: true }   # SwissReinsurance
+  cust-047: { must_use: [orange, telia, lumen] }                                              # NorthAtlantic Energy
+
+
+# Industry / tier distribution for ~1750 background customers.
+background_distribution:
+  industry_weights:
+    manufacturing: 0.18
+    logistics:     0.10
+    retail:        0.07
+    banking:       0.10
+    insurance:     0.05
+    financial_services: 0.03
+    tech:          0.09
+    media:         0.05
+    pharma:        0.06
+    healthcare:    0.04
+    public_sector: 0.09
+    hospitality:   0.07
+    legal:         0.03
+    telecom_peer:  0.04
+  tier_weights:
+    premium:  0.12
+    business: 0.48
+    standard: 0.40
+  region_weights:
+    EMEA:     0.62
+    Americas: 0.22
+    APAC:     0.16
+  background_count: 1750

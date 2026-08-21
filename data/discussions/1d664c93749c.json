@@ -1,0 +1,17 @@
+{
+  "id": "1d664c93749c",
+  "title": "Can I sell 50 Gbps real_time from PAR to FRA for cust-001?",
+  "created_at": 1787289149.6104064,
+  "updated_at": 1787289224.5220904,
+  "pinned_agent": null,
+  "turn_count": 1,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "Can I sell 50 Gbps real_time from PAR to FRA for cust-001?",
+      "at": 1787289224.5220904,
+      "agent_name": null,
+      "trace_id": null
+    }
+  ]
+}

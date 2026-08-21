@@ -1,8 +1,0 @@
-{
-  "model_id": "gpt-oss-120b",
-  "model_family": "OpenAI gpt-oss open-weights family",
-  "last_evaluated_at": "2026-05-15T00:00:00Z",
-  "eval_status": "current",
-  "url": "https://huggingface.co/openai/gpt-oss-120b",
-  "notes": "Primary reasoning model for the seven Netgraph agents; served via LiteLLM proxy (settings.litellm_base_url). The reasoning_mode switch (D8) maps `concise` and `explainable` to LiteLLM aliases — the proxy resolves both to gpt-oss-120b today; swap to a smaller model for `concise` when the alias is configured. Evaluation cadence: quarterly against the docs_netgraph/Neto Ai_Demo/ regression suite. Update `last_evaluated_at` after each pass; eval_status auto-flips to `stale` after 90 days."
-}

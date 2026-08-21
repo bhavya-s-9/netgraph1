@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>What-If Topology - Netgraph EP Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-tint": "#9a4600",
+                      "primary-fixed": "#ffdbc9",
+                      "inverse-on-surface": "#f1f1f1",
+                      "on-tertiary": "#ffffff",
+                      "outline-variant": "#e0c0af",
+                      "surface-container-high": "#e8e8e8",
+                      "primary-container": "#ff7900",
+                      "on-tertiary-container": "#003a5b",
+                      "on-background": "#1a1c1c",
+                      "surface-container-low": "#f3f3f3",
+                      "on-secondary-fixed": "#111d25",
+                      "secondary-fixed-dim": "#bcc8d3",
+                      "primary-fixed-dim": "#ffb68c",
+                      "secondary-container": "#d5e1ec",
+                      "tertiary-container": "#00a8fc",
+                      "surface": "#f9f9f9",
+                      "on-surface-variant": "#584235",
+                      "surface-dim": "#dadada",
+                      "outline": "#8c7263",
+                      "error-container": "#ffdad6",
+                      "tertiary-fixed": "#cce5ff",
+                      "on-tertiary-fixed-variant": "#004b73",
+                      "on-error": "#ffffff",
+                      "on-primary-container": "#5c2700",
+                      "on-secondary-fixed-variant": "#3c4851",
+                      "secondary-fixed": "#d8e4ef",
+                      "secondary": "#546069",
+                      "on-primary-fixed-variant": "#753400",
+                      "inverse-surface": "#2f3131",
+                      "inverse-primary": "#ffb68c",
+                      "on-primary": "#ffffff",
+                      "primary": "#9a4600",
+                      "on-tertiary-fixed": "#001d31",
+                      "background": "#f9f9f9",
+                      "error": "#ba1a1a",
+                      "surface-bright": "#f9f9f9",
+                      "surface-container-highest": "#e2e2e2",
+                      "tertiary": "#006398",
+                      "on-secondary": "#ffffff",
+                      "on-primary-fixed": "#321200",
+                      "tertiary-fixed-dim": "#93ccff",
+                      "on-surface": "#1a1c1c",
+                      "surface-container": "#eeeeee",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-secondary-container": "#58646d",
+                      "surface-variant": "#e2e2e2"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-default": "12px",
+                      "cell-padding-y": "8px",
+                      "gutter": "16px",
+                      "stack-compact": "4px",
+                      "container-margin": "24px",
+                      "cell-padding-x": "12px"
+              },
+              "fontFamily": {
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "mono-data": [
+                              "monospace"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "11px",
+                              {
+                                      "lineHeight": "14px",
+                                      "letterSpacing": "0.03em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "mono-data": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for control panel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e2e2e2;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #546069;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dadada;
+        }
+      </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col antialiased">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-surface-dim border-b border-outline-variant dark:border-outline shadow-sm flex justify-between items-center w-full px-gutter h-14 shrink-0 z-50 relative">
+<div class="flex items-center gap-6">
+<h1 class="text-headline-md font-headline-md font-bold text-primary dark:text-primary-fixed tracking-tight">Netgraph EP Console</h1>
+<nav class="hidden md:flex h-full items-end">
+<ul class="flex gap-1">
+<li class="px-3 cursor-pointer active:opacity-80 text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors flex flex-col justify-end h-14 pb-4 rounded-t-sm">
+<span class="text-label-md font-label-md">Pre-Sales</span>
+</li>
+<li class="px-3 cursor-pointer active:opacity-80 text-primary dark:text-primary-fixed border-b-2 border-primary dark:border-primary-fixed pb-1 flex flex-col justify-end h-14 pb-[14px] rounded-t-sm">
+<span class="text-label-md font-label-md">What-If + Planning</span>
+</li>
+<li class="px-3 cursor-pointer active:opacity-80 text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors flex flex-col justify-end h-14 pb-4 rounded-t-sm">
+<span class="text-label-md font-label-md">Post-Sales</span>
+</li>
+<li class="px-3 cursor-pointer active:opacity-80 text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors flex flex-col justify-end h-14 pb-4 rounded-t-sm">
+<span class="text-label-md font-label-md">Trust</span>
+</li>
+<li class="px-3 cursor-pointer active:opacity-80 text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors flex flex-col justify-end h-14 pb-4 rounded-t-sm">
+<span class="text-label-md font-label-md">Health</span>
+</li>
+</ul>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative w-64 hidden lg:block">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-secondary text-[18px]">search</span>
+<input class="w-full bg-surface dark:bg-surface-container-low border border-outline-variant dark:border-outline rounded text-body-sm font-body-sm pl-8 pr-3 py-1.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-on-surface placeholder:text-secondary h-8" placeholder="Search resources..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="notifications" class="p-1.5 rounded hover:bg-surface-container-low dark:hover:bg-surface-container-high text-secondary dark:text-secondary-fixed-dim transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button aria-label="settings" class="p-1.5 rounded hover:bg-surface-container-low dark:hover:bg-surface-container-high text-secondary dark:text-secondary-fixed-dim transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+<button aria-label="help" class="p-1.5 rounded hover:bg-surface-container-low dark:hover:bg-surface-container-high text-secondary dark:text-secondary-fixed-dim transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</button>
+</div>
+<div class="w-8 h-8 rounded-full bg-tertiary-container overflow-hidden border border-outline-variant dark:border-outline shrink-0 ml-2">
+<img alt="Operator Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBud_4nWTgLvLn-AKVyZI_mOJ1IucHTRtcCth_eyeMcTd4kGpdpNSyKQby-zw9gGFJ1-ot8dDKcFw3Sym_skDQnfvgcBsMKZG4D5Zz9AhgCMKjpcrBDny_GGVAGMtQKlxqB9MYhSE5Z7B-iBnK14sUr-yJAzTJ-mTpu2QsxgMU2Nh4CVjCs_2Dhh-zpDfqKE3dTIMGGDxGGCzRlAsDqSFkTFflfDWMasYL5Tc4gykNILhx-mKbKZrjiDBeRMsDHEbOQf4R08mMS4k50"/>
+</div>
+</div>
+</header>
+<!-- Sub Navigation for What-If + Planning -->
+<div class="bg-surface-container-lowest dark:bg-surface border-b border-outline-variant dark:border-outline h-10 flex items-center px-gutter shrink-0">
+<nav class="h-full flex items-center">
+<ul class="flex gap-6 h-full items-center">
+<li class="h-full flex items-center border-b-2 border-transparent">
+<a class="text-label-sm font-label-sm text-secondary hover:text-primary transition-colors" href="#">Scenario List</a>
+</li>
+<li class="h-full flex items-center border-b-2 border-primary">
+<a class="text-label-sm font-label-sm text-primary font-semibold" href="#">Topology</a>
+</li>
+<li class="h-full flex items-center border-b-2 border-transparent">
+<a class="text-label-sm font-label-sm text-secondary hover:text-primary transition-colors" href="#">Cost Analysis</a>
+</li>
+<li class="h-full flex items-center border-b-2 border-transparent">
+<a class="text-label-sm font-label-sm text-secondary hover:text-primary transition-colors" href="#">Deployment Plan</a>
+</li>
+</ul>
+</nav>
+</div>
+<!-- Main Content Area -->
+<main class="flex-1 flex overflow-hidden relative">
+<!-- Left Control Panel (240px) -->
+<aside class="w-[240px] bg-surface-container-lowest dark:bg-surface-dim border-r border-outline-variant dark:border-outline flex flex-col shrink-0 overflow-y-auto">
+<div class="p-4 border-b border-outline-variant dark:border-outline">
+<h2 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider mb-3">Filter &amp; Search</h2>
+<div class="relative w-full mb-2">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-secondary text-[16px]">search</span>
+<input class="w-full bg-surface dark:bg-surface-container-low border border-outline-variant dark:border-outline rounded text-body-sm font-body-sm pl-7 pr-2 py-1 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-on-surface placeholder:text-secondary h-7" placeholder="Find node or link..." type="text"/>
+</div>
+</div>
+<div class="p-4 border-b border-outline-variant dark:border-outline">
+<h2 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider mb-3">Topology Layers</h2>
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-2 cursor-pointer group">
+<input checked="" class="rounded border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">Core Backbone</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input checked="" class="rounded border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">Aggregation Edge</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="rounded border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">Access Nodes</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="rounded border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">Proposed Additions</span>
+</label>
+</div>
+</div>
+<div class="p-4 border-b border-outline-variant dark:border-outline">
+<h2 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider mb-3">Overlay Metrics</h2>
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-2 cursor-pointer group">
+<input checked="" class="border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" name="overlay" type="radio" value="utilization"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">Simulated Utilization</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" name="overlay" type="radio" value="latency"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">Estimated Latency</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" name="overlay" type="radio" value="cost"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">Cost Impact</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="border-outline text-primary focus:ring-primary bg-surface h-4 w-4 cursor-pointer" name="overlay" type="radio" value="none"/>
+<span class="text-body-sm font-body-sm text-on-surface group-hover:text-primary transition-colors">None (Structural)</span>
+</label>
+</div>
+</div>
+<div class="p-4 flex-1 flex flex-col">
+<h2 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider mb-3">Selection Details</h2>
+<div class="flex-1 bg-surface dark:bg-surface-container-low border border-outline-variant dark:border-outline rounded p-3 flex flex-col justify-center items-center text-center">
+<span class="material-symbols-outlined text-secondary text-3xl mb-2 opacity-50">touch_app</span>
+<p class="text-body-sm font-body-sm text-secondary">Select a node or link on the canvas to view simulated impact details.</p>
+</div>
+</div>
+</aside>
+<!-- Canvas Area -->
+<div class="flex-1 bg-surface-container-low dark:bg-surface-container-lowest relative overflow-hidden flex flex-col">
+<!-- Tools/Actions floating top right -->
+<div class="absolute top-4 right-4 z-10 flex gap-2">
+<div class="bg-surface-container-lowest dark:bg-surface border border-outline-variant dark:border-outline rounded shadow-sm flex overflow-hidden">
+<button class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-high text-secondary border-r border-outline-variant dark:border-outline transition-colors" title="Zoom In">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-high text-secondary border-r border-outline-variant dark:border-outline transition-colors" title="Zoom Out">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-high text-secondary transition-colors" title="Fit to Screen">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+</div>
+<button class="bg-primary hover:bg-surface-tint text-on-primary text-label-md font-label-md px-4 py-1.5 rounded shadow-sm transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+                    Run Simulation
+                </button>
+</div>
+<!-- The Graph Canvas (Simulated with SVG for visual representation) -->
+<div class="flex-1 w-full h-full relative cursor-move">
+<!-- Using an animated SVG as a placeholder for the complex node-link graph -->
+
+<!-- Static overlay to represent specific "What-If" bottleneck visualization requested -->
+<svg class="absolute inset-0 pointer-events-none" height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter height="140%" id="glow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="2"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<!-- Links -->
+<line stroke="#bcc8d3" stroke-width="2" x1="20%" x2="40%" y1="30%" y2="50%"></line>
+<line stroke="#bcc8d3" stroke-width="2" x1="40%" x2="60%" y1="50%" y2="40%"></line>
+<line stroke="#bcc8d3" stroke-width="1.5" x1="60%" x2="75%" y1="40%" y2="60%"></line>
+<!-- Bottleneck links (Red) -->
+<line filter="url(#glow)" stroke="#ba1a1a" stroke-width="4" x1="40%" x2="45%" y1="50%" y2="70%"></line>
+<line filter="url(#glow)" stroke="#ba1a1a" stroke-width="3" x1="45%" x2="65%" y1="70%" y2="80%"></line>
+<line stroke="#ff7900" stroke-width="2.5" x1="60%" x2="80%" y1="40%" y2="30%"></line> <!-- Warning link -->
+<line stroke="#bcc8d3" stroke-width="1" x1="20%" x2="30%" y1="30%" y2="70%"></line>
+<line stroke="#bcc8d3" stroke-width="1.5" x1="30%" x2="45%" y1="70%" y2="70%"></line>
+<!-- Nodes -->
+<circle cx="20%" cy="30%" fill="#ffffff" r="8" stroke="#546069" stroke-width="2"></circle>
+<circle cx="40%" cy="50%" fill="#ffffff" r="12" stroke="#003a5b" stroke-width="3"></circle>
+<circle cx="60%" cy="40%" fill="#ffffff" r="10" stroke="#003a5b" stroke-width="2"></circle>
+<circle cx="75%" cy="60%" fill="#ffffff" r="8" stroke="#546069" stroke-width="2"></circle>
+<circle cx="45%" cy="70%" fill="#ffffff" r="10" stroke="#ba1a1a" stroke-width="3"></circle>
+<circle cx="65%" cy="80%" fill="#ffffff" r="8" stroke="#ba1a1a" stroke-width="2"></circle>
+<circle cx="80%" cy="30%" fill="#ffffff" r="8" stroke="#ff7900" stroke-width="2"></circle>
+<circle cx="30%" cy="70%" fill="#ffffff" r="6" stroke="#546069" stroke-width="2"></circle>
+<!-- Node Labels (selective for density) -->
+<text fill="#1a1c1c" font-family="Inter" font-size="11" font-weight="500" text-anchor="middle" x="40%" y="47%">LON-CORE-01</text>
+<text fill="#1a1c1c" font-family="Inter" font-size="11" font-weight="500" text-anchor="middle" x="60%" y="37%">PAR-CORE-02</text>
+<text fill="#ba1a1a" font-family="Inter" font-size="11" font-weight="600" text-anchor="middle" x="45%" y="74%">MAD-AGG-01</text>
+</svg>
+</div>
+<!-- Legend (bottom-right) -->
+<div class="absolute bottom-10 right-4 bg-surface-container-lowest dark:bg-surface border border-outline-variant dark:border-outline rounded shadow-sm p-3 w-48 z-10">
+<h3 class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider mb-2 border-b border-outline-variant dark:border-outline pb-1">Utilization</h3>
+<ul class="flex flex-col gap-1.5">
+<li class="flex items-center gap-2">
+<div class="w-4 h-1 bg-[#ba1a1a] rounded-sm"></div>
+<span class="text-label-sm font-label-sm text-on-surface">&gt; 90% (Bottleneck)</span>
+</li>
+<li class="flex items-center gap-2">
+<div class="w-4 h-1 bg-[#ff7900] rounded-sm"></div>
+<span class="text-label-sm font-label-sm text-on-surface">75% - 90% (Warning)</span>
+</li>
+<li class="flex items-center gap-2">
+<div class="w-4 h-1 bg-[#006398] rounded-sm"></div>
+<span class="text-label-sm font-label-sm text-on-surface">50% - 75% (Healthy)</span>
+</li>
+<li class="flex items-center gap-2">
+<div class="w-4 h-1 bg-[#bcc8d3] rounded-sm"></div>
+<span class="text-label-sm font-label-sm text-on-surface">&lt; 50% (Underutilized)</span>
+</li>
+</ul>
+</div>
+<!-- Footer Status Bar inside canvas area -->
+<div class="absolute bottom-0 w-full h-6 bg-surface-container-low dark:bg-surface-container-highest border-t border-outline-variant dark:border-outline flex items-center px-3 justify-between text-mono-data font-mono-data text-secondary z-10">
+<span>Scenario: Q3 Capacity Expansion v2 (Unsaved changes)</span>
+<span>156 nodes, 412 edges visible | Layout: Force Directed</span>
+</div>
+</div>
+</main>
+</body></html>

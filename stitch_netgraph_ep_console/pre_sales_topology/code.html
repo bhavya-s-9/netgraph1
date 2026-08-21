@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pre-Sales Topology - Netgraph EP Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-tint": "#9a4600",
+                      "primary-fixed": "#ffdbc9",
+                      "inverse-on-surface": "#f1f1f1",
+                      "on-tertiary": "#ffffff",
+                      "outline-variant": "#e0c0af",
+                      "surface-container-high": "#e8e8e8",
+                      "primary-container": "#ff7900",
+                      "on-tertiary-container": "#003a5b",
+                      "on-background": "#1a1c1c",
+                      "surface-container-low": "#f3f3f3",
+                      "on-secondary-fixed": "#111d25",
+                      "secondary-fixed-dim": "#bcc8d3",
+                      "primary-fixed-dim": "#ffb68c",
+                      "secondary-container": "#d5e1ec",
+                      "tertiary-container": "#00a8fc",
+                      "surface": "#f9f9f9",
+                      "on-surface-variant": "#584235",
+                      "surface-dim": "#dadada",
+                      "outline": "#8c7263",
+                      "error-container": "#ffdad6",
+                      "tertiary-fixed": "#cce5ff",
+                      "on-tertiary-fixed-variant": "#004b73",
+                      "on-error": "#ffffff",
+                      "on-primary-container": "#5c2700",
+                      "on-secondary-fixed-variant": "#3c4851",
+                      "secondary-fixed": "#d8e4ef",
+                      "secondary": "#546069",
+                      "on-primary-fixed-variant": "#753400",
+                      "inverse-surface": "#2f3131",
+                      "inverse-primary": "#ffb68c",
+                      "on-primary": "#ffffff",
+                      "primary": "#9a4600",
+                      "on-tertiary-fixed": "#001d31",
+                      "background": "#f9f9f9",
+                      "error": "#ba1a1a",
+                      "surface-bright": "#f9f9f9",
+                      "surface-container-highest": "#e2e2e2",
+                      "tertiary": "#006398",
+                      "on-secondary": "#ffffff",
+                      "on-primary-fixed": "#321200",
+                      "tertiary-fixed-dim": "#93ccff",
+                      "on-surface": "#1a1c1c",
+                      "surface-container": "#eeeeee",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-secondary-container": "#58646d",
+                      "surface-variant": "#e2e2e2"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-default": "12px",
+                      "cell-padding-y": "8px",
+                      "gutter": "16px",
+                      "stack-compact": "4px",
+                      "container-margin": "24px",
+                      "cell-padding-x": "12px"
+              },
+              "fontFamily": {
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "mono-data": [
+                              "monospace"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "11px",
+                              {
+                                      "lineHeight": "14px",
+                                      "letterSpacing": "0.03em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "mono-data": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body { background-color: var(--color-background); color: var(--color-on-background); overflow: hidden; }
+        .topology-canvas {
+            background-color: var(--color-surface);
+            background-image: 
+                linear-gradient(to right, #e8e8e8 1px, transparent 1px),
+                linear-gradient(to bottom, #e8e8e8 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #dadada; border-radius: 4px; }
+        
+        /* Node Shapes for Legend & CSS Canvas Demo */
+        .node-pop { clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); background: #1a1c1c; }
+        .node-p { background: #1a1c1c; border-radius: 2px; }
+        .node-rr { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); background: #006398; }
+        .node-orange { background: #ff7900; border-radius: 50%; }
+        
+        .edge-green { stroke: #2e7d32; stroke-width: 2; }
+        .edge-amber { stroke: #ed6c02; stroke-width: 2; }
+        .edge-red { stroke: #c62828; stroke-width: 3; }
+        .edge-neutral { stroke: #dadada; stroke-width: 1; }
+    </style>
+</head>
+<body class="flex flex-col h-screen font-body-md text-body-md bg-background overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-surface-dim border-b border-outline-variant dark:border-outline shadow-sm flex justify-between items-center w-full px-gutter h-14 shrink-0 z-50 relative">
+<div class="flex items-center space-x-6 h-full">
+<div class="text-headline-md font-headline-md font-bold text-primary dark:text-primary-fixed flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">hub</span>
+                Netgraph EP Console
+            </div>
+<nav class="hidden md:flex h-full items-end gap-6 text-label-md font-label-md">
+<!-- Active Pre-Sales -->
+<a class="text-primary dark:text-primary-fixed border-b-2 border-primary dark:border-primary-fixed pb-1 h-full flex items-end" href="#">Pre-Sales</a>
+<!-- Inactive Tabs -->
+<a class="text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed h-full flex items-end pb-1 mb-[2px]" href="#">What-If + Planning</a>
+<a class="text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed h-full flex items-end pb-1 mb-[2px]" href="#">Post-Sales</a>
+<a class="text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed h-full flex items-end pb-1 mb-[2px]" href="#">Trust</a>
+<a class="text-secondary dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed h-full flex items-end pb-1 mb-[2px]" href="#">Health</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex items-center bg-surface-container-low rounded-full px-3 py-1.5 border border-outline-variant">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-48 text-on-surface p-0 placeholder:text-secondary" placeholder="Search hosts, IPs..." type="text"/>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant">
+<button class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors rounded-full cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors rounded-full cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors rounded-full cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined">help</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-label-md ml-2 border border-outline-variant cursor-pointer">
+                    OP
+                </div>
+</div>
+</div>
+</header>
+<!-- Pre-Sales Sub-Navigation (Specific to this flow) -->
+<div class="bg-surface border-b border-surface-variant flex items-center px-gutter h-10 shrink-0 text-label-sm font-label-sm gap-4">
+<span class="text-secondary">Pre-Sales Context:</span>
+<a class="text-secondary hover:text-on-surface" href="#">Dashboard</a>
+<a class="text-secondary hover:text-on-surface" href="#">Quoting</a>
+<a class="text-primary font-bold border-b border-primary h-full flex items-center" href="#">Topology</a>
+<a class="text-secondary hover:text-on-surface" href="#">Capacity</a>
+</div>
+<!-- Main Content Area -->
+<div class="flex-1 flex overflow-hidden">
+<!-- SideNav (Sub-navigation replaced by context above, but left control panel takes precedence as requested) -->
+<!-- Left Control Panel (240px) -->
+<aside class="w-[240px] bg-surface-container-lowest border-r border-outline-variant flex flex-col shrink-0 h-full z-10 shadow-[1px_0_3px_rgba(0,0,0,0.05)]">
+<div class="p-cell-padding-x border-b border-outline-variant flex-shrink-0">
+<h2 class="text-label-md font-label-md text-on-surface uppercase mb-stack-default">Search Network</h2>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-[16px] text-secondary">search</span>
+<input class="w-full pl-8 pr-2 py-1.5 bg-surface-container-low border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Hostname or POP..." type="text"/>
+</div>
+</div>
+<div class="custom-scrollbar flex-1 overflow-y-auto">
+<!-- Layers -->
+<div class="p-cell-padding-x border-b border-outline-variant">
+<h3 class="text-label-md font-label-md text-on-surface uppercase mb-stack-default flex justify-between items-center">
+                        Layers
+                        <span class="material-symbols-outlined text-[14px] cursor-pointer text-secondary">expand_less</span>
+</h3>
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-2 cursor-pointer group">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" type="checkbox"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">Backbone + Optical</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" type="checkbox"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">Metro</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" type="checkbox"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">Aggregation</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" type="checkbox"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">Local-loop</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" type="checkbox"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">Control plane</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" type="checkbox"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">Service-attach</span>
+</label>
+</div>
+</div>
+<!-- Overlay -->
+<div class="p-cell-padding-x border-b border-outline-variant">
+<h3 class="text-label-md font-label-md text-on-surface uppercase mb-stack-default flex justify-between items-center">
+                        Overlay
+                        <span class="material-symbols-outlined text-[14px] cursor-pointer text-secondary">expand_less</span>
+</h3>
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-2 cursor-pointer group">
+<input class="border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" name="overlay" type="radio"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">None</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer group">
+<input checked="" class="border-outline-variant text-primary focus:ring-primary w-4 h-4 bg-surface" name="overlay" type="radio"/>
+<span class="text-body-sm text-on-surface-variant group-hover:text-on-surface">Utilisation</span>
+</label>
+</div>
+</div>
+<!-- Selection List -->
+<div class="p-cell-padding-x">
+<h3 class="text-label-md font-label-md text-on-surface uppercase mb-stack-default flex justify-between items-center">
+                        Selection
+                        <span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded text-[10px]">2</span>
+</h3>
+<div class="flex flex-col gap-2">
+<!-- Item 1 -->
+<div class="bg-surface border border-outline-variant rounded p-2 hover:border-primary transition-colors cursor-pointer flex flex-col gap-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-1.5">
+<div class="w-3 h-3 node-pop"></div>
+<span class="text-label-md font-label-md text-on-surface">POP-NYC-01</span>
+</div>
+<button class="text-secondary hover:text-error">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-mono-data">New York Metro / Core</span>
+</div>
+<!-- Item 2 -->
+<div class="bg-surface border border-outline-variant rounded p-2 hover:border-primary transition-colors cursor-pointer flex flex-col gap-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-1.5">
+<div class="w-3 h-3 node-p"></div>
+<span class="text-label-md font-label-md text-on-surface">P-RTR-LND-04</span>
+</div>
+<button class="text-secondary hover:text-error">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-mono-data">London Core / Backbone</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Canvas Area -->
+<main class="flex-1 relative topology-canvas cursor-grab active:cursor-grabbing">
+<!-- SVG Overlay for Graph edges -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none">
+<!-- Neutral Edges -->
+<line class="edge-neutral" x1="20%" x2="40%" y1="30%" y2="50%"></line>
+<line class="edge-neutral" x1="40%" x2="60%" y1="50%" y2="20%"></line>
+<line class="edge-neutral" x1="70%" x2="85%" y1="70%" y2="40%"></line>
+<!-- Utilisation Edges -->
+<line class="edge-green" x1="40%" x2="30%" y1="50%" y2="70%"></line>
+<line class="edge-amber" x1="60%" x2="85%" y1="20%" y2="40%"></line>
+<line class="edge-red" x1="40%" x2="70%" y1="50%" y2="70%"></line>
+<line class="edge-green" x1="30%" x2="70%" y1="70%" y2="70%"></line>
+</svg>
+<!-- Node Elements (Absolute positioned over SVG) -->
+<!-- POP-NYC-01 (Hex) -->
+<div class="absolute w-8 h-8 node-pop flex items-center justify-center text-white text-[10px] font-bold shadow-sm" style="left: 40%; top: 50%; transform: translate(-50%, -50%); cursor: pointer;" title="POP-NYC-01">
+</div>
+<div class="absolute text-label-sm font-label-sm font-mono-data text-on-surface bg-surface-container-lowest/80 px-1 rounded shadow-sm border border-outline-variant" style="left: 40%; top: calc(50% + 20px); transform: translateX(-50%);">
+                POP-NYC-01
+            </div>
+<!-- P-RTR-LND-04 (Dark Square) -->
+<div class="absolute w-5 h-5 node-p shadow-sm" style="left: 70%; top: 70%; transform: translate(-50%, -50%); cursor: pointer;" title="P-RTR-LND-04"></div>
+<div class="absolute text-label-sm font-label-sm font-mono-data text-on-surface bg-surface-container-lowest/80 px-1 rounded shadow-sm border border-outline-variant" style="left: 70%; top: calc(70% + 16px); transform: translateX(-50%);">
+                P-RTR-LND-04
+            </div>
+<!-- Generic Orange Dots -->
+<div class="absolute w-3 h-3 node-orange shadow-sm" style="left: 20%; top: 30%; transform: translate(-50%, -50%); cursor: pointer;"></div>
+<div class="absolute w-3 h-3 node-orange shadow-sm" style="left: 30%; top: 70%; transform: translate(-50%, -50%); cursor: pointer;"></div>
+<!-- Route Reflector (Diamond) -->
+<div class="absolute w-4 h-4 node-rr shadow-sm" style="left: 60%; top: 20%; transform: translate(-50%, -50%); cursor: pointer;"></div>
+<!-- POP-FRA-02 (Hex) -->
+<div class="absolute w-6 h-6 node-pop shadow-sm" style="left: 85%; top: 40%; transform: translate(-50%, -50%); cursor: pointer;"></div>
+<!-- Floating Controls (Top Right Map Controls) -->
+<div class="absolute top-4 right-4 flex flex-col gap-2 bg-surface-container-lowest p-1 rounded-lg border border-outline-variant shadow-sm z-20">
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface-variant transition-colors" title="Zoom In">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+<div class="h-px bg-outline-variant mx-1"></div>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface-variant transition-colors" title="Zoom Out">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<div class="h-px bg-outline-variant mx-1"></div>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface-variant transition-colors" title="Fit to Screen">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+</div>
+<!-- Legend Container (Bottom Right) -->
+<div class="absolute bottom-4 right-4 bg-surface-container-lowest border border-outline-variant rounded-lg p-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] w-48 z-20">
+<h4 class="text-label-sm font-label-sm text-on-surface uppercase mb-2">Utilisation Thresholds</h4>
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<div class="w-4 h-1 bg-[#2e7d32] rounded-full"></div>
+<span class="text-label-sm font-label-sm font-mono-data text-on-surface-variant">&lt; 65% (Optimal)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-4 h-1 bg-[#ed6c02] rounded-full"></div>
+<span class="text-label-sm font-label-sm font-mono-data text-on-surface-variant">65% – 85% (Warning)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-4 h-1 bg-[#c62828] rounded-full"></div>
+<span class="text-label-sm font-label-sm font-mono-data text-on-surface-variant">≥ 85% (Critical)</span>
+</div>
+</div>
+<div class="h-px bg-outline-variant my-2"></div>
+<h4 class="text-label-sm font-label-sm text-on-surface uppercase mb-2">Node Types</h4>
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 node-pop"></div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">POP (Super-node)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 node-p"></div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">P Router</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 node-rr"></div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Route Reflector</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 node-orange"></div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Standard Node</span>
+</div>
+</div>
+</div>
+<!-- Footer Meta Bar (Absolute Bottom) -->
+<div class="absolute bottom-0 left-0 w-full h-8 bg-surface-container-lowest border-t border-outline-variant flex items-center px-4 z-10 text-label-sm font-label-sm">
+<div class="flex items-center gap-4 text-secondary font-mono-data">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary inline-block"></span> 142 nodes visible</span>
+<span class="text-outline-variant">|</span>
+<span>384 edges visible</span>
+<span class="text-outline-variant">|</span>
+<span>Rendering Time: 42ms</span>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,115 @@
+{
+  "id": "d3a9061cee8a",
+  "title": "What's the sellable bandwidth on PAR\u2192MAD for standard class?",
+  "created_at": 1786353524.4728115,
+  "updated_at": 1786415518.4568772,
+  "pinned_agent": null,
+  "turn_count": 15,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "What's the sellable bandwidth on PAR\u2192MAD for standard class?",
+      "at": 1786353552.4674459,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Sellable bandwidth \u2014 PAR \u2192 MAD, `standard`\n\n- Max sellable: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: `n/a`",
+      "at": 1786353566.7587986,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "How much can we sell on MAR\u2192SIN for real_time class with dual-carrier redundancy?",
+      "at": 1786353602.3881092,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "### Sellable bandwidth \u2014 MAR \u2192 SIN, `real_time`\n\n- Max sellable: **0.0 Gbps**\n- Limiting link: `n/a`\n- Per-class breakdown: `n/a`\n\n**Corridor Overview:**\nWhile paths exist between Marseille and Singapore, no pair of edge-disjoint paths is available to support the requested dual-carrier redundancy for the `real_time` class. All candidate paths rely on the same backbone link (`MAR-P-05--SIN-P-01--backbone--00005`).",
+      "at": 1786353610.2116516,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Top 5 paths between AMS and FRA",
+      "at": 1786353700.693351,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "Here are the top 5 paths between Amsterdam (AMS) and Frankfurt (FRA):\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n|---|---|---|---|---|---|---|\n| 1 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-02 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | orange, telia | carrier:orange, carrier:telia |\n| 2 | AMS-PE_VPN-01 \u2192 AMS-P-05 \u2192 STO-PE_VPN-01 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-05--AMS-PE_VPN-01--metro--00762` | orange, telia | carrier:orange, carrier:telia |\n| 3 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-03 \u2192 FRA-P-04 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | orange, sparkle | carrier:orange, carrier:sparkle |\n| 4 | AMS-PE_VPN-01 \u2192 AMS-P-05 \u2192 STO-PE_INTERNET-03 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-05--AMS-PE_VPN-01--metro--00762` | sparkle, telia | carrier:sparkle, carrier:telia |\n| 5 | AMS-PE_VPN-01 \u2192 AMS-P-01 \u2192 STO-PE_VPN-04 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 17.94 | 100.0 | `AMS-P-01--AMS-PE_VPN-01--metro--00761` | sparkle | carrier:sparkle |",
+      "at": 1786353717.983664,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Show me the shortest path from PAR to LIS",
+      "at": 1786353740.1170118,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "The shortest path from Paris (PAR) to Lisbon (LIS) is:\n\n**PAR-PE_VPN-01** \u2192 **PAR-P-04** \u2192 **LYS-PE_INTERNET-01** \u2192 **MAR-P-05** \u2192 **LIS-PE_VPN-03** \u2192 **LIS-CE-12** \u2192 **LIS-PE_VPN-01**\n\n- **Latency:** 15.80 ms\n- **Bottleneck:** 10.0 Gbps\n- **Carriers:** orange, sparkle",
+      "at": 1786353745.7882206,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What's the lowest-latency route London to Tokyo?",
+      "at": 1786353776.3768897,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "The lowest-latency route from London (LON) to Tokyo (TYO) is:\n\n**LON-PE_VPN-01** \u2192 **LON-P-02** \u2192 **PAR-P-01** \u2192 **LYS-PE_VPN-03** \u2192 **MAR-P-04** \u2192 **HKG-P-02** \u2192 **SEL-PE_VPN-05** \u2192 **TYO-P-02** \u2192 **TYO-PE_VPN-01**\n\n- **Latency:** 86.54 ms\n- **Bottleneck:** 100.0 Gbps\n- **Carriers:** ntt, orange, pccw_global, sparkle, telia",
+      "at": 1786353783.5270033,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Give me 3 candidate paths PAR\u2192NYC avoiding subsea cables",
+      "at": 1786353803.781229,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "Here are the 3 candidate paths from Paris (PAR) to New York (NYC). \n\n*Note: All available paths for this corridor utilize subsea infrastructure (e.g., `cable:dunant`), as there are no terrestrial-only routes between Europe and North America.*\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | PAR-PE_VPN-01 \u2192 BRANCH-cust-001-FR-02 \u2192 PAR-PE_VPN-02 \u2192 PAR-P-02 \u2192 NYC-P-03 \u2192 NYC-PE_VPN-01 | 37.70 | 1.0 | `BRANCH-cust-001-FR-02--PAR-PE_VPN-01--local_loop--100003` | orange | cable:dunant, carrier:orange |\n| 2 | PAR-PE_VPN-01 \u2192 BRANCH-cust-002-FR-07 \u2192 PAR-PE_VPN-02 \u2192 PAR-P-02 \u2192 NYC-P-03 \u2192 NYC-PE_VPN-01 | 37.70 | 1.0 | `BRANCH-cust-002-FR-07--PAR-PE_VPN-01--local_loop--100107` | orange | cable:dunant, carrier:orange |\n| 3 | PAR-PE_VPN-01 \u2192 BRANCH-cust-002-FR-10 \u2192 PAR-PE_VPN-02 \u2192 PAR-P-02 \u2192 NYC-P-03 \u2192 NYC-PE_VPN-01 | 37.70 | 1.0 | `BRANCH-cust-002-FR-10--PAR-PE_VPN-01--local_loop--100112` | orange | cable:dunant, carrier:orange |",
+      "at": 1786353818.2732038,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Top paths BOM\u2192FRA with SRLG-disjoint backup",
+      "at": 1786353825.9093242,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "**Candidate paths (3 from solver.paths):**\n\n| # | Hops | Latency p95 (ms) | Bottleneck (Gbps) | Bottleneck link | Carriers | SRLGs |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | BOM-PE_VPN-01 \u2192 BOM-CE-04 \u2192 BOM-PE_VPN-04 \u2192 HKG-P-02 \u2192 MAR-P-04 \u2192 MIL-PE_VPN-05 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 93.84 | 10.0 | `BOM-CE-04--BOM-PE_VPN-01--aggregation--02571` | orange, tata | cable:aae_1, carrier:orange, carrier:tata |\n| 2 | BOM-PE_VPN-01 \u2192 BOM-CE-11 \u2192 BOM-PE_VPN-04 \u2192 HKG-P-02 \u2192 MAR-P-04 \u2192 MIL-PE_VPN-05 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 93.84 | 10.0 | `BOM-CE-11--BOM-PE_VPN-01--aggregation--02584` | orange, tata | cable:aae_1, carrier:orange, carrier:tata |\n| 3 | BOM-PE_VPN-01 \u2192 BOM-CE-04 \u2192 BOM-PE_VPN-04 \u2192 HKG-P-02 \u2192 MAR-P-04 \u2192 RUH-PE_VPN-02 \u2192 FRA-P-01 \u2192 FRA-PE_VPN-01 | 151.41 | 10.0 | `BOM-CE-04--BOM-PE_VPN-01--aggregation--02571` | orange, sparkle, tata, telia | cable:aae_1, carrier:orange, carrier:sparkle, carrier:tata, carrier:telia |\n\n**Diversity Analysis:**\n- **SRLG-disjoint backup:** Not found. The solver could not identify a pair of paths that are completely SRLG-disjoint for the BOM \u2192 FRA corridor. All candidate paths currently share common risk factors (e.g., `cable:aae_1`).",
+      "at": 1786353844.8538318,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "what is srlg disjoint",
+      "at": 1786415518.4568772,
+      "agent_name": null,
+      "trace_id": null
+    }
+  ]
+}

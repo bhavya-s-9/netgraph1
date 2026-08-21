@@ -1,0 +1,20 @@
+name: postsales
+description: |
+  Post-sales planned changes — upgrade bandwidth, swap paths, add diversity, migrate carriers
+  for an existing customer service. Enumerates options, elaborates on demand, emits intent JSON
+  + rollback + change ticket on execute.
+intent_keywords:
+  - upgrade
+  - downgrade
+  - migrate
+  - move
+  - swap
+  - reroute
+  - expand
+  - reduce
+  - change
+  - increase
+  - decrease
+  - diversity
+tool_cap: 12
+abstain_floor: 2

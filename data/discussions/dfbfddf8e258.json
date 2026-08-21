@@ -1,0 +1,101 @@
+{
+  "id": "dfbfddf8e258",
+  "title": "What if the FRA POP drops for 8 hours? Which anchor customer",
+  "created_at": 1786424296.9168446,
+  "updated_at": 1786425710.4926245,
+  "pinned_agent": null,
+  "turn_count": 13,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "What if the FRA POP drops for 8 hours? Which anchor customers get hit hardest?",
+      "at": 1786424300.1435666,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "_Agent abstained: llm_call_failed_",
+      "at": 1786424312.0967321,
+      "agent_name": "mitigation",
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "_Agent abstained: llm_call_failed_",
+      "at": 1786424312.1248956,
+      "agent_name": "mitigation",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "What if the FRA POP drops for 8 hours? Which anchor customers get hit hardest?",
+      "at": 1786424341.1539197,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "## What breaks if FRA goes down for 8h?\n\n**Bottom line:** 27 customers, 100 services affected. **59 SLA breaches.**\nEstimated credit exposure: **\u20ac161,295** (27 anchor customers hit, 13 contracts up for renewal in 6 months).\n\n### Affected customers (worst-first)\n\n| Customer | Tier | Service | Class | MRC | MTTR | Breach? | Credit exposure | Contract |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| BioTech Innova | premium | svc-000084 | critical_data | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2028-01-04 |\n| BioTech Innova | premium | svc-000090 | standard | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2027-04-14 |\n| BioTech Innova | premium | svc-000091 | critical_data | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2030-01-28 |\n| BankCard Processing | premium | svc-000103 | real_time | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2030-10-25 |\n| BankCard Processing | premium | svc-000108 | real_time | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2027-08-09 |\n| HealthFirst Network | premium | svc-000138 | standard | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2029-02-10 |\n| HealthFirst Network | premium | svc-000140 | critical_data | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2030-07-01 |\n| ParisLuxury Holdings | premium | svc-000161 | real_time | \u20ac28,000/mo | 4h | **YES** | \u20ac8,400 | ends 2029-03-20 |\n| EuroPharma Group | premium | svc-000040 | critical_data | \u20ac22,000/mo | 4h | **YES** | \u20ac6,600 | ends 2027-02-18 |\n| EU Public Health Agency | premium | svc-000063 | standard | \u20ac22,000/mo | 4h | **YES** | \u20ac6,600 | ends 2028-06-27 |\n\n_+ 90 more affected customers, see full list via twin.what_if_pop_down_",
+      "at": 1786424397.4578424,
+      "agent_name": "mitigation",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "are reroutes available fot these? and if so what are they",
+      "at": 1786424782.2684672,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "Yes, viable reroutes are available for all the mentioned services.\n\n### Reroute Summary\n\n| Service | Customer | Endpoints | Viable? | Best Alt Latency | Bottleneck | Carriers |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| **svc-000084** | BioTech Innova | MUN $\\rightarrow$ STO | **Yes** | 14.05 ms | 10.0 Gbps | Orange |\n| **svc-000090** | BioTech Innova | MUN $\\rightarrow$ ROM | **Yes** | 10.27 ms | 10.0 Gbps | Orange, Sparkle |\n| **svc-000091** | BioTech Innova | MUN $\\rightarrow$ HKG | **Yes** | 122.74 ms | 10.0 Gbps | NTT, Sparkle, Tata, Telia |\n| **svc-000103** | BankCard Proc. | FRA $\\rightarrow$ LON | **Yes** | 27.49 ms | 100.0 Gbps | Orange, Telia |\n| **svc-000108** | BankCard Proc. | FRA $\\rightarrow$ SIN | **Yes** | 160.06 ms | 10.0 Gbps | NTT, Orange, Sparkle, Tata |\n\n**Technical Note:** All identified alternate paths can carry the current bandwidth demand of the services. For the BioTech Innova services (MUN endpoints), the reroutes primarily shift traffic through AMS or FRA depending on the destination.",
+      "at": 1786424806.5743954,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "Which links need upgrading across the network?",
+      "at": 1786425239.108764,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "No links currently above the 30.0% utilization threshold. The network has healthy headroom on every corridor scanned.\n\nIf you want to see the top-N by absolute utilization regardless of threshold, ask \"show me the top 10 busiest links.\"",
+      "at": 1786425243.9985998,
+      "agent_name": "feasibility",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "how me the top 10 busiest links.",
+      "at": 1786425265.573524,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "The network currently has no links with significant utilization; the top 10 busiest links all show 0.0% utilization.\n\n### Top 10 Busiest Links\n\n| Rank | Link ID | Endpoints | Capacity | Util % | Services |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| 1 | `...metro--00705` | PAR-PE_VPN-01 $\\rightarrow$ PAR-P-04 | 100.0 Gbps | 0.0% | 421 |\n| 2 | `...metro--00706` | PAR-PE_VPN-01 $\\rightarrow$ PAR-P-01 | 100.0 Gbps | 0.0% | 305 |\n| 3 | `...local_loop--100000` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-001-FR-01 | 1.0 Gbps | 0.0% | 0 |\n| 4 | `...local_loop--100003` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-001-FR-02 | 1.0 Gbps | 0.0% | 134 |\n| 5 | `...local_loop--100005` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-001-FR-03 | 1.0 Gbps | 0.0% | 28 |\n| 6 | `...local_loop--100006` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-001-FR-04 | 1.0 Gbps | 0.0% | 0 |\n| 7 | `...local_loop--100107` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-002-FR-07 | 1.0 Gbps | 0.0% | 0 |\n| 8 | `...local_loop--100110` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-002-FR-09 | 1.0 Gbps | 0.0% | 0 |\n| 9 | `...local_loop--100112` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-002-FR-10 | 1.0 Gbps | 0.0% | 0 |\n| 10 | `...local_loop--100114` | PAR-PE_VPN-01 $\\rightarrow$ BRANCH-cust-002-FR-11 | 1.0 Gbps | 0.0% | 0 |",
+      "at": 1786425287.384317,
+      "agent_name": "generalist",
+      "trace_id": null
+    },
+    {
+      "role": "user",
+      "markdown": "how me the top 10 busiest links.",
+      "at": 1786425680.6111028,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "The network currently has no links with significant utilization; no links meet the default upgrade threshold (60.0%).\n\nBased on the most recent scan, there are no candidates for upgrade, and the top links are currently reporting 0.0% utilization.",
+      "at": 1786425710.4926245,
+      "agent_name": "generalist",
+      "trace_id": null
+    }
+  ]
+}

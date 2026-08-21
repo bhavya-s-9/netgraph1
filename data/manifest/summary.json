@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "topology_hash": "b6d24e3f4d0965b24920cd0febe68bfba449457069cd9da5979a43d28de01445",
+  "device_count": 2355,
+  "link_count": 3870,
+  "customer_count": 1800,
+  "anchor_customer_count": 50,
+  "background_customer_count": 1750,
+  "service_count": 8809,
+  "services_with_path": 8809,
+  "historian_links": 100,
+  "historian_samples_total": 2592000
+}

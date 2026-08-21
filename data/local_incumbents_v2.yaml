@@ -1,0 +1,43 @@
+# Local-incumbent telcos per country.
+#
+# These are the carriers Orange Business leases capacity from for:
+#   • last-mile (customer office → Orange POP)
+#   • in-country backhaul (between Orange POPs in the same country)
+#
+# Different from international wholesale carriers (orange/telia/lumen/etc.)
+# which appear in `catalog_v2.yaml`.
+#
+# `dominant` = the provider most likely to be used by Orange Business in that
+# country (market share / Orange's historical partnerships).
+
+incumbents:
+  - { country: FR, country_name: France,        providers: [orange_local, sfr, bouygues],            dominant: orange_local }
+  - { country: UK, country_name: United Kingdom,providers: [bt_openreach, virgin_media],             dominant: bt_openreach }
+  - { country: DE, country_name: Germany,       providers: [deutsche_telekom, vodafone_de],          dominant: deutsche_telekom }
+  - { country: NL, country_name: Netherlands,   providers: [kpn, vodafone_nl],                       dominant: kpn }
+  - { country: ES, country_name: Spain,         providers: [telefonica_es, vodafone_es],             dominant: telefonica_es }
+  - { country: IT, country_name: Italy,         providers: [tim, vodafone_it, fastweb],              dominant: tim }
+  - { country: SE, country_name: Sweden,        providers: [telia_se, telenor_se],                   dominant: telia_se }
+  - { country: PL, country_name: Poland,        providers: [orange_pl, t_mobile_pl, play],           dominant: orange_pl }
+  - { country: AT, country_name: Austria,       providers: [a1_telekom, magenta],                    dominant: a1_telekom }
+  - { country: BE, country_name: Belgium,       providers: [proximus, telenet],                      dominant: proximus }
+  - { country: CH, country_name: Switzerland,   providers: [swisscom, sunrise],                      dominant: swisscom }
+  - { country: PT, country_name: Portugal,      providers: [meo, nos, vodafone_pt],                  dominant: meo }
+  - { country: IE, country_name: Ireland,       providers: [eir, virgin_ie],                         dominant: eir }
+  - { country: TR, country_name: Turkey,        providers: [turk_telekom, turkcell],                 dominant: turk_telekom }
+  - { country: AE, country_name: UAE,           providers: [etisalat, du],                           dominant: etisalat }
+  - { country: ZA, country_name: South Africa,  providers: [telkom_sa, mtn, vodacom],                dominant: telkom_sa }
+  - { country: EG, country_name: Egypt,         providers: [telecom_egypt, vodafone_eg],             dominant: telecom_egypt }
+
+  - { country: US, country_name: United States, providers: [at_t, verizon, lumen_local, t_mobile],   dominant: at_t }
+  - { country: CA, country_name: Canada,        providers: [bell, rogers, telus],                    dominant: bell }
+  - { country: BR, country_name: Brazil,        providers: [vivo, claro_br, oi],                     dominant: vivo }
+
+  - { country: JP, country_name: Japan,         providers: [ntt_east_west, kddi, softbank],          dominant: ntt_east_west }
+  - { country: SG, country_name: Singapore,     providers: [singtel, starhub, m1],                   dominant: singtel }
+  - { country: HK, country_name: Hong Kong,     providers: [hkt, hgc, smartone],                     dominant: hkt }
+  - { country: KR, country_name: South Korea,   providers: [kt, sk_broadband, lg_uplus],             dominant: kt }
+  - { country: CN, country_name: China,         providers: [china_telecom, china_unicom, china_mobile], dominant: china_telecom }
+  - { country: IN, country_name: India,         providers: [jio, airtel, tata_communications_in, bsnl], dominant: jio }
+  - { country: TH, country_name: Thailand,      providers: [ais, true, dtac],                        dominant: ais }
+  - { country: AU, country_name: Australia,     providers: [telstra, optus, tpg],                    dominant: telstra }

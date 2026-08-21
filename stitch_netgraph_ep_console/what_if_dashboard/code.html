@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>What-If + Planning Dashboard - Netgraph EP Console</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS via CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#eeeeee",
+                        "primary-fixed": "#ffdbc9",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#f9f9f9",
+                        "surface-variant": "#e2e2e2",
+                        "on-error-container": "#93000a",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#004b73",
+                        "on-secondary-container": "#58646d",
+                        "inverse-on-surface": "#f1f1f1",
+                        "secondary": "#546069",
+                        "tertiary-fixed-dim": "#93ccff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed-variant": "#3c4851",
+                        "surface-dim": "#dadada",
+                        "on-tertiary-container": "#003a5b",
+                        "secondary-fixed": "#d8e4ef",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f9f9f9",
+                        "on-surface-variant": "#584235",
+                        "on-secondary-fixed": "#111d25",
+                        "inverse-surface": "#2f3131",
+                        "secondary-fixed-dim": "#bcc8d3",
+                        "on-surface": "#1a1c1c",
+                        "primary-container": "#ff7900",
+                        "error": "#ba1a1a",
+                        "on-primary-fixed": "#321200",
+                        "outline-variant": "#e0c0af",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-tertiary-fixed": "#001d31",
+                        "surface-tint": "#9a4600",
+                        "surface": "#f9f9f9",
+                        "tertiary-fixed": "#cce5ff",
+                        "outline": "#8c7263",
+                        "secondary-container": "#d5e1ec",
+                        "on-primary-fixed-variant": "#753400",
+                        "on-primary-container": "#5c2700",
+                        "surface-container-low": "#f3f3f3",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e8e8e8",
+                        "tertiary-container": "#00a8fc",
+                        "inverse-primary": "#ffb68c",
+                        "primary-fixed-dim": "#ffb68c",
+                        "primary": "#9a4600",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#006398",
+                        "on-background": "#1a1c1c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-default": "12px",
+                        "cell-padding-x": "12px",
+                        "container-margin": "24px",
+                        "stack-compact": "4px",
+                        "gutter": "16px",
+                        "cell-padding-y": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "mono-data": ["monospace"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500"}],
+                        "mono-data": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Custom Utility for Material Symbols */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Subtle shadow for tiles */
+        .tile-shadow {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
+<!-- Global TopNavBar -->
+<header class="bg-inverse-surface border-b border-outline-variant shadow-sm w-full top-0 sticky z-50">
+<div class="flex justify-between items-center w-full px-container-margin h-16 transition-all duration-200 ease-in-out">
+<div class="flex items-center gap-8">
+<span class="text-headline-md font-headline-md font-extrabold text-primary whitespace-nowrap">Netgraph EP Console</span>
+<nav class="hidden md:flex gap-6 h-full items-center pt-1 text-label-md font-label-md">
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded-DEFAULT" href="#">Pre-Sales</a>
+<a class="text-primary border-b-2 border-primary pb-1" href="#">What-If + Planning</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded-DEFAULT" href="#">Post-Sales</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded-DEFAULT" href="#">Trust</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-variant/10 px-2 py-1 rounded-DEFAULT" href="#">Health</a>
+</nav>
+</div>
+<div class="flex items-center gap-4 text-primary">
+<button class="p-2 hover:bg-surface-variant/10 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-variant/10 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-secondary-container overflow-hidden border border-outline-variant ml-2">
+<img alt="Operator Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjexNn73jOxSaNqIn-rL6C_IwBPqx3KqvuWRBkmk7yYdZ6niY1nSqN5f65HUp4mztbj0gBxkhkbHtSJcy00MLXv6CTXfnKJYbJUgi3Jv_wZo_H4Kfpjxqe0IX2rq5iiu9NNFAOCtrSl5WW4TYaelZXrHv14K066GzuL7lqV2uMxMoB-H3l96Zy6k9XJZeEULbbKa6a9DiOWuclMKEC5uPo846VcZPRcBJiFDz4roy_xl5YxyaHL3vmZA3H8tx0l3E1dCZoLNiQEkxL"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Sub Nav -->
+<nav class="bg-surface border-b border-outline-variant w-full z-40">
+<div class="flex items-center gap-stack-default w-full px-container-margin h-12 transition-opacity duration-150 overflow-x-auto">
+<a class="text-primary border-b-2 border-primary font-semibold text-label-md font-label-md whitespace-nowrap py-3" href="#">Dashboard</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container text-label-md font-label-md whitespace-nowrap py-3 px-2" href="#">Chat</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container text-label-md font-label-md whitespace-nowrap py-3 px-2" href="#">Topology</a>
+<a class="text-secondary hover:text-primary hover:text-primary-container text-label-md font-label-md whitespace-nowrap py-3 px-2" href="#">Changes</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-[1920px] mx-auto p-container-margin">
+<!-- Header -->
+<header class="mb-8">
+<h1 class="text-headline-lg font-headline-lg text-on-surface mb-2">What-If + Planning</h1>
+<p class="text-body-md font-body-md text-secondary">If I do X, what breaks? Identifying risk and upgrade hotspots.</p>
+</header>
+<!-- Dense Tile Grid (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Tile 1: Bottlenecks (High Risk) -->
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-[16px] tile-shadow lg:col-span-2 flex flex-col">
+<div class="flex justify-between items-center mb-stack-default">
+<h2 class="text-label-md font-label-md text-secondary uppercase tracking-wider">Bottlenecks</h2>
+<span class="bg-error-container/12 text-error px-2 py-1 rounded-DEFAULT text-label-sm font-label-sm border border-error/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span> Critical Risk
+                    </span>
+</div>
+<div class="flex flex-col gap-stack-compact flex-1">
+<!-- Row 1 -->
+<div class="flex items-center justify-between py-2 border-b border-surface-variant">
+<div class="flex flex-col">
+<span class="text-body-sm font-mono-data text-on-surface font-semibold">LNK-AMS-FRA-01</span>
+<span class="text-label-sm font-label-sm text-secondary">Core Transit</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-32 h-2 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-error w-[92%]"></div>
+</div>
+<span class="text-headline-md font-headline-md text-error w-12 text-right">92%</span>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="flex items-center justify-between py-2 border-b border-surface-variant">
+<div class="flex flex-col">
+<span class="text-body-sm font-mono-data text-on-surface font-semibold">LNK-LON-PAR-04</span>
+<span class="text-label-sm font-label-sm text-secondary">Undersea Cable</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-32 h-2 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-error w-[88%]"></div>
+</div>
+<span class="text-headline-md font-headline-md text-error w-12 text-right">88%</span>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col">
+<span class="text-body-sm font-mono-data text-on-surface font-semibold">LNK-TOK-SGP-02</span>
+<span class="text-label-sm font-label-sm text-secondary">APAC Backbone</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-32 h-2 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-[86%]"></div>
+</div>
+<span class="text-headline-md font-headline-md text-primary w-12 text-right">86%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Tile 2: Sellable Bandwidth -->
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-[16px] tile-shadow lg:col-span-2 flex flex-col">
+<div class="flex justify-between items-center mb-stack-default">
+<h2 class="text-label-md font-label-md text-secondary uppercase tracking-wider">Sellable Bandwidth</h2>
+<span class="material-symbols-outlined text-secondary">monitoring</span>
+</div>
+<div class="grid grid-cols-2 gap-gutter flex-1">
+<div class="bg-surface border border-outline-variant rounded-DEFAULT p-3 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-secondary mb-1">Corridor: PAR-FRA</span>
+<span class="text-headline-lg font-headline-lg text-on-surface text-[22px]">120 Gbps</span>
+<div class="mt-2 text-label-sm font-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_up</span> +15% forecast
+                        </div>
+</div>
+<div class="bg-surface border border-outline-variant rounded-DEFAULT p-3 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-secondary mb-1">Corridor: LON-NY</span>
+<span class="text-headline-lg font-headline-lg text-on-surface text-[22px]">450 Gbps</span>
+<div class="mt-2 text-label-sm font-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_flat</span> Stable
+                        </div>
+</div>
+<div class="bg-surface border border-outline-variant rounded-DEFAULT p-3 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-secondary mb-1">Corridor: SGP-HKG</span>
+<span class="text-headline-lg font-headline-lg text-on-surface text-[22px]">85 Gbps</span>
+<div class="mt-2 text-label-sm font-label-sm text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_down</span> -5% forecast
+                        </div>
+</div>
+<div class="bg-surface border border-outline-variant rounded-DEFAULT p-3 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-secondary mb-1">Corridor: MAD-LIS</span>
+<span class="text-headline-lg font-headline-lg text-on-surface text-[22px]">210 Gbps</span>
+<div class="mt-2 text-label-sm font-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_up</span> +8% forecast
+                        </div>
+</div>
+</div>
+</div>
+<!-- Tile 3: Reliability Hotspots -->
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-[16px] tile-shadow flex flex-col">
+<div class="flex justify-between items-center mb-stack-default border-b border-surface-variant pb-2">
+<h2 class="text-label-md font-label-md text-secondary uppercase tracking-wider">Reliability Hotspots</h2>
+</div>
+<div class="flex flex-col gap-3 flex-1 overflow-y-auto">
+<div class="flex items-start gap-3">
+<div class="mt-1 w-2 h-2 rounded-full bg-error shrink-0"></div>
+<div>
+<div class="text-body-sm font-body-sm font-semibold text-on-surface">Node FRA-DC2</div>
+<div class="text-label-sm font-label-sm text-secondary mt-1">High packet drop rate (2.4%) over last 48h. Optics degradation likely.</div>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="mt-1 w-2 h-2 rounded-full bg-primary-container shrink-0"></div>
+<div>
+<div class="text-body-sm font-body-sm font-semibold text-on-surface">Path AMS-BER</div>
+<div class="text-label-sm font-label-sm text-secondary mt-1">Latency spikes detected during peak hours. Route flapping observed.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tile 4: Suggested Upgrades -->
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-[16px] tile-shadow flex flex-col">
+<div class="flex justify-between items-center mb-stack-default border-b border-surface-variant pb-2">
+<h2 class="text-label-md font-label-md text-secondary uppercase tracking-wider">Suggested Upgrades</h2>
+</div>
+<div class="flex flex-col gap-3 flex-1">
+<div class="border border-outline-variant rounded-DEFAULT p-2 flex items-center gap-3 bg-surface hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="bg-primary-fixed/20 p-2 rounded-DEFAULT text-primary">
+<span class="material-symbols-outlined">router</span>
+</div>
+<div class="flex-1">
+<div class="text-body-sm font-body-sm font-semibold text-on-surface">Expand LON Core</div>
+<div class="text-label-sm font-label-sm text-secondary">+2x 400G Line Cards</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[16px]">chevron_right</span>
+</div>
+<div class="border border-outline-variant rounded-DEFAULT p-2 flex items-center gap-3 bg-surface hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="bg-tertiary-fixed/40 p-2 rounded-DEFAULT text-tertiary">
+<span class="material-symbols-outlined">settings_input_hdmi</span>
+</div>
+<div class="flex-1">
+<div class="text-body-sm font-body-sm font-semibold text-on-surface">Upgrade PAR-FRA</div>
+<div class="text-label-sm font-label-sm text-secondary">Migrate to 800G Optics</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[16px]">chevron_right</span>
+</div>
+</div>
+<button class="mt-4 w-full py-2 border border-outline-variant text-on-surface text-label-md font-label-md rounded-DEFAULT hover:bg-surface-variant/20 transition-colors">View All Proposals</button>
+</div>
+<!-- Tile 5: Maintenance Windows -->
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-[16px] tile-shadow lg:col-span-2 flex flex-col">
+<div class="flex justify-between items-center mb-stack-default border-b border-surface-variant pb-2">
+<h2 class="text-label-md font-label-md text-secondary uppercase tracking-wider">Maintenance Windows</h2>
+<button class="text-primary text-label-sm font-label-sm hover:underline">Add Schedule</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface text-label-md font-label-md text-secondary border-b border-surface-variant">
+<th class="py-cell-padding-y px-cell-padding-x font-medium">Impact Area</th>
+<th class="py-cell-padding-y px-cell-padding-x font-medium">Type</th>
+<th class="py-cell-padding-y px-cell-padding-x font-medium">Start Time (UTC)</th>
+<th class="py-cell-padding-y px-cell-padding-x font-medium">Duration</th>
+<th class="py-cell-padding-y px-cell-padding-x font-medium">Status</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm text-on-surface">
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="py-cell-padding-y px-cell-padding-x font-mono-data">AMS-Core-01</td>
+<td class="py-cell-padding-y px-cell-padding-x">Firmware Patch</td>
+<td class="py-cell-padding-y px-cell-padding-x">2023-10-24 02:00</td>
+<td class="py-cell-padding-y px-cell-padding-x">4h</td>
+<td class="py-cell-padding-y px-cell-padding-x">
+<span class="bg-secondary-container/30 text-on-secondary-container px-2 py-1 rounded-DEFAULT text-label-sm font-label-sm">Approved</span>
+</td>
+</tr>
+<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
+<td class="py-cell-padding-y px-cell-padding-x font-mono-data">LNK-NY-WAS-02</td>
+<td class="py-cell-padding-y px-cell-padding-x">Fiber Splicing</td>
+<td class="py-cell-padding-y px-cell-padding-x">2023-10-25 00:00</td>
+<td class="py-cell-padding-y px-cell-padding-x">8h</td>
+<td class="py-cell-padding-y px-cell-padding-x">
+<span class="bg-primary-container/20 text-primary px-2 py-1 rounded-DEFAULT text-label-sm font-label-sm">Pending</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="py-cell-padding-y px-cell-padding-x font-mono-data">SGP-Edge-04</td>
+<td class="py-cell-padding-y px-cell-padding-x">Card Replacement</td>
+<td class="py-cell-padding-y px-cell-padding-x">2023-10-26 18:00</td>
+<td class="py-cell-padding-y px-cell-padding-x">2h</td>
+<td class="py-cell-padding-y px-cell-padding-x">
+<span class="bg-secondary-container/30 text-on-secondary-container px-2 py-1 rounded-DEFAULT text-label-sm font-label-sm">Approved</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</body></html>

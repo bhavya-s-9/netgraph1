@@ -1,0 +1,24 @@
+{
+  "id": "99920dd44f59",
+  "title": "For each active fault right now, tell me the top affected an",
+  "created_at": 1786426947.8166037,
+  "updated_at": 1786426993.3163373,
+  "pinned_agent": null,
+  "turn_count": 2,
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "For each active fault right now, tell me the top affected anchor customer and projected credit exposure",
+      "at": 1786426950.6664715,
+      "agent_name": null,
+      "trace_id": null
+    },
+    {
+      "role": "agent",
+      "markdown": "No active faults currently have projected credit exposure.\n\nWhile there are several active routing and optical alarms (primarily `ADJCHANGE_DETAIL` and `HIGH_TEMP`), impact analysis for the affected devices shows no services are currently breached or at risk of SLA credits.\n\n| Device | Fault Type | Top Affected Customer | Credit Exposure |\n| :--- | :--- | :--- | :--- |\n| **HAM-TWAMP_PROBE-01** | Routing (Down) | None | \u20ac0 |\n| **VIE-PE_VPN-04** | Routing (Down) | None | \u20ac0 |\n| **SEL-MGMT_SW-02** | Routing (Down) | None | \u20ac0 |\n| **FRA-PE_INTERNET-02** | Routing (Down) | None | \u20ac0 |\n| **BAR-CE-11** | Routing (Down) | None | \u20ac0 |\n| **MUN-PE_VPN-01** | Routing (Down) | None | \u20ac0 |\n| **PAR-P-01** | Optical (High Temp) | None | \u20ac0 |\n| **EZE-AGG_SW-02** | Routing (Down) | None | \u20ac0 |\n| **SYD-MGMT_SW-01** | Routing (Down) | None | \u20ac0 |\n| **MAN-CE-13** | Routing (Down) | None | \u20ac0 |\n| **TLV-PE_VPN-03** | Routing (Down) | None | \u20ac0 |",
+      "at": 1786426993.3163373,
+      "agent_name": "generalist",
+      "trace_id": null
+    }
+  ]
+}
